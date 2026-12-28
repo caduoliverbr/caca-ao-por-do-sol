@@ -798,6 +798,12 @@
       @keyframes chama { to { transform: scale(1.05) } }
       #instala { position: fixed; inset: 0; z-index: 46; display: grid; place-items: end center; background: #070a2ab0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)) }
       #instala > div { width: 100%; max-width: 420px; box-sizing: border-box; background: linear-gradient(#2a2fae, #4a22b4); color: #fff; border-radius: 10px; padding: 22px 20px 20px; font-size: 18px; line-height: 1.35 }
+      #mmP { margin-top: 22px; max-width: 480px }
+      #mmP h3 { margin: 0 0 4px; font-size: 22px; font-weight: 800 }
+      #mmN { font-weight: 700; overflow-wrap: anywhere }
+      #mmL { display: grid; gap: 4px; margin-bottom: 12px }
+      #mmL[hidden] { display: none }
+      #mmR { width: 100%; height: 44px; margin: 0; accent-color: #ffe32e; touch-action: pan-x }
       #instala h2 { margin: 0 0 6px; font: italic 400 30px/1 "Titulo", sans-serif; text-transform: uppercase; text-shadow: 0 3px 0 #0a0e3f }
       #instala p { margin: 0 0 10px }
       #instala ol { margin: 0 0 18px; padding-left: 24px; display: grid; gap: 9px }
@@ -879,6 +885,15 @@
           ><button id="pml" class="opt" aria-pressed="false">Painel de números: desligado</button
           ><button id="falB" class="opt" aria-pressed="true">Falas dos pilotos: ligadas</button
           ><button id="verAb" class="opt">Ver a abertura</button>
+      </div>
+      <div id="mmP">
+        <h3>Minha música</h3>
+        <p>Toca na câmera lenta quando tu derruba alguém com míssil. Fica só no teu aparelho.</p>
+        <p id="mmN" translate="no" hidden></p>
+        <label id="mmL" hidden><span>Começa em <b id="mmT">0:00</b></span><input type="range" id="mmR" min="0" step="0.5" value="0" /></label>
+        <p id="mmE" role="status" hidden></p>
+        <div class="linha"><button id="mmB">Escolher arquivo</button><button id="mmO">Ouvir</button><button id="mmX" hidden>Tirar</button></div>
+        <input type="file" id="mmF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden />
       </div>
       <div class="linha" style="margin-top: 20px"><button class="cta" id="ajusX">Pronto</button></div>
       <p translate="no" style="margin-top: 26px; font-size: 14px; line-height: 1.4; color: #ffffffa8">Mapas: © colaboradores do OpenStreetMap (ODbL). Pilotos: MakeHuman (CC0). Macacão, gorro e penteado: Elvaerwyn (CC BY). Botas e boné: Mindfront (CC BY 4.0). Óculos: punkduck (CC BY 3.0). Texturas: Poly Haven e ambientCG (CC0).</p>
@@ -3303,6 +3318,59 @@
             $("inv").textContent = "Dedo pra cima: " + (inv ? "desce" : "sobe");
             $("inv").setAttribute("aria-pressed", inv);
           };
+          /* minha música */
+          {
+            const MM = window.Falas?.minha,
+              diz = (t) => (($("mmE").textContent = t || ""), ($("mmE").hidden = !t));
+            const poe = async () => {
+              const m = await MM.le();
+              $("mmN").textContent = m ? m.nome : "";
+              $("mmN").hidden = $("mmX").hidden = !m;
+              $("mmB").textContent = m ? "Trocar arquivo" : "Escolher arquivo";
+            };
+            const ouve = () => (audio(), window.Falas.trilha());
+            $("mmB").onclick = () => (audio(), $("mmF").click());
+            $("mmO").onclick = ouve;
+            $("mmF").onchange = async () => {
+              const f = $("mmF").files[0];
+              $("mmF").value = "";
+              if (!f) return;
+              if (f.size > 4e7) return diz("Esse arquivo é grande demais. Usa um de até 40 MB.");
+              diz("Abrindo a música...");
+              try {
+                const d = await MM.escolhe(f, AC);
+                $("mmR").max = Math.max(0, Math.floor(d - 6));
+                $("mmR").value = 0;
+                $("mmT").textContent = "0:00";
+                $("mmL").hidden = d < 8;
+                diz("");
+                await poe();
+                ouve();
+              } catch {
+                diz("Não consegui abrir esse arquivo. Tenta um MP3.");
+              }
+            };
+            $("mmR").oninput = () => {
+              const v = +$("mmR").value;
+              $("mmT").textContent = Math.floor(v / 60) + ":" + String(Math.floor(v % 60)).padStart(2, "0");
+            };
+            $("mmR").onchange = async () => {
+              await MM.move(+$("mmR").value);
+              ouve();
+            };
+            $("mmX").onclick = async () => {
+              window.Falas.trilhaFim();
+              $("mmL").hidden = true;
+              await MM.tira();
+              poe();
+            };
+            $("ajusX").addEventListener("click", () => {
+              window.Falas.trilhaFim();
+              $("mmL").hidden = true;
+              MM.solta();
+            });
+            poe();
+          }
           $("inv").onclick = () => {
             inv = !inv;
             store.set("caca-inv", inv ? 1 : 0);

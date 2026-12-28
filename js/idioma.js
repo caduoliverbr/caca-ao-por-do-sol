@@ -11,6 +11,16 @@ Solo|Solo|Un jugador
 Robôs ou ondas de inimigos|Bots or enemy waves|Robots u oleadas de enemigos
 Hangar|Hangar|Hangar
 Ajustes|Settings|Ajustes
+Minha música|My music|Mi música
+Toca na câmera lenta quando tu derruba alguém com míssil. Fica só no teu aparelho.|Plays in slow motion when you take someone down with a missile. It stays on your device only.|Suena en cámara lenta cuando derribas a alguien con misil. Se queda solo en tu dispositivo.
+Começa em|Starts at|Empieza en
+Escolher arquivo|Choose file|Elegir archivo
+Trocar arquivo|Change file|Cambiar archivo
+Ouvir|Listen|Escuchar
+Tirar|Remove|Quitar
+Abrindo a música...|Opening the song...|Abriendo la música...
+Não consegui abrir esse arquivo. Tenta um MP3.|Couldn't open that file. Try an MP3.|No pude abrir ese archivo. Prueba un MP3.
+Esse arquivo é grande demais. Usa um de até 40 MB.|That file is too big. Use one up to 40 MB.|Ese archivo es demasiado grande. Usa uno de hasta 40 MB.
 Idioma|Language|Idioma
 Sair|Quit|Salir
 Arena com robôs|Arena with bots|Arena con robots

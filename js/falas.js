@@ -178,7 +178,7 @@ window.Falas = (() => {
       sai = saidaM?.();
     if (!ac || !sai) return;
     try {
-      const b = await abre("trilha", Math.random() < 0.5 ? "a" : "b", ac);
+      const b = (await minhaMusica(ac)) || (await abre("trilha", Math.random() < 0.5 ? "a" : "b", ac));
       if (!b || n !== vezM) return;
       const s = ac.createBufferSource(),
         g = ac.createGain();
@@ -189,6 +189,67 @@ window.Falas = (() => {
       musica = { s, g, ac };
     } catch {}
   }
+  /* "Minha música": o jogador escolhe um arquivo dele; só o pedacinho escolhido fica guardado, e só neste aparelho */
+  const PEDACO = 9;
+  const guarda = (modo, f) =>
+    new Promise((ok) => {
+      try {
+        const r = indexedDB.open("caca-musica", 1);
+        r.onupgradeneeded = () => r.result.createObjectStore("m");
+        r.onerror = () => ok(null);
+        r.onsuccess = () => {
+          const t = r.result.transaction("m", modo),
+            q = f(t.objectStore("m"));
+          t.oncomplete = () => (r.result.close(), ok(q.result));
+          t.onerror = t.onabort = () => (r.result.close(), ok(null));
+        };
+      } catch {
+        ok(null);
+      }
+    });
+  let minha, // undefined: ainda não leu; null: não tem
+    minhaB = null,
+    inteira = null;
+  const leMinha = async () => (minha === undefined && (minha = (await guarda("readonly", (s) => s.get("a"))) || null), minha);
+  async function minhaMusica(ac) {
+    if (minhaB) return minhaB;
+    const m = await leMinha();
+    if (!m) return null;
+    minhaB = ac.createBuffer(m.canais.length, m.canais[0].length, m.taxa);
+    m.canais.forEach((c, i) => minhaB.copyToChannel(c, i));
+    return minhaB;
+  }
+  function recorta(ini) {
+    const b = inteira.b,
+      i = Math.floor(Math.min(ini, Math.max(0, b.duration - 1)) * b.sampleRate),
+      n = Math.min(b.length - i, PEDACO * b.sampleRate),
+      canais = [];
+    for (let c = 0; c < Math.min(2, b.numberOfChannels); c++) canais.push(b.getChannelData(c).slice(i, i + n));
+    let pico = 0.01;
+    for (const c of canais) for (let k = 0; k < n; k += 7) pico = Math.max(pico, Math.abs(c[k]));
+    const g = Math.min(4, 0.89 / pico),
+      e = Math.min(n, Math.floor(b.sampleRate * 0.02));
+    for (const c of canais) for (let k = 0; k < n; k++) c[k] *= g * (k < e ? k / e : 1);
+    minha = { nome: inteira.nome, ini, canais, taxa: b.sampleRate };
+    minhaB = null;
+    return guarda("readwrite", (s) => s.put(minha, "a"));
+  }
+  const MM = {
+    le: leMinha,
+    async escolhe(arq, ac) {
+      const u = await arq.arrayBuffer(),
+        b = await new Promise((ok, ruim) => ac.decodeAudioData(u, ok, ruim)?.catch?.(ruim));
+      inteira = { b, nome: arq.name.replace(/\.[^.]+$/, "").slice(0, 60) };
+      await recorta(0);
+      return b.duration;
+    },
+    move: (ini) => inteira && recorta(ini),
+    solta: () => (inteira = null),
+    tira() {
+      minha = minhaB = inteira = null;
+      return guarda("readwrite", (s) => s.delete("a"));
+    },
+  };
   function trilhaFim() {
     vezM++;
     if (!musica) return;
@@ -327,6 +388,7 @@ window.Falas = (() => {
     baixa,
     trilha,
     trilhaFim,
+    minha: MM,
     saida(f, m) {
       saidaM = m;
       alto = f;
