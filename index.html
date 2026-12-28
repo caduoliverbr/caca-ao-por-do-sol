@@ -1,0 +1,3788 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Caça ao Pôr do Sol</title>
+    <meta name="description" content="Jogo de caça em 3D pro celular. Arena online pra até 5, sem conta e sem instalar.">
+<meta property="og:title" content="Caça ao Pôr do Sol">
+<meta property="og:description" content="Entra na arena: até 5 caças, sem conta e sem instalar.">
+<meta property="og:image" content="capa.jpg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c1218">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icone.png">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #fff;
+        --coral: #ff5a3c;
+        --deep: #0d3b4c;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      @font-face { font-family: "Titulo"; src: url(fonte/titulo.woff2) format("woff2"); font-display: swap }
+      @font-face { font-family: "Saira Condensed"; font-weight: 500; src: url(fonte/texto-500.woff2) format("woff2"); font-display: swap }
+      @font-face { font-family: "Saira Condensed"; font-weight: 700; src: url(fonte/texto-700.woff2) format("woff2"); font-display: swap }
+      @font-face { font-family: "Saira Condensed"; font-weight: 800; src: url(fonte/texto-800.woff2) format("woff2"); font-display: swap }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #e9a583;
+        color: var(--ink);
+        font:
+          500 17px/1.4 "Saira Condensed",
+          "Arial Narrow",
+          sans-serif;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #lente { position: fixed; inset: 0; pointer-events: none; display: none; background: radial-gradient(120% 85% at 50% 45%, #0000 55%, #060a10a8 100%) }
+      .foto #lente { display: block }
+      [hidden] {
+        display: none !important;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        cursor: pointer;
+        touch-action: none;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+    <canvas id="hud"></canvas>
+    <div id="lente"></div>
+
+    <style>
+      #ui {
+        position: fixed;
+        inset: 0;
+        text-shadow: 0 1px 4px #0d3b4c99;
+      }
+      #top {
+        position: absolute;
+        top: 10px;
+        left: 14px;
+        right: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        pointer-events: none;
+      }
+      #score {
+        font-size: 36px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+      .bar {
+        width: 128px;
+        height: 9px;
+        background: #0d3b4c88;
+        margin-top: 7px;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 100%;
+        background: #fff;
+      }
+      #tb i {
+        background: #ffd08a;
+      }
+      .lab {
+        font-size: 14px;
+        line-height: 1.2;
+        margin-top: 4px;
+      }
+      #tools {
+        display: flex;
+        gap: 8px;
+        pointer-events: auto;
+      }
+      #tools button {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #0d3b4c88;
+        display: grid;
+        place-items: center;
+      }
+      #tools svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: #fff;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #feed {
+        position: absolute;
+        top: 34%;
+        left: 16px;
+        right: 16px;
+        text-align: center;
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.15;
+        opacity: 0;
+        transition: opacity 0.25s;
+        pointer-events: none;
+      }
+      #stick {
+        position: absolute;
+        left: 26px;
+        bottom: 34px;
+        width: 136px;
+        height: 136px;
+        border-radius: 50%;
+        border: 2px solid #ffffff99;
+        background: #0d3b4c44;
+        pointer-events: none;
+      }
+      #knob {
+        position: absolute;
+        left: 38px;
+        top: 38px;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: #ffffffd9;
+      }
+      .act {
+        position: absolute;
+        border-radius: 50%;
+        font-weight: 800;
+        font-size: 16px;
+        background: #0d3b4c99;
+        border: 2px solid #ffffff99;
+        text-shadow: none;
+        padding: 0;
+      }
+      .act.on {
+        transform: scale(0.93);
+        background: #fff;
+        color: var(--deep);
+      }
+      #fire {
+        right: 22px;
+        bottom: 30px;
+        width: 104px;
+        height: 104px;
+        background: var(--coral);
+        font-size: 21px;
+      }
+      #msl {
+        right: 134px;
+        bottom: 26px;
+        width: 76px;
+        height: 76px;
+      }
+      #msl b {
+        display: block;
+        font-size: 22px;
+        line-height: 1;
+      }
+      #msl.lock {
+        background: #fff;
+        color: var(--deep);
+      }
+      #boost {
+        right: 36px;
+        bottom: 148px;
+        width: 76px;
+        height: 76px;
+      }
+    </style>
+    <div id="roxo"></div>
+    <div id="ui" hidden>
+      <div id="top">
+        <div>
+          <div id="score">0</div>
+          <div class="lab" id="wave">Onda 1</div>
+          <div class="lab" id="lider" hidden></div>
+          <div class="med" aria-label="Vida"><svg viewBox="0 0 24 24"><path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13z" /></svg><div class="bar" id="hb"><i></i></div></div>
+          <div class="med" aria-label="Turbo"><svg viewBox="0 0 24 24"><path d="M14 1 4 14h7l-2 9 11-14h-8z" /></svg><div class="bar" id="tb"><i></i></div></div>
+          <div id="vel"><b>0</b> km/h</div>
+          <button id="loja" hidden><i></i><b>0</b><span class="so">Loja</span><kbd>L</kbd></button>
+          <div class="lab" id="missao" hidden></div>
+        </div>
+        <div id="tools">
+          <button id="mute" data-k="N" data-n="Som" aria-label="Ligar ou desligar o som">
+            <svg viewBox="0 0 24 24">
+              <path d="M4 9v6h4l5 4V5L8 9z" />
+              <path id="snd" d="M17 8.5a5 5 0 010 7" />
+            </svg>
+          </button>
+          <button id="mic" data-k="V" data-n="Voz" aria-label="Microfone" hidden>
+            <svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4" /><path id="micX" d="M4 4l16 16" /></svg>
+          </button>
+          <button id="rad" data-k="R" data-n="Rádio" aria-label="Rádio" hidden>
+            <svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z" /></svg>
+          </button>
+          <button id="cam" data-k="C" data-n="Câmera" aria-label="Trocar a câmera">
+            <svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z" /><circle cx="12" cy="13" r="3.6" /></svg>
+          </button>
+          <button id="pause" data-k="Esc" data-n="Menu" aria-label="Pausar">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></svg>
+          </button>
+        </div>
+      </div>
+      <div id="feed" aria-live="polite"></div>
+      <div id="stick"><div id="knob"></div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+      <button class="act" id="boost" aria-label="Turbo"><svg viewBox="0 0 24 24"><path d="M6 12l6-6 6 6M6 19l6-6 6 6" /></svg><span class="nm">Turbo</span><kbd>Shift</kbd></button>
+      <button class="act" id="msl" aria-label="Míssil"><b id="mn">4</b><svg viewBox="0 0 24 24"><path d="M12 2c2.5 2.5 3 5 3 8v7H9v-7c0-3 .5-5.500 3-8zM9 13l-4 4v2h4M15 13l4 4v2h-4M12 20v2" /></svg><span class="nm">Míssil</span><kbd>M</kbd></button>
+      <button class="act" id="fire" aria-label="Fogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><path d="M12 2v6M12 16v6M2 12h6M16 12h6" /></svg><span class="nm">Fogo</span><kbd>Espaço</kbd></button>
+      <button class="act" id="lado" aria-label="Girar o avião"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7M17.4 2.6v4h-4M7.5 14.5L12 9.500l4.500 5M12 9.500v5.500" /></svg><span class="nm">Girar</span><kbd>Q</kbd></button>
+      <button class="act" id="isca" aria-label="Iscas" hidden><b>3</b><svg viewBox="0 0 24 24"><path d="M12 4v5M12 9l-6 9M12 9l6 9M12 9v11M6 18l-1 3M18 18l1 3M12 20v2" /></svg><span class="nm">Iscas</span><kbd>F</kbd></button>
+      <div id="falas" hidden></div>
+      <div id="anuncio" translate="no" hidden></div>
+      <div id="dizendo" translate="no" hidden><img alt="" /><div><b></b><span></span></div></div>
+      <div id="fala" aria-live="polite"></div>
+      <div id="faixas" hidden><i></i><i></i></div>
+    </div>
+
+    <style>
+      .foto #feed { top: 25% }
+      .foto #ui { text-shadow: 0 1px 4px #000a }
+      .foto .act { background: #0b121999; border-color: #ffffff66; color: #fff }
+      .foto #fire { background: #d2452ce6; border-color: #ffffff88 }
+      .foto #msl.lock, .foto .act.on { background: #fff; color: #0c1218 }
+      .foto #isca.usa { background: #ffd08a; color: #241502 }
+      .foto #stick { border-color: #ffffff55; background: #0b121933 }
+      .foto #tools button, .foto #loja { background: #0b121999 }
+      #score { font-size: 27px }
+      #feed { font-size: 23px }
+      #vel, #missao { display: none }
+      .so { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+      .med { margin-top: 5px }
+      #tools { flex-wrap: wrap; justify-content: flex-end; max-width: 330px }
+      #tools button { flex-direction: column; position: relative }
+      #tools button::after { content: attr(data-n); position: absolute; top: 47px; left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 1; font-weight: 700; opacity: 0.85 }
+      #mic.on { background: #2f9e5b !important }
+      #mic.on #micX { display: none }
+      #mic.fala { outline: 3px solid #8dffb8 }
+      #falas { position: absolute; right: 14px; top: 78px; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; border-radius: 8px; background: #0b1219f0; width: min(290px, 82vw) }
+      #falas[hidden] { display: none }
+      #falas button { min-height: 46px; border-radius: 6px; background: #ffffff1f; font-weight: 700; font-size: 16px }
+      #fala { position: absolute; left: 14px; right: 14px; top: 31%; text-align: center; font-size: 17px; font-weight: 700; color: #a8ffc9; pointer-events: none }
+      .med svg { width: 15px; height: 15px; fill: #fff; flex: none }
+      .med .bar { width: 96px; height: 5px; border-radius: 3px; overflow: hidden }
+      .act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px }
+      .nm { font-size: 12px; line-height: 1; font-weight: 700; opacity: 0.92; text-shadow: 0 1px 2px #0008 }
+      #fire .nm { font-size: 14px }
+      .foto #msl.lock .nm, .foto .act.on .nm, .foto #isca.usa .nm { text-shadow: none }
+      .act svg { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+      .act b { position: absolute; right: 2px; top: 2px; min-width: 22px; height: 22px; border-radius: 11px; background: #fff; color: #0c1218; font-size: 15px !important; line-height: 22px !important; text-align: center }
+      /* teclas: só aparecem no computador */
+      kbd { display: none }
+      .pc kbd { display: inline-block; font: 700 12px/1 system-ui, sans-serif; padding: 3px 6px; border-radius: 4px; background: #fff; color: #0c1218; text-shadow: none; white-space: nowrap }
+      .pc .act svg { width: 34%; height: 34% }
+      .pc .act kbd { margin-top: 3px }
+      .pc #tools { gap: 8px 10px; max-width: 400px }
+      .pc #tools button::before { content: attr(data-k); position: absolute; top: 62px; left: 50%; transform: translateX(-50%); font: 700 12px/1 system-ui, sans-serif; padding: 3px 6px; border-radius: 4px; background: #fff; color: #0c1218; text-shadow: none }
+      .pc #loja kbd, .pc #lojaX kbd { margin-left: 8px }
+      .pc #loja .so { position: static; width: auto; height: auto; clip-path: none; margin-left: 8px }
+      .pc #falas { top: 104px }
+      .pc #falas kbd { margin-right: 7px }
+      .pc #stick kbd { position: absolute; left: 50%; top: 50%; font-size: 14px; padding: 5px 8px }
+      .pc #stick kbd:nth-of-type(1) { transform: translate(-50%, -50%) translateY(-50px) }
+      .pc #stick kbd:nth-of-type(2) { transform: translate(-50%, -50%) translateX(-50px) }
+      .pc #stick kbd:nth-of-type(3) { transform: translate(-50%, -50%) translateY(50px) }
+      .pc #stick kbd:nth-of-type(4) { transform: translate(-50%, -50%) translateX(50px) }
+      .painelLigado #vel, .painelLigado #missao { display: block }
+      .foto #menuVelho { background: linear-gradient(#070b10a6, #070b1000 40%, #070b1000 55%, #070b10d9) }
+      .barraA { height: 10px; background: #ffffff26; margin-top: 5px; position: relative; overflow: hidden }
+      .barraA i { position: absolute; inset: 0 auto 0 0; background: #fff }
+      .barraA i.n { background: #7dffa8 }
+      #naves { position: fixed; left: 0; right: 0; bottom: 0; height: 64%; background: linear-gradient(#0a0e1300, #0a0e13d9 9%, #0a0e13f7 30%); overflow: auto; padding: 30px 16px 0; touch-action: pan-y; animation: sobe 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) }
+      #naves .fecha { flex-wrap: nowrap; margin: 6px 0 0; padding: 12px 0 14px; z-index: 1 }
+      #naves h2 { margin: 0 0 8px; font-size: 32px; line-height: 1; font-weight: 800 }
+      #naves button { min-height: 44px; border-radius: 6px; padding: 0 14px; background: #ffffff1f; font: inherit; font-weight: 700; touch-action: manipulation }
+      #naves button[aria-pressed="true"] { background: #fff; color: #0c1218 }
+      #naves button.cta { background: var(--coral); color: #fff; font-size: 21px; font-weight: 800; flex: 1; min-height: 54px }
+      .roda { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px 2px; scrollbar-width: none; touch-action: pan-x }
+      .roda button { flex: none }
+      #atr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; font-size: 15px; margin-bottom: 8px }
+      #atr div span { display: flex; justify-content: space-between }
+      #naves p { margin: 0; font-size: 16px; line-height: 1.3 }
+      #naves p.pro::before { content: "+ "; color: #7dffa8; font-weight: 800 }
+      #naves p.con::before { content: "− "; color: #ff8a70; font-weight: 800 }
+      @media (max-aspect-ratio: 1/1) { #lista { margin-top: 2px } }
+      @media (min-aspect-ratio: 1/1) { #naves { left: 50%; height: 100%; padding: 12px 20px 0; background: linear-gradient(90deg, #0a0e1300, #0a0e13e6 12%) } }
+      /* criar partida: cabe inteira na tela, com a ação sempre à mão embaixo */
+      #lobby { padding-bottom: 0; display: flex; flex-direction: column; gap: 12px }
+      #lobby[hidden] { display: none }
+      #lobby fieldset, #lobby h2, #lobby p { margin: 0 }
+      #lobby legend, #lobby label.t { font-size: 15px; color: #ffffffb8; margin-bottom: 5px }
+      .topoP { display: flex; align-items: center; gap: 12px }
+      .topoP h2 { font-size: 32px }
+      .painel .volta { width: 48px; padding: 0; flex: none; border-radius: 50%; display: grid; place-items: center }
+      .volta svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round }
+      .seg { display: flex; background: #ffffff17; border-radius: 8px; padding: 3px }
+      .painel .seg button { flex: 1; background: none; min-height: 44px; padding: 0 8px; border-radius: 6px; line-height: 1.1 }
+      .painel .seg button[aria-pressed="true"] { background: #fff }
+      #oMapa { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+      .painel #oMapa button { padding: 0; height: 82px; position: relative; overflow: hidden; background-size: cover; background-position: center; border-radius: 8px; opacity: 0.62; color: #fff; text-align: left; transition: opacity 0.2s }
+      #oMapa button span { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 8px 7px; line-height: 1.05; font-size: 16px; background: linear-gradient(#0000, #000c) }
+      .painel #oMapa button[aria-pressed="true"] { opacity: 1; color: #fff; outline: 3px solid #fff; outline-offset: -3px; background-color: transparent }
+      .dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+      .painel .dupla input[type="text"] { width: 100% }
+      .fecha { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 18px; background: linear-gradient(#0a0e1300, #0a0e13 22%); display: flex; gap: 8px }
+      .painel .fecha .cta { flex: 1 }
+      #txtModo { font-size: 16px; color: #ffffffb8; line-height: 1.3 }
+      #estado { font-size: 16px; line-height: 1.3 }
+      .solo .sala { display: none !important }
+      #viaja { position: fixed; inset: 0; z-index: 9; background: #0a0e13 center / cover; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 24px 12vh }
+      #viaja[hidden] { display: none }
+      #viaja b { font-size: 46px; line-height: 1; font-weight: 800 }
+      #viaja span { font-size: 18px; margin-top: 8px; color: #ffffffc7 }
+      #oIdioma { display: grid; gap: 8px; max-width: 340px }
+      .painel #oIdioma button { min-height: 60px; font-size: 21px; text-align: left }
+      #tchau { display: grid; place-content: center; text-align: center; justify-items: center }
+      #tchau[hidden] { display: none }
+      @media (min-aspect-ratio: 1/1) { #lobby { padding-inline: max(20px, calc(50% - 430px)) } .painel #oMapa button { height: 84px } #oMapa { grid-template-columns: repeat(5, minmax(0, 1fr)) } #lobby .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px } }
+      @media (max-height: 460px) { #txtModo, #nvT, #lobby legend { display: none } #naves button { min-height: 40px } #naves button.cta { min-height: 46px } #atr { font-size: 14px; gap: 3px 18px } #naves p { font-size: 14px } #lobby { gap: 8px } .topoP h2 { font-size: 24px } .painel#lobby { padding-top: 10px } .painel #oMapa button { height: 62px } .fecha { padding: 8px 0 10px } }
+      @media (max-aspect-ratio: 1/1) { #lobby .cols { display: contents } }
+      .med { display: flex; align-items: center; gap: 7px; font-size: 14px; line-height: 1.35 }
+      .med .bar { margin: 0; width: 108px }
+      #vel { margin-top: 2px; font-size: 16px }
+      #vel b { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums }
+      #lider { font-weight: 700; font-size: 15px }
+      #missao { max-width: 150px; margin-top: 6px }
+      #loja { margin-top: 6px; padding: 0 14px 0 10px; min-height: 44px; border-radius: 6px; background: #0d3b4ccc; font-weight: 700; pointer-events: auto; display: flex; align-items: center; gap: 6px }
+      #loja i { width: 16px; height: 16px; border-radius: 50%; background: #ffd08a; border: 3px solid #e09a3c }
+      #lado { right: 128px; bottom: 112px; width: 70px; height: 70px; font-size: 15px }
+      #isca { right: 40px; bottom: 236px; width: 66px; height: 66px; font-size: 14px }
+      #isca b { display: block; font-size: 18px; line-height: 1 }
+      #isca.usa { background: #ffd08a; color: var(--deep) }
+      #faixas i { position: absolute; left: 0; right: 0; height: 9%; background: #061c25; pointer-events: none }
+      #faixas i:first-child { top: 0 }
+      #faixas i:last-child { bottom: 0 }
+      #ui.cine > :not(#faixas):not(#feed) { visibility: hidden }
+      .painel { position: fixed; inset: 0; background: #0a0e13f7; overflow: auto; animation: sobe 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); padding: 20px max(20px, calc(50% - 300px)) 28px; touch-action: pan-y }
+      .painel h2 { font-size: 38px; line-height: 1; margin: 0 0 14px; font-weight: 800 }
+      .painel p { margin: 0 0 12px; max-width: 34em }
+      .painel fieldset { border: 0; margin: 0 0 14px; padding: 0 }
+      .painel legend, .painel label.t { font-weight: 700; padding: 0; margin-bottom: 6px; display: block }
+      .linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+      .painel button, .painel input[type="text"] { min-height: 48px; border-radius: 6px; padding: 0 16px; font: inherit }
+      .painel button { background: #ffffff26; font-weight: 700; touch-action: manipulation }
+      .painel button[aria-pressed="true"] { background: #fff; color: #0a0e13 }
+      .painel button.cta { background: var(--coral); font-size: 23px; font-weight: 800; padding: 0 30px; min-height: 56px }
+      .painel input[type="text"] { background: #fff; color: #0a0e13; border: 0; width: 180px; font-weight: 700; user-select: text; -webkit-user-select: text; touch-action: auto }
+      .itemL { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid #ffffff33 }
+      .itemL b { font-size: 20px; display: block; line-height: 1.15 }
+      .itemL button { flex: none; min-width: 112px }
+      .itemL button:disabled, .painel .cta:disabled { opacity: 0.45 }
+      #fim ol { list-style: none; margin: 0 0 16px; padding: 0; font-size: 21px }
+      #fim li { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid #ffffff33 }
+      #fim li.eu { font-weight: 800 }
+      @media (max-height: 460px) {
+        #lado { bottom: 98px }
+        #isca { right: 222px; bottom: 20px }
+        #missao { position: absolute; left: 176px; top: 4px; margin: 0; max-width: 200px }
+      }
+    </style>
+    <div id="lojaP" class="painel" hidden>
+      <h2>Loja</h2>
+      <p>Tu tem <b id="grana">0</b> moedas. A partida não para enquanto tu compra.</p>
+      <h3 style="margin: 0 0 4px">Tua aeronave</h3><div id="upsL"></div>
+      <h3 style="margin: 18px 0 4px">Mísseis</h3><div id="itensL"></div>
+      <div class="linha" style="margin-top: 14px"><button class="cta" id="lojaX">Voltar pro voo<kbd>Esc</kbd></button><button id="sairA">Sair da arena</button></div>
+    </div>
+    <div id="fim" class="painel" hidden>
+      <h2></h2>
+      <ol></ol>
+      <p>A próxima rodada já começa.</p>
+      <button id="fimX">Sair da arena</button>
+    </div>
+
+    <style>
+      /* tela inicial: cena ao vivo, lista grande na lateral e um sombreado só onde tem texto */
+      #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px 24px 26px; background: linear-gradient(90deg, #070a0ecc, #070a0e40 62%, #070a0e00), linear-gradient(#070a0e80, #070a0e00 26%, #070a0e00 48%, #070a0ee6) }
+      #menu > * { animation: entra 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both }
+      @keyframes entra { from { opacity: 0; transform: translateX(-22px) } }
+      @keyframes sobe { from { opacity: 0; transform: translateY(26px) } }
+      #menu h1 { font-size: clamp(38px, 11.5vmin, 76px); font-weight: 800; line-height: 0.92; letter-spacing: -0.01em; margin: 0; max-width: 7em; text-wrap: balance }
+      #menu p { margin: 8px 0 0; font-size: 17px; max-width: 24em; color: #ffffffc7 }
+      #menu p:empty { display: none }
+      #perfil { position: absolute; top: 14px; right: 16px; display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; border-radius: 30px; background: #070a0e8c; text-align: left; animation-name: none }
+      #perfil canvas { width: 46px; height: 46px; border-radius: 50%; position: static; inset: auto; flex: none; background: #1b222b }
+      #perfil b { display: block; font-size: 17px; line-height: 1.1 }
+      #perfil small { font-size: 14px; color: #ffffffb0; line-height: 1.1 }
+      #row { display: flex; flex-direction: column; align-items: flex-start; margin-top: 18px }
+      .item { background: none; text-align: left; padding: 7px 18px 7px 16px; min-height: 48px; font-size: 25px; font-weight: 700; line-height: 1.1; border-left: 3px solid #ffffff30; color: #ffffffd0; touch-action: manipulation; transition: transform 0.16s, background 0.16s, color 0.16s; display: flex; flex-direction: column; justify-content: center }
+      .item small { font-size: 14px; font-weight: 500; color: #ffffffa8; margin-top: 2px }
+      .item:hover, .item:focus-visible, .item:active { background: linear-gradient(90deg, #ffffff2b, #fff0); border-left-color: #fff; color: #fff; transform: translateX(6px) }
+      #go { background: linear-gradient(90deg, var(--coral), #ff5a3c00); border-left-color: #fff; color: #fff; font-size: 31px; font-weight: 800; min-width: 270px; min-height: 66px }
+      #go small { color: #ffffffe0 }
+      .opt { background: #ffffff1f; font-size: 16px; padding: 0 14px; min-height: 46px; border-radius: 6px }
+      @media (max-height: 460px) {
+        #menu { padding: 14px 26px }
+        #menu h1 { font-size: 34px }
+        #menu p { display: none }
+        #row { margin-top: 8px }
+        .item { min-height: 40px; font-size: 20px; padding: 3px 16px }
+        .item small { display: none }
+        #go { min-height: 46px; font-size: 24px }
+        #feed {
+          top: 14%;
+        }
+        #stick {
+          bottom: 18px;
+        }
+        #fire {
+          bottom: 16px;
+        }
+        #msl {
+          bottom: 14px;
+        }
+        #boost {
+          bottom: 128px;
+        }
+      }
+    </style>
+    <div id="menu">
+      <button id="perfil" aria-label="Hangar" hidden><canvas width="92" height="92"></canvas><span translate="no"><b></b><small></small></span></button>
+      <div>
+        <h1 id="mt">Caça ao Pôr do Sol</h1>
+        <p id="mp"></p>
+      </div>
+      <nav id="row"><button id="go" class="item" disabled>Carregando</button></nav>
+    </div>
+    <style>
+      /* cara nova: letra grossa inclinada, azul com roxo e amarelo */
+      :root { --am: #ffe32e; --az: #17237f; --rx: #5a27cf }
+      #menu h1, .painel h2, .painel h3, #naves h2, .item, .cta, #saguao button, #marcaS, #placas b, #espera, #feed, #viaja b, #score, #fim li, .painel .seg button, #oMapa button span, .itemL b, .nm, #dizendo b { font-family: "Titulo", "Saira Condensed", sans-serif; font-weight: 400 !important; text-transform: uppercase; letter-spacing: 0.02em }
+      .painel button.cta, #naves button.cta, .hg-pe .hg-ok { font-family: "Titulo", "Saira Condensed", sans-serif !important; font-weight: 400 !important }
+      .painel { background: radial-gradient(120% 70% at 50% 0, #5b2ad4, #0000 70%), #131a66f7 }
+      #naves { background: linear-gradient(#131a6600, #1a1f86e6 9%, #131a66fa 30%) }
+      .painel h2, #naves h2, #menu h1, #viaja b { font-style: italic; text-shadow: 0 3px 0 #0a0e3f }
+      .painel h3 { font-size: 22px; font-style: italic }
+      .painel button, #naves button { background: #ffffff24; border-radius: 4px; padding-top: 3px }
+      .painel button[aria-pressed="true"], #naves button[aria-pressed="true"], .painel .seg button[aria-pressed="true"] { background: #fff; color: var(--az) }
+      .painel button.cta, #naves button.cta, .item#go, .hg-pe .hg-ok { background: var(--am) !important; color: #1a1550 !important; font-style: italic; border: 0; box-shadow: inset 0 -5px 0 #f0a800, 0 4px 0 #0a0e3f88; text-shadow: none }
+      .item#go small { color: #1a1550c0 }
+      .painel button.cta:active, #naves button.cta:active, #jogar:active { transform: translateY(3px); box-shadow: inset 0 -2px 0 #f0a800 }
+      .fecha { background: linear-gradient(#131a6600, #131a66 22%) !important }
+      #menu { background: linear-gradient(90deg, #131a66e6, #3a1fa670 62%, #3a1fa600) }
+      .item { font-size: 23px; letter-spacing: 0.02em }
+      .item small { font-family: "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0 }
+      .barraA i { background: linear-gradient(90deg, #35d6ff, #7af3ff) }
+      .hg-painel { background: #171d73f5 !important }
+      #feed { font-style: italic; letter-spacing: 0.02em; -webkit-text-stroke: 5px #131a66; paint-order: stroke fill; text-shadow: 0 3px 0 #131a66 }
+      #score { -webkit-text-stroke: 4px #131a66b0; paint-order: stroke fill }
+      #fire .nm { font-size: 14px }
+      .nm { padding-top: 2px; letter-spacing: 0.03em }
+      #viaja { background-color: #131a66 }
+      /* dentro da tempestade a tela arroxeia */
+      #roxo { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.5s; background: radial-gradient(90% 80% at 50% 50%, #6a1fd838, #4b12b8a8) }
+      #roxo.on { opacity: 1 }
+      /* fala do piloto */
+      #dizendo { position: absolute; left: 12px; bottom: 232px; z-index: 2; display: flex; align-items: center; gap: 9px; max-width: min(290px, 74vw); padding: 6px 14px 6px 6px; background: linear-gradient(90deg, #232c9df2, #5a27cfe0); border-radius: 6px; border-left: 4px solid var(--am); pointer-events: none; animation: fala 0.22s ease-out; text-shadow: none }
+      #dizendo[hidden] { display: none }
+      #dizendo img { width: 46px; height: 46px; border-radius: 4px; object-fit: cover; flex: none; background: #0d1250 }
+      #dizendo b { display: block; font-size: 13px; line-height: 1; color: var(--am) }
+      #dizendo span { display: block; font-size: 17px; line-height: 1.12; font-weight: 700; margin-top: 3px }
+      @keyframes fala { from { opacity: 0; transform: translateX(-20px) } }
+      #ui.cine > #dizendo { visibility: visible !important }
+      /* locutor */
+      #anuncio { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font: italic 400 clamp(44px, 14vmin, 92px)/0.95 "Titulo", sans-serif; text-transform: uppercase; color: #fff; -webkit-text-stroke: 9px #131a66; paint-order: stroke fill; pointer-events: none; animation: pancada 2s cubic-bezier(0.15, 0.9, 0.2, 1) both; z-index: 2 }
+      #anuncio[hidden] { display: none }
+      #anuncio.n1 { color: #7af3ff }
+      #anuncio.n2 { color: #8dffb0 }
+      #anuncio.n3 { color: #ffb52e; font-size: clamp(50px, 16vmin, 104px) }
+      #anuncio.n4 { color: #ffe32e; font-size: clamp(54px, 17vmin, 112px); -webkit-text-stroke-color: #5a1fc0 }
+      #anuncio.n5 { color: #ff5a3c; font-size: clamp(58px, 18vmin, 124px); -webkit-text-stroke-color: #2a0a3a }
+      @keyframes pancada { 0% { opacity: 0; transform: scale(2.6) } 9% { opacity: 1; transform: scale(0.94) } 14% { transform: scale(1.03) } 20%, 82% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-20px) } }
+      @media (max-height: 460px) { #anuncio { top: 26% } }
+      #ui.cine > #anuncio { visibility: visible !important }
+      /* abertura */
+      #filme { position: fixed; inset: 0; z-index: 30; color: #fff; touch-action: none; overflow: hidden }
+      #filme::before, #filme::after { content: ""; position: absolute; left: 0; right: 0; height: 9%; background: #000 }
+      #filme::before { top: 0 }
+      #filme::after { bottom: 0 }
+      #filme p { position: absolute; left: 22px; right: 22px; bottom: 14%; margin: 0 auto; max-width: 21em; text-align: center; font-size: clamp(21px, 5.6vmin, 34px); line-height: 1.2; font-weight: 700; text-wrap: balance; text-shadow: 0 2px 10px #000, 0 0 3px #000; animation: legenda 0.2s ease-out }
+      #filme p.forte { bottom: 40%; font: italic 400 clamp(38px, 12vmin, 84px)/1 "Titulo", sans-serif; text-transform: uppercase }
+      @keyframes legenda { from { opacity: 0; transform: translateY(8px) } }
+      #filme button { position: absolute; z-index: 1; background: none }
+      #filme .pula { right: 10px; top: 0; height: 9%; min-height: 48px; padding: 0 14px; font-weight: 700; font-size: 17px; color: #ffffffd0 }
+      #filme .liga { inset: 0; width: 100%; display: grid; place-content: center; gap: 14px; text-align: center; background: #05071aa0; font: italic 400 clamp(40px, 12vmin, 86px)/0.95 "Titulo", sans-serif; text-transform: uppercase }
+      #filme .liga small { font: 700 20px/1 "Saira Condensed", sans-serif; text-transform: none; animation: pulsa 1.4s ease-in-out infinite alternate }
+      @keyframes pulsa { to { opacity: 0.45 } }
+      /* saguão */
+      #saguao { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; color: #fff; touch-action: none; overflow: hidden }
+      #saguao[hidden] { display: none }
+      #saguao button { background: none; padding: 3px 0 0 }
+      #saguao header { position: relative; background: linear-gradient(#0d1250e6, #0d125000); padding: 12px 0 26px }
+      #abasS { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 0 12px; touch-action: pan-x }
+      #abasS button { flex: none; font-size: 18px; min-height: 44px; padding: 5px 12px 0; color: #c9d2ff; touch-action: pan-x; border-bottom: 4px solid #0000 }
+      #abasS button[aria-pressed="true"] { color: #fff; border-color: var(--am) }
+      #marcaS { font-size: clamp(28px, 8.6vw, 46px); font-style: italic; line-height: 0.95; padding: 14px 16px 0; text-shadow: 0 3px 0 #0a0e3f }
+      #placas { position: absolute; inset: 0; pointer-events: none }
+      #placas > div { transform: translate(-999px, 0); position: absolute; left: 0; top: 0; text-align: center; pointer-events: none; will-change: transform; line-height: 1; white-space: nowrap }
+      #placas b { font-size: 15px; text-shadow: 0 2px 0 #0a0e3f, 0 0 6px #0a0e3f; display: block }
+      #placas div:first-child b { font-size: 19px; color: var(--am) }
+      #placas small { font-size: 13px; font-weight: 800; color: #8dffb0; text-shadow: 0 1px 3px #0a0e3f; display: block; margin-top: 2px }
+      #saguao #placas button { pointer-events: auto; width: 54px; height: 54px; padding: 0; border-radius: 50%; border: 3px solid #ffffffb0; background: #131a6680; font: 700 32px/1 "Saira Condensed", sans-serif; display: grid; place-items: center }
+      #saguao footer { padding: 34px 14px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(#0d125000, #0d1250d9 45%) }
+      #modosS { display: flex; gap: 6px; margin-bottom: 10px }
+      #saguao #modosS button { flex: 1; min-height: 44px; font-size: 16px; background: #ffffff21; border-radius: 4px; transform: skewX(-6deg) }
+      #saguao #modosS button[aria-pressed="true"] { background: #fff; color: var(--az) }
+      #baixoS { display: flex; gap: 10px; align-items: stretch }
+      #saguao #cartaoS { flex: 1; min-width: 0; min-height: 78px; border-radius: 6px; border: 3px solid #fff; background: center / cover; position: relative; overflow: hidden; text-align: left; padding: 0 }
+      #cartaoS span { position: absolute; inset: auto 0 0; padding: 20px 9px 5px; background: linear-gradient(#0d125000, #0d1250e0 55%); line-height: 1 }
+      #cartaoS b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+      #cartaoS small { display: block; font: 700 14px/1.1 "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0; margin-top: 1px }
+      #cartaoS i { position: absolute; right: 6px; top: 6px; font: 800 12px/1 "Saira Condensed", sans-serif; background: #0d1250d0; padding: 4px 7px; border-radius: 3px; letter-spacing: 0 }
+      #saguao #jogar { flex: 1.05; font-size: clamp(32px, 10vw, 46px); font-style: italic; color: #1a1550; background: var(--am); border-radius: 6px; box-shadow: inset 0 -7px 0 #f0a800, 0 5px 0 #0a0e3f; padding: 8px 10px 4px }
+      #saguao #jogar:disabled { filter: grayscale(0.7) }
+      #espera { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 16px calc(18px + env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(#1b1f8f00, #1b1f8ff2 18%, #3b1ea6); line-height: 1 }
+      #espera[hidden] { display: none }
+      #esT { font-size: 24px; font-style: italic; text-shadow: 0 3px 0 #0a0e3f }
+      #esT::after { content: "..."; display: inline-block; width: 1.1em; text-align: left; overflow: hidden; animation: pontos 1.2s steps(4) infinite; vertical-align: bottom }
+      #esT.vai::after { display: none }
+      @keyframes pontos { from { width: 0 } }
+      #esN { font-size: 62px; color: var(--am); text-shadow: 0 4px 0 #0a0e3f; padding-top: 10px }
+      #esN.bate { animation: bate 0.32s ease-out }
+      @keyframes bate { from { transform: scale(1.5) } }
+      #esS { font: 700 16px/1.25 "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0; min-height: 1.3em; margin-bottom: 10px }
+      #espera .linha { justify-content: center }
+      #saguao #espera button { min-height: 48px; padding: 4px 20px 0; font-size: 18px; border-radius: 4px; background: #ffffff2b }
+      #saguao #espera #esJa { background: var(--am); color: #1a1550; box-shadow: inset 0 -4px 0 #f0a800 }
+      .esperando header, .esperando footer { visibility: hidden }
+      @media (min-aspect-ratio: 1/1) {
+        #saguao header { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 18px }
+        #marcaS { order: -1; font-size: 24px; padding: 4px 8px 0 12px; white-space: nowrap }
+        #abasS button { font-size: 17px }
+        #saguao footer { display: flex; flex-direction: column; align-items: flex-end; background: none; padding-top: 0; pointer-events: none }
+        #saguao footer > div { width: min(400px, 48vw); pointer-events: auto }
+        #espera { left: auto; right: 0; width: min(380px, 46vw); background: linear-gradient(90deg, #1b1f8f00, #1b1f8fd9 30%) }
+        #esN { font-size: 50px }
+      }
+      @media (max-height: 460px) { #dizendo { bottom: 12px; left: 180px; max-width: 235px } #dizendo img { width: 36px; height: 36px } #dizendo span { font-size: 15px } #saguao #cartaoS { min-height: 64px } #modosS { margin-bottom: 6px } #saguao #modosS button { min-height: 40px } }
+      @media (min-width: 900px) and (min-height: 560px) { #abasS button { font-size: 22px; padding-inline: 18px } #marcaS { font-size: 34px } #placas b { font-size: 21px } #placas div:first-child b { font-size: 26px } #dizendo span { font-size: 20px } }
+      /* computador: menus ocupando a tela inteira */
+      @media (min-width: 1000px) and (min-height: 600px) {
+        #saguao header { padding: 18px 30px 40px }
+        #marcaS { font-size: clamp(32px, 2.9vw, 58px); padding: 6px 0 0 }
+        #abasS { gap: 8px }
+        #abasS button { font-size: clamp(20px, 1.6vw, 32px); padding: 8px 20px 2px; min-height: 60px; cursor: pointer }
+        #abasS button:hover { color: #fff; background: #ffffff1c }
+        #saguao footer { padding: 0 34px 34px }
+        #saguao footer > div { width: clamp(440px, 34vw, 700px) }
+        #saguao #modosS button { min-height: 58px; font-size: clamp(18px, 1.35vw, 27px) }
+        #saguao #modosS button:hover:not([aria-pressed="true"]) { background: #ffffff40 }
+        #saguao #cartaoS { min-height: clamp(120px, 15vh, 180px) }
+        #cartaoS b { font-size: clamp(20px, 1.5vw, 30px) }
+        #cartaoS small { font-size: 19px }
+        #cartaoS i { font-size: 16px; padding: 6px 10px }
+        #saguao #jogar { font-size: clamp(54px, 4.9vw, 98px) }
+        #saguao #jogar:hover, .painel button.cta:hover, #naves button.cta:hover { filter: brightness(1.07) }
+        #placas b { font-size: clamp(20px, 1.5vw, 30px) }
+        #placas div:first-child b { font-size: clamp(26px, 2vw, 40px) }
+        #placas small { font-size: 18px }
+        #saguao #placas button { width: 78px; height: 78px; font-size: 46px }
+        #espera { width: clamp(460px, 36vw, 740px); padding: 60px 34px 44px; bottom: 0; top: 0; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(90deg, #1b1f8f00, #1b1f8fe0 34%, #3b1ea6) }
+        #espera[hidden] { display: none }
+        #esT { font-size: clamp(32px, 2.6vw, 52px) }
+        #esN { font-size: clamp(110px, 10vw, 200px); padding-top: 34px }
+        #esS { font-size: 22px; margin-bottom: 20px }
+        #saguao #espera button { min-height: 64px; font-size: 24px; padding: 6px 30px 0 }
+        .painel { padding: 40px 6vw 36px; font-size: 21px }
+        .painel h2, .topoP h2 { font-size: clamp(48px, 4.2vw, 84px) }
+        .painel h3 { font-size: 30px }
+        .painel .volta { width: 66px; height: 66px }
+        .painel button, .painel input[type="text"] { min-height: 62px; font-size: 21px; padding-inline: 24px }
+        .painel button.cta { min-height: 78px; font-size: 32px; padding-inline: 48px }
+        #lobby { padding: 28px 6vw 0; gap: 14px }
+        .hg .hg-id { transform: translate(24px, 24px) }
+        .painel#lobby #oMapa button { height: clamp(120px, 19vh, 270px); padding: 0 }
+        #oMapa { gap: 16px }
+        #oMapa button span { font-size: clamp(20px, 1.7vw, 32px); padding: 40px 14px 10px }
+        #oMapa button:hover { opacity: 0.9 }
+        .painel .seg button { min-height: 58px; font-size: 21px }
+        #lobby legend, #lobby label.t, #txtModo, #estado { font-size: 20px }
+        #lobby .cols { gap: 28px }
+        .fecha { padding: 18px 0 32px }
+        .painel .fecha .cta { flex: 0 1 460px; margin-left: auto }
+        #ajustes .linha:first-of-type { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px }
+        #ajustes .opt { font-size: 22px; min-height: 76px; text-align: left }
+        #oIdioma { grid-template-columns: repeat(3, 1fr); max-width: none; gap: 18px }
+        .painel #oIdioma button { min-height: 150px; font-size: 34px; text-align: center }
+        #lojaP .itemL { font-size: 20px; padding: 14px 0 }
+        #lojaP .itemL b { font-size: 24px }
+        #fim ol { font-size: 32px }
+        #naves { left: auto; right: 0; width: clamp(480px, 38vw, 780px); padding: 44px 44px 0; font-size: 21px }
+        #naves h2 { font-size: clamp(48px, 4vw, 80px) }
+        #naves button { min-height: 60px; font-size: 21px; padding-inline: 20px }
+        #naves button.cta { min-height: 78px; font-size: 30px }
+        #naves p { font-size: 21px }
+        #atr { font-size: 20px; gap: 14px 30px; margin: 16px 0 20px }
+        .barraA { height: 14px }
+        .roda { flex-wrap: wrap; margin: 0 0 18px; padding: 0 }
+        #naves .fecha { padding-bottom: 34px }
+        .hg { flex-direction: row !important; font-size: 21px !important }
+        .hg .hg-painel { width: clamp(480px, 36vw, 760px) !important; height: 100% !important; margin: 0 !important; border-radius: 0 !important; padding: 34px 34px 30px !important; gap: 18px !important }
+        .hg .hg-corpo { flex: 1 !important; height: auto !important; min-height: 0 }
+        .hg .hg-pe button { min-height: 70px !important; font-size: 24px !important }
+        .hg .hg-abas { flex-wrap: wrap; overflow: visible; gap: 6px; font-size: 21px !important }
+        .hg .hg-abas button { min-height: 54px !important; padding: 0 14px !important }
+        #anuncio { font-size: clamp(80px, 9vw, 180px) }
+        #anuncio.n5, #anuncio.n4 { font-size: clamp(100px, 11vw, 220px) }
+        #dizendo img { width: 76px; height: 76px }
+        #dizendo { max-width: 460px; bottom: 270px; left: 26px }
+        #dizendo b { font-size: 18px }
+        #dizendo span { font-size: 25px }
+        #menu { padding: 50px 6vw }
+        .item { font-size: 36px; min-height: 70px }
+        #go { font-size: 46px; min-height: 96px; min-width: 420px }
+      }
+    </style>
+    <div id="saguao" hidden>
+      <div id="placas" aria-live="polite"></div>
+      <header>
+        <nav id="abasS"><button aria-pressed="true">Jogar</button><button data-ir="naves">Caça</button><button data-ir="hangar">Hangar</button><button data-ir="ajustes">Ajustes</button><button data-ir="idiomas">Idioma</button><button data-ir="sair">Sair</button><button id="cheia" hidden>Tela cheia</button></nav>
+        <div id="marcaS">Caça ao Pôr do Sol</div>
+      </header>
+      <footer>
+        <div id="modosS"><button data-v="multi">Multiplayer</button><button data-v="solo">Solo</button><button data-v="ondas">Ondas</button></div>
+        <div id="baixoS">
+          <button id="cartaoS"><span><b></b><small></small></span><i>Mudar</i></button>
+          <button id="jogar">Jogar</button>
+        </div>
+      </footer>
+      <div id="espera" hidden aria-live="polite">
+        <div id="esT">Aguardando jogadores</div>
+        <div id="esN">1/5</div>
+        <div id="esS"></div>
+        <div class="linha"><button id="esJa">Começar já</button><button id="esC">Cancelar</button></div>
+      </div>
+    </div>
+    <div id="idiomas" class="painel" hidden>
+      <div class="topoP"><button class="volta" data-fecha="idiomas" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button><h2>Idioma</h2></div>
+      <div id="oIdioma" translate="no" style="margin-top: 18px"><button data-v="pt">Português</button><button data-v="en">English</button><button data-v="es">Español</button></div>
+    </div>
+    <div id="tchau" class="painel" hidden>
+      <h2>Até a próxima!</h2>
+      <p>Já pode fechar esta aba.</p>
+      <button class="cta" id="volteA">Voltar pro jogo</button>
+    </div>
+    <div id="hangar"></div>
+    <div id="ajustes" class="painel" hidden>
+      <h2>Ajustes</h2>
+      <div class="linha">
+          <button id="inv" class="opt" aria-pressed="false">Dedo pra cima: sobe</button
+          ><button id="blr" class="opt" aria-pressed="true">Motion blur: ligado</button
+          ><button id="dof" class="opt" aria-pressed="true">Desfoque: ligado</button
+          ><button id="blo" class="opt" aria-pressed="true">Brilho: ligado</button
+          ><button id="som2" class="opt" aria-pressed="true">Sombras: ligadas</button
+          ><button id="pml" class="opt" aria-pressed="false">Painel de números: desligado</button
+          ><button id="falB" class="opt" aria-pressed="true">Falas dos pilotos: ligadas</button
+          ><button id="verAb" class="opt">Ver a abertura</button>
+      </div>
+      <div class="linha" style="margin-top: 20px"><button class="cta" id="ajusX">Pronto</button></div>
+      <p translate="no" style="margin-top: 26px; font-size: 14px; line-height: 1.4; color: #ffffffa8">Mapas: © colaboradores do OpenStreetMap (ODbL). Pilotos: MakeHuman (CC0). Macacão, gorro e penteado: Elvaerwyn (CC BY). Botas e boné: Mindfront (CC BY 4.0). Óculos: punkduck (CC BY 3.0). Texturas: Poly Haven e ambientCG (CC0).</p>
+    </div>
+    <div id="naves" hidden>
+      <h2 id="nvT" translate="no"></h2>
+      <div class="roda" id="lista"></div>
+      <div id="atr"></div>
+      <p class="pro" id="pro"></p>
+      <p class="con" id="con"></p>
+      <p style="margin: 10px 0 6px; font-weight: 700">Míssil: <span id="tmis" style="font-weight: 500"></span></p>
+      <div class="roda" id="lmis"></div>
+      <div class="linha fecha"><button id="nvX">Voltar</button><button id="nvH">Cores e piloto</button><button class="cta" id="nvOk">Escolher</button></div>
+    </div>
+    <div id="viaja" hidden><b id="viajaT"></b><span>Montando a cidade...</span></div>
+    <div id="lobby" class="painel" hidden>
+      <div class="topoP"><button class="volta" id="lobX" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button><h2 id="lobT">Partida</h2></div>
+      <fieldset><div class="seg" id="oModo"><button data-v="mata" aria-pressed="true">Mata-mata</button><button data-v="royale" aria-pressed="false">Battle Royale</button></div></fieldset>
+      <p id="txtModo"></p>
+      <fieldset><legend>Mapa</legend><div id="oMapa"><button data-v="tarde" aria-pressed="true" style="background-image: url(img/mapa_tarde.jpg)"><span>Serra à tarde</span></button><button data-v="rio" aria-pressed="false" style="background-image: url(img/mapa_rio.jpg)"><span>Rio de Janeiro</span></button><button data-v="sp" aria-pressed="false" style="background-image: url(img/mapa_sp.jpg)"><span>São Paulo</span></button><button data-v="paris" aria-pressed="false" style="background-image: url(img/mapa_paris.jpg)"><span>Paris</span></button><button data-v="serra" aria-pressed="false" style="background-image: url(img/mapa_serra.jpg)"><span>Serra nevada</span></button></div></fieldset>
+      <div class="cols">
+      <fieldset><legend>Tempo</legend><div class="seg" id="oMin"><button data-v="3" aria-pressed="false">3 min</button><button data-v="5" aria-pressed="true">5 min</button><button data-v="10" aria-pressed="false">10 min</button></div></fieldset>
+      <fieldset class="sala"><legend>Vagas livres</legend><div class="seg" id="oRob"><button data-v="1" aria-pressed="true">Completar com robôs</button><button data-v="0" aria-pressed="false">Só gente</button></div></fieldset>
+      </div>
+      <div class="dupla">
+        <div><label class="t" for="nomeP">Teu nome</label><input type="text" id="nomeP" maxlength="14" autocomplete="off" placeholder="Piloto" /></div>
+        <div class="sala"><label class="t" for="sala">Nome da sala</label><input type="text" id="sala" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" /></div>
+      </div>
+      <p id="estado" class="sala" aria-live="polite">Vendo se dá pra jogar online...</p>
+      <div class="fecha"><claude-share class="sala" hidden><button id="conv">Convidar</button></claude-share><button id="manda" class="sala" hidden>Mandar o link</button><button class="cta" id="lobOk">Pronto</button><button class="cta sala" id="entrar" hidden>Entrar na sala</button><button class="cta" id="treino" hidden>Decolar</button></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="js/idioma.js"></script>
+    <script src="js/boneco.js"></script>
+    <script src="js/cacas.js"></script>
+    <script src="js/mapa.js"></script>
+    <script src="js/serra.js"></script>
+    <script src="js/pontos.js"></script>
+    <script src="js/cidades.js"></script>
+    <script src="js/falas.js"></script>
+    <script src="js/abertura.js"></script>
+    <script src="js/porta.js"></script>
+    <script src="js/maos.js"></script>
+    <script src="js/cabine.js"></script>
+    <script src="js/trystero.js"></script>
+<script src="js/rede.js"></script>
+<script src="js/voz.js"></script>
+    <script src="js/arena.js"></script>
+    <script>
+      {
+        const $ = (i) => document.getElementById(i),
+          T = window.THREE;
+        const rnd = (a = 1, b = 0) => b + Math.random() * (a - b),
+          clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+          lerp = (a, b, t) => a + (b - a) * t;
+        const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+        const store = {
+          get(k, d) {
+            try {
+              return localStorage.getItem(k) ?? d;
+            } catch {
+              return d;
+            }
+          },
+          set(k, v) {
+            try {
+              localStorage.setItem(k, v);
+            } catch {}
+          },
+        };
+        let R;
+        try {
+          R = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, powerPreference: "high-performance" });
+        } catch (e) {
+          $("go").textContent = "Não abriu";
+          $("mp").textContent = T
+            ? "Este navegador está sem suporte a 3D. Tente abrir no Chrome ou no Safari."
+            : "O jogo não carregou. Confira a internet e abra a página de novo.";
+        }
+        if (R) main();
+
+        function main() {
+          /* ---------- cena ---------- */
+          let dpr = Math.min(devicePixelRatio || 1, 2);
+          R.toneMapping = T.ACESFilmicToneMapping;
+          R.toneMappingExposure = 1.05;
+          const S = new T.Scene(),
+            cam = new T.PerspectiveCamera(65, 1, 1, 7000),
+            FOG = 2350;
+          S.fog = new T.Fog(0xffc9a3, 700, FOG);
+          const SUN = new T.Vector3(-0.35, 0.2, -1).normalize();
+          const dl = new T.DirectionalLight(0xffd9b0, 3.2);
+          dl.position.copy(SUN).multiplyScalar(100);
+          dl.position.y += 45;
+          S.add(dl);
+          const hemi = new T.HemisphereLight(0xbfe6ff, 0x7a6a6a, 2.3);
+          S.add(hemi);
+
+          const sky = new T.Mesh(
+            new T.SphereGeometry(5000, 32, 20),
+            new T.ShaderMaterial({
+              side: T.BackSide,
+              depthWrite: false,
+              fog: false,
+              uniforms: { s: { value: SUN } },
+              vertexShader:
+                "varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+              fragmentShader: `varying vec3 d;uniform vec3 s;void main(){vec3 n=normalize(d);float h=max(n.y,0.);
+ vec3 c=mix(vec3(1.,.788,.639),vec3(.98,.60,.50),smoothstep(.0,.13,h));c=mix(c,vec3(.36,.62,.74),smoothstep(.08,.42,h));c=mix(c,vec3(.10,.36,.52),smoothstep(.4,1.,h));
+ float a=max(dot(n,s),0.);c+=vec3(1.,.62,.32)*pow(a,14.)*.35+vec3(1.,.85,.6)*pow(a,220.)*.7;c=mix(c,vec3(1.,.98,.9),smoothstep(.9982,.9988,a));gl_FragColor=vec4(c,1.);}`,
+            }),
+          );
+          sky.renderOrder = -2;
+          S.add(sky);
+
+          const sea = new T.Mesh(
+            new T.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2),
+            new T.ShaderMaterial({
+              transparent: true,
+              uniforms: { s: { value: SUN }, t: { value: 0 }, b: { value: [new T.Vector3(), new T.Vector3()] } },
+              vertexShader:
+                "varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}",
+              fragmentShader: `precision highp float;varying vec3 w;uniform vec3 s;uniform vec3 b[2];uniform float t;void main(){if(distance(w.xz,b[0].xy)<b[0].z||distance(w.xz,b[1].xy)<b[1].z)discard;vec3 v=cameraPosition-w;float D=length(v);v/=D;vec2 p=w.xz;
+ vec2 g=vec2(sin(p.x*.05+t)+sin(p.x*.031+p.y*.043-t*1.3)+.7*sin(p.x*.17-p.y*.11+t*2.),sin(p.y*.047-t)+sin(p.y*.029-p.x*.037+t*1.1)+.7*sin(p.y*.19+p.x*.09-t*1.7));
+ vec3 n=normalize(vec3(g.x*.05,1.,g.y*.05));float f=pow(1.-max(dot(n,v),0.),3.);
+ vec3 c=mix(vec3(.05,.42,.50),vec3(.93,.66,.56),f*.75);float k=max(dot(reflect(-v,n),s),0.);c+=vec3(1.,.75,.45)*(pow(k,60.)*.8+pow(k,8.)*.16);
+ float q=smoothstep(700.,${FOG}.,D);gl_FragColor=vec4(mix(c,vec3(1.,.788,.639),q),mix(.8,1.,max(q,f)));}`,
+            }),
+          );
+          S.add(sea);
+
+          /* ---------- ilhas ---------- */
+          const H = (x, z) => {
+            const n = Math.sin(x * 127.1 + z * 311.7) * 43758.5453;
+            return n - Math.floor(n);
+          };
+          const N = (x, z) => {
+            const i = Math.floor(x),
+              j = Math.floor(z);
+            let u = x - i,
+              v = z - j;
+            u = u * u * (3 - 2 * u);
+            v = v * v * (3 - 2 * v);
+            return lerp(lerp(H(i, j), H(i + 1, j), u), lerp(H(i, j + 1), H(i + 1, j + 1), u), v);
+          };
+          function ground(x, z) {
+            const a =
+                N(x / 900 + 7, z / 900 + 3) * 0.68 + N(x / 330, z / 330) * 0.22 + N(x / 110, z / 110) * 0.1,
+              k = a - 0.53;
+            return k < 0 ? k * 260 : k * k * 3600 + k * 190 + N(x / 60, z / 60) * k * 90;
+          }
+          const CS = 800,
+            CN = 7,
+            SEG = 20,
+            chunks = [],
+            land = new T.MeshPhongMaterial({ vertexColors: true, flatShading: true, shininess: 4 });
+          const cSand = new T.Color(0xf0cf97),
+            cGr = new T.Color(0x5f9a4a),
+            cGr2 = new T.Color(0x2f6b45),
+            cRock = new T.Color(0x9a6f63),
+            cDeep = new T.Color(0x0d5a6b),
+            cc = new T.Color();
+          for (let i = 0; i < CN; i++)
+            for (let j = 0; j < CN; j++) {
+              const g = new T.PlaneGeometry(CS, CS, SEG, SEG).rotateX(-Math.PI / 2);
+              g.setAttribute(
+                "color",
+                new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3),
+              );
+              const m = new T.Mesh(g, land);
+              S.add(m);
+              chunks.push({ m, i, j, x: 1e9, z: 1e9 });
+            }
+          function build(c) {
+            const p = c.m.geometry.attributes.position,
+              q = c.m.geometry.attributes.color,
+              X = c.x * CS,
+              Z = c.z * CS;
+            let mx = -99;
+            for (let k = 0; k < p.count; k++) {
+              const x = p.getX(k) + X,
+                z = p.getZ(k) + Z,
+                h = ground(x, z);
+              mx = Math.max(mx, h);
+              p.setY(k, h);
+              const r = H(x * 0.13, z * 0.17);
+              if (h < 1) cc.copy(cSand).lerp(cDeep, clamp(-h / 22, 0, 1));
+              else if (h < 11) cc.copy(cSand);
+              else if (h < 120 + r * 40) cc.copy(cGr).lerp(cGr2, r);
+              else cc.copy(cRock).lerp(cGr2, r * 0.3);
+              q.setXYZ(k, cc.r, cc.g, cc.b);
+            }
+            p.needsUpdate = q.needsUpdate = true;
+            c.m.position.set(X, 0, Z);
+            c.m.geometry.computeBoundingSphere();
+            c.m.visible = mx > -45;
+          }
+          function terrain(px, pz, all) {
+            const cx = Math.round(px / CS),
+              cz = Math.round(pz / CS),
+              h = CN >> 1;
+            let n = all ? 99 : 1;
+            for (const c of chunks) {
+              const x = cx - h + ((((c.i - cx + h) % CN) + CN) % CN),
+                z = cz - h + ((((c.j - cz + h) % CN) + CN) % CN);
+              if (x !== c.x || z !== c.z) {
+                c.x = x;
+                c.z = z;
+                build(c);
+                if (!--n) return;
+              }
+            }
+          }
+
+          /* ---------- nuvens ---------- */
+          function tex(w, h, f) {
+            const c = document.createElement("canvas");
+            c.width = w;
+            c.height = h;
+            f(c.getContext("2d"), w, h);
+            const t = new T.CanvasTexture(c);
+            t.colorSpace = T.SRGBColorSpace;
+            return t;
+          }
+          const cloudT = [0, 1, 2].map(() =>
+            tex(256, 128, (g, w, h) => {
+              for (let i = 0; i < 42; i++) {
+                const a = rnd(),
+                  x = w * (0.17 + 0.66 * a),
+                  r = (12 + 22 * Math.sin(a * Math.PI)) * rnd(1.1, 0.6),
+                  y = h * 0.66 - rnd(30) * Math.sin(a * Math.PI),
+                  q = g.createRadialGradient(x, y, 0, x, y, r),
+                  k = y / h;
+                q.addColorStop(0, k > 0.6 ? "rgba(236,170,160,.5)" : "rgba(255,240,226,.6)");
+                q.addColorStop(1, "rgba(255,214,190,0)");
+                g.fillStyle = q;
+                g.fillRect(0, 0, w, h);
+              }
+            }),
+          );
+          const clouds = [],
+            CW = 4400;
+          for (let i = 0; i < 34; i++) {
+            const s = new T.Sprite(
+              new T.SpriteMaterial({
+                map: cloudT[i % 3],
+                transparent: true,
+                depthWrite: false,
+                opacity: 0.9,
+              }),
+            );
+            const k = rnd(620, 260);
+            s.scale.set(k, k * 0.5, 1);
+            s.position.set(rnd(CW), rnd(760, 330), rnd(CW));
+            S.add(s);
+            clouds.push(s);
+          }
+
+          /* ---------- caças ---------- */
+          function plate(pts, d, mat, rx) {
+            const s = new T.Shape(pts.map((p) => new T.Vector2(...p)));
+            const g = new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: false });
+            g.translate(0, 0, -d / 2);
+            if (rx) g.rotateX(Math.PI / 2);
+            return new T.Mesh(g, mat);
+          }
+          const glowT = tex(64, 64, (g) => {
+            const q = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+            q.addColorStop(0, "#fff");
+            q.addColorStop(0.25, "rgba(255,200,130,.8)");
+            q.addColorStop(1, "rgba(255,90,40,0)");
+            g.fillStyle = q;
+            g.fillRect(0, 0, 64, 64);
+          });
+          const M = (c, s = 40) =>
+            new T.MeshPhongMaterial({ color: c, flatShading: true, shininess: s, specular: 0x775544 });
+          const mats = {
+            p: [M(0xeef2f2), M(0xff5a3c), M(0x24414d, 120)],
+            e: [M(0x4b3150), M(0xd9f05a), M(0x1d1420, 120)],
+            a: [M(0xa3172f), M(0xffd08a), M(0x1d1420, 120)],
+          };
+          const flameM = new T.MeshBasicMaterial({
+            color: 0xffb060,
+            transparent: true,
+            opacity: 0.85,
+            blending: T.AdditiveBlending,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false,
+          });
+          function jet(k) {
+            const [b, a, d] = mats[k],
+              g = new T.Group(),
+              add = (m, x = 0, y = 0, z = 0) => {
+                m.position.set(x, y, z);
+                g.add(m);
+                return m;
+              };
+            const lathe = new T.LatheGeometry(
+              [
+                [0, -11],
+                [0.35, -9.6],
+                [0.8, -7.4],
+                [1.15, -4.5],
+                [1.35, 0],
+                [1.3, 5],
+                [1, 7.6],
+              ].map((p) => new T.Vector2(...p)),
+              8,
+            ).rotateX(Math.PI / 2);
+            const f = add(new T.Mesh(lathe, b));
+            f.scale.set(1.15, 0.9, 1);
+            const nose = add(
+              new T.Mesh(new T.ConeGeometry(0.5, 2.6, 8).rotateX(-Math.PI / 2), a),
+              0,
+              0,
+              -10.3,
+            );
+            nose.scale.y = 0.85;
+            const c = add(new T.Mesh(new T.SphereGeometry(1, 8, 6), d), 0, 0.95, -4.6);
+            c.scale.set(0.72, 0.72, 2.3);
+            for (const s of [-1, 1]) {
+              add(
+                plate(
+                  [
+                    [s * 0.9, -3.2],
+                    [s * 8.2, 3.2],
+                    [s * 8.2, 4.6],
+                    [s * 0.9, 4.3],
+                  ],
+                  0.22,
+                  b,
+                  1,
+                ),
+                0,
+                -0.05,
+                0,
+              );
+              add(
+                plate(
+                  [
+                    [s * 6.4, 1.65],
+                    [s * 8.25, 3.2],
+                    [s * 8.25, 4.65],
+                    [s * 6.4, 4.55],
+                  ],
+                  0.27,
+                  a,
+                  1,
+                ),
+                0,
+                -0.05,
+                0,
+              );
+              add(
+                plate(
+                  [
+                    [s * 0.9, 5.6],
+                    [s * 4, 7.7],
+                    [s * 4, 8.8],
+                    [s * 0.9, 8.1],
+                  ],
+                  0.18,
+                  b,
+                  1,
+                ),
+              );
+              const v = add(
+                plate(
+                  [
+                    [-3.6, 0],
+                    [-7.4, 3.3],
+                    [-8.6, 3.3],
+                    [-7.8, 0],
+                  ],
+                  0.16,
+                  a,
+                ),
+                s * 1,
+                0.6,
+                0,
+              );
+              v.rotation.order = "ZYX";
+              v.rotation.y = Math.PI / 2;
+              v.rotation.z = -s * 0.32;
+              add(new T.Mesh(new T.BoxGeometry(0.95, 1.1, 6), b), s * 1.35, -0.25, 0.6);
+              add(new T.Mesh(new T.BoxGeometry(0.7, 0.8, 0.2), d), s * 1.35, -0.25, -2.5);
+              if (k === "p")
+                add(
+                  new T.Mesh(new T.CylinderGeometry(0.16, 0.16, 3.4, 6).rotateX(Math.PI / 2), a),
+                  s * 5,
+                  -0.55,
+                  1.6,
+                );
+            }
+            add(new T.Mesh(new T.CylinderGeometry(1, 0.85, 1.3, 10).rotateX(Math.PI / 2), d), 0, 0, 8);
+            g.flame = add(
+              new T.Mesh(
+                new T.ConeGeometry(0.75, 6, 10, 1, true).rotateX(Math.PI / 2).translate(0, 0, 3),
+                flameM,
+              ),
+              0,
+              0,
+              8.4,
+            );
+            g.glow = new T.Sprite(
+              new T.SpriteMaterial({
+                map: glowT,
+                blending: T.AdditiveBlending,
+                depthWrite: false,
+                fog: false,
+                toneMapped: false,
+              }),
+            );
+            g.glow.position.z = 9;
+            g.glow.scale.setScalar(5);
+            g.add(g.glow);
+            g.rotation.order = "YXZ";
+            S.add(g);
+            return g;
+          }
+
+          /* ---------- partículas: fogo soma luz, fumaça cobre ---------- */
+          const PN = 900,
+            pp = new Float32Array(PN * 3),
+            pc = new Float32Array(PN * 4),
+            ps = new Float32Array(PN),
+            PS = Array.from({ length: PN }, () => ({ l: 0 }));
+          let pi = 0;
+          const pg = new T.BufferGeometry();
+          pg.setAttribute("position", new T.BufferAttribute(pp, 3));
+          pg.setAttribute("c", new T.BufferAttribute(pc, 4));
+          pg.setAttribute("z", new T.BufferAttribute(ps, 1));
+          const pm = new T.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            blending: T.CustomBlending,
+            blendSrc: T.OneFactor,
+            blendDst: T.OneMinusSrcAlphaFactor,
+            uniforms: { k: { value: 500 }, t: { value: new T.TextureLoader().load("img/tufos.png") } },
+            vertexShader:
+              "attribute vec4 c;attribute float z;varying vec4 v;varying vec3 g;uniform float k;void main(){v=c;float i=float(gl_VertexID);float a=i*2.39996;g=vec3(cos(a),sin(a),mod(i,4.));vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=z<=0.?0.:min(z*k/max(-p.z,1.),420.);}",
+            fragmentShader:
+              "varying vec4 v;varying vec3 g;uniform sampler2D t;void main(){vec2 p=gl_PointCoord-.5;float l=length(p);if(l>.5)discard;p=mat2(g.x,g.y,-g.y,g.x)*p;vec4 q=texture2D(t,(vec2(mod(g.z,2.),floor(g.z*.5))+.5+p*.62)*.5);float a=mix(smoothstep(.5,.05,l),smoothstep(.02,.7,q.a)*smoothstep(.5,.3,l),v.a>.001?.9:.35);gl_FragColor=vec4(v.rgb*mix(1.,.45+1.15*q.r,v.a>.001?1.:0.),v.a)*a;}",
+          });
+          const pts = new T.Points(pg, pm);
+          pts.frustumCulled = false;
+          pts.renderOrder = 3;
+          S.add(pts);
+          function puff(x, y, z, vx, vy, vz, life, s0, s1, r, g, b, a, add) {
+            const i = pi;
+            pi = (pi + 1) % PN;
+            pp[i * 3] = x;
+            pp[i * 3 + 1] = y;
+            pp[i * 3 + 2] = z;
+            Object.assign(PS[i], { l: life, L: life, vx, vy, vz, s0, s1, r, g, b, a, add });
+          }
+          function particles(dt) {
+            for (let i = 0; i < PN; i++) {
+              const p = PS[i];
+              if (p.l <= 0) {
+                ps[i] = 0;
+                continue;
+              }
+              p.l -= dt;
+              const k = Math.max(p.l / p.L, 0),
+                A = p.a * k;
+              pp[i * 3] += p.vx * dt;
+              pp[i * 3 + 1] += p.vy * dt;
+              pp[i * 3 + 2] += p.vz * dt;
+              ps[i] = lerp(p.s1, p.s0, k);
+              pc[i * 4] = p.r * A;
+              pc[i * 4 + 1] = p.g * A;
+              pc[i * 4 + 2] = p.b * A;
+              pc[i * 4 + 3] = p.add ? 0 : A;
+            }
+            for (const n of ["position", "c", "z"]) pg.attributes[n].needsUpdate = true;
+          }
+          function boom(p, k = 1) {
+            const v = () => rnd(55, -55) * k;
+            for (let i = 0; i < 9; i++)
+              puff(
+                p.x,
+                p.y,
+                p.z,
+                v() * 0.5,
+                v() * 0.5 + 8,
+                v() * 0.5,
+                rnd(1.9, 1),
+                14 * k,
+                44 * k,
+                0.28,
+                0.2,
+                0.22,
+                0.6,
+                0,
+              );
+            for (let i = 0; i < 16; i++)
+              puff(p.x, p.y, p.z, v(), v(), v(), rnd(0.8, 0.35), 26 * k, 6 * k, 1, 0.5, 0.16, 0.9, 1);
+            for (let i = 0; i < 18; i++)
+              puff(p.x, p.y, p.z, v() * 3, v() * 3, v() * 3, rnd(1.1, 0.5), 3.2, 1, 1, 0.8, 0.4, 1, 1);
+            puff(p.x, p.y, p.z, 0, 0, 0, 0.22, 120 * k, 60 * k, 1, 0.85, 0.6, 1, 1);
+          }
+
+          /* ---------- tiros ---------- */
+          const BN = 260,
+            bm = new T.InstancedMesh(
+              new T.BoxGeometry(0.55, 0.55, 13),
+              new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false }),
+              BN,
+            ),
+            B = Array.from({ length: BN }, () => ({
+              l: 0,
+              p: new T.Vector3(),
+              v: new T.Vector3(),
+              o: new T.Vector3(),
+            }));
+          let bi = 0;
+          bm.frustumCulled = false;
+          S.add(bm);
+          const O = new T.Object3D(),
+            cP = new T.Color(0xfff0b8),
+            cE = new T.Color(0xff3a5c);
+          for (let i = 0; i < BN; i++) bm.setColorAt(i, cP);
+          function shot(p, dir, sp, mine) {
+            const b = B[bi];
+            b.p.copy(p);
+            b.o.copy(p);
+            b.v.copy(dir).multiplyScalar(sp);
+            b.l = mine ? 1.5 : 2.4;
+            b.mine = mine;
+            bm.setColorAt(bi, mine ? cP : cE);
+            bm.instanceColor.needsUpdate = true;
+            b.dono = null;
+            b.real = true;
+            bi = (bi + 1) % BN;
+            return b;
+          }
+          const mslG = new T.CylinderGeometry(0.3, 0.3, 4.2, 6).rotateX(Math.PI / 2),
+            missiles = [];
+
+          /* ---------- som ---------- */
+          let AC,
+            master,
+            eng,
+            engF,
+            noise,
+            muted = store.get("caca-mudo", "0") === "1";
+          function audio() {
+            if (AC) {
+              AC.resume?.();
+              return;
+            }
+            try {
+              AC = new (window.AudioContext || webkitAudioContext)();
+              master = AC.createGain();
+              master.gain.value = muted ? 0 : 0.5;
+              master.connect(AC.destination);
+              noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+              const d = noise.getChannelData(0);
+              for (let i = 0; i < d.length; i++) d[i] = rnd(1, -1);
+              const s = AC.createBufferSource();
+              s.buffer = noise;
+              s.loop = true;
+              engF = AC.createBiquadFilter();
+              engF.type = "lowpass";
+              engF.frequency.value = 300;
+              eng = AC.createGain();
+              eng.gain.value = 0;
+              s.connect(engF).connect(eng).connect(master);
+              s.start();
+            } catch {
+              AC = null;
+            }
+          }
+          function sfx(f, len, vol, type = "lowpass") {
+            if (!AC) return;
+            const t = AC.currentTime,
+              s = AC.createBufferSource(),
+              q = AC.createBiquadFilter(),
+              g = AC.createGain();
+            s.buffer = noise;
+            q.type = type;
+            q.frequency.setValueAtTime(f, t);
+            q.frequency.exponentialRampToValueAtTime(Math.max(f * 0.15, 40), t + len);
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + len);
+            s.connect(q).connect(g).connect(master);
+            s.start(t, rnd(1));
+            s.stop(t + len);
+          }
+          function beep(f, len = 0.08, vol = 0.12) {
+            if (!AC) return;
+            const t = AC.currentTime,
+              o = AC.createOscillator(),
+              g = AC.createGain();
+            o.type = "triangle";
+            o.frequency.value = f;
+            g.gain.setValueAtTime(vol, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + len);
+            o.connect(g).connect(master);
+            o.start();
+            o.stop(t + len);
+          }
+
+          /* ---------- estado ---------- */
+          const V = () => new T.Vector3(),
+            v1 = V(),
+            v2 = V(),
+            v3 = V(),
+            v4 = V();
+          const dirOf = (y, p, o) =>
+            o.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p));
+          const P = { g: jet("p"), p: new T.Vector3(0, 320, 0), yaw: 0, pitch: 0, roll: 0, d: V() },
+            I = { x: 0, y: 0, fire: 0, boost: 0 },
+            K = {};
+          let mode = "menu",
+            E = [],
+            score = 0,
+            wave = 0,
+            hp = 100,
+            turbo = 1,
+            sp = 150,
+            ms = 4,
+            msT = 0,
+            gunT = 0,
+            lock = null,
+            lockT = 0,
+            shake = 0,
+            time = 0,
+            combo = 0,
+            comboT = 0,
+            gap = 0,
+            hurt = 0,
+            dead = 0,
+            crashT = 0,
+            best = +store.get("caca-recorde", 0) || 0,
+            inv = store.get("caca-inv", "0") === "1",
+            feedT = 0;
+          function feed(t) {
+            $("feed").textContent = t;
+            $("feed").style.opacity = 1;
+            feedT = 1.9;
+          }
+          function nextWave() {
+            wave++;
+            const ace = wave % 3 === 0,
+              n = Math.min(1 + wave, 7);
+            for (let i = 0; i < n; i++) spawn(ace && i === 0);
+            $("wave").textContent = "Onda " + wave;
+            feed(ace ? "Onda " + wave + ": tem um ás no grupo" : "Onda " + wave);
+            if (wave > 1) hp = Math.min(100, hp + 30);
+          }
+          function spawn(ace) {
+            const a = P.yaw + rnd(0.8, -0.8),
+              d = rnd(1700, 1200),
+              e = {
+                g: jet(ace ? "a" : "e"),
+                p: new T.Vector3(
+                  P.p.x - Math.sin(a) * d,
+                  clamp(P.p.y + rnd(120, -120), 160, 650),
+                  P.p.z - Math.cos(a) * d,
+                ),
+                yaw: a + Math.PI,
+                pitch: 0,
+                roll: 0,
+                d: V(),
+                ace,
+                hp: ace ? 26 : 6 + wave * 0.5,
+                sp: ace ? 135 : rnd(118, 98),
+                t: 0,
+                away: 0,
+                to: V(),
+                gun: rnd(2),
+                r: ace ? 20 : 15,
+              };
+            if (ace) e.g.scale.setScalar(1.45);
+            e.max = e.hp;
+            e.g.traverse((o) => {
+              if (!o.isSprite) o.layers.enable(4);
+            });
+            E.push(e);
+          }
+          function clearAll() {
+            for (const e of E) S.remove(e.g);
+            E = [];
+            for (const m of missiles) S.remove(m.g);
+            missiles.length = 0;
+            for (const b of B) b.l = 0;
+          }
+          function start(s) {
+            clearAll();
+            if (mapa) {
+              mostraMundo(null);
+              ligaSombra();
+              P.p.set(0, 340, 0);
+              terrain(0, 0, true);
+            }
+            P.g.visible = true;
+            modoTela();
+            window.Falas?.zera(true);
+            score = s?.score || 0;
+            wave = s ? Math.max(0, s.wave - 1) : 0;
+            hp = 100;
+            turbo = 1;
+            ms = 4;
+            combo = 0;
+            dead = 0;
+            lock = null;
+            P.p.y = Math.max(320, ground(P.p.x, P.p.z) + 180);
+            P.pitch = P.roll = P.base = P.giro = P.quarto = 0;
+            let low = 1e9;
+            const y0 = P.yaw;
+            for (let i = 0; i < 16; i++) {
+              const a = y0 + (i * Math.PI) / 8;
+              let m = 0;
+              for (let d = 100; d < 1700; d += 100)
+                m = Math.max(m, ground(P.p.x - Math.sin(a) * d, P.p.z - Math.cos(a) * d));
+              if (m < low) {
+                low = m;
+                P.yaw = a;
+              }
+            }
+            cq.setFromEuler(ce.set(0, P.yaw, 0));
+            P.g.visible = true;
+            mode = "play";
+            $("menu").hidden = true;
+            $("ui").hidden = false;
+            $("score").textContent = score;
+            gap = 1.2;
+            feed("Decolou!");
+          }
+          function menu(t, p, b) {
+            $("mt").textContent = t;
+            $("mp").textContent = p;
+            $("menu").hidden = false;
+            montaMenu(b === "Continuar" ? "pausa" : b === "Voar de novo" ? "fim" : "inicio");
+            $("ui").hidden = true;
+            release();
+          }
+          function damage(n) {
+            if (dead || mode !== "play") return;
+            hp -= n;
+            shake = Math.max(shake, n * 0.12);
+            hurt = 1;
+            sfx(900, 0.25, 0.5);
+            if (hp <= 0) {
+              hp = 0;
+              dead = 2.2;
+              boom(P.p, 1.5);
+              sfx(500, 1.6, 1);
+              P.g.visible = false;
+              shake = 3;
+              if (score > best) {
+                best = score;
+                store.set("caca-recorde", best);
+                P.rec = 1;
+              } else P.rec = 0;
+            }
+          }
+          function kill(e) {
+            boom(e.p, e.ace ? 1.8 : 1);
+            const d = e.p.distanceTo(P.p);
+            sfx(600, 1.2, clamp(1.1 - d / 1800, 0.2, 1));
+            shake = Math.max(shake, clamp(1.6 - d / 300, 0, 1.6));
+            S.remove(e.g);
+            E.splice(E.indexOf(e), 1);
+            combo = comboT > 0 ? Math.min(combo + 1, 5) : 1;
+            comboT = 7;
+            const pt = (e.ace ? 500 : 100) * combo;
+            score += pt;
+            $("score").textContent = score;
+            window.Falas?.abateu(AC, master) || window.Falas?.diz("abate", meuCaca, 0.4);
+            feed((e.ace ? "Ás abatido! +" : "Abatido! +") + pt + (combo > 1 ? "  (x" + combo + ")" : ""));
+            if (lock === e) lock = null;
+            if (!E.length) {
+              gap = 3;
+            }
+          }
+          function launch() {
+            if (arena) return arena.lancar();
+            if (mode !== "play" || dead || ms < 1) return;
+            if (!(lock && lockT >= trava())) {
+              beep(220, 0.12);
+              return;
+            }
+            ms--;
+            const m = {
+              g: new T.Mesh(mslG, mats.p[1]),
+              p: P.p.clone(),
+              d: P.d.clone(),
+              t: lock,
+              l: 7,
+              sp: sp + 60,
+            };
+            m.p.addScaledVector(v1.set(0, 1, 0), -3);
+            S.add(m.g);
+            missiles.push(m);
+            sfx(2600, 0.9, 0.6, "bandpass");
+          }
+
+          /* ---------- arena: ponte entre este jogo e js/arena.js ---------- */
+          const NADA = [],
+            UM = { vel: 1, giro: 1, canhao: 1, recarga: 5 },
+            quadro = { turbo: 0.2, vel: 165, pitch: 0, roll: 0, fumaca: 0, cam };
+          let arena = null,
+            mapa = null,
+            hangar = null,
+            meuCaca = null,
+            abreHangar = () => {},
+            fazHangar = () => {},
+            cabine = null,
+            ultMissao = "",
+            voz = null,
+            falaT = 0;
+          const fila = [];
+          const X = {
+            T,
+            S,
+            P,
+            cam,
+            clamp,
+            lerp,
+            rnd,
+            wrapA,
+            dirOf,
+            shot,
+            boom,
+            puff,
+            sfx,
+            beep,
+            feed(t, fraco) {
+              if (fraco && feedT > 0.6) return;
+              feed(t);
+            },
+            release,
+            encaixaCamera() {
+              cq.setFromEuler(ce.set(P.pitch * 0.82, P.yaw, 0));
+            },
+            treme(v) {
+              shake = Math.max(shake, v);
+            },
+            levou(v) {
+              hp -= v;
+              hurt = 1;
+              shake = Math.max(shake, Math.min(v * 0.1, 2.4));
+              sfx(900, 0.25, 0.5);
+            },
+            fimRodada,
+            saidaSom: () => [AC, master],
+            nave: { vel: 1, giro: 1, canhao: 1, recarga: 9 },
+            lancando: false,
+            vista: 0,
+            get foto() {
+              return foto;
+            },
+            congela: false,
+            foco: null,
+            semEu: false,
+            deLado: false,
+            asa: 0,
+            radio(nome, t) {
+              fila.push(nome + ": " + t);
+              beep(1700, 0.05, 0.1);
+              beep(1200, 0.12, 0.08);
+            },
+            get calmo() {
+              return calm;
+            },
+            get travado() {
+              return !!lock && lockT >= trava();
+            },
+            get lock() {
+              return lock;
+            },
+            get E() {
+              return E;
+            },
+            set E(v) {
+              E = v;
+            },
+            get hp() {
+              return hp;
+            },
+            set hp(v) {
+              hp = v;
+            },
+            get turbo() {
+              return turbo;
+            },
+            set turbo(v) {
+              turbo = v;
+            },
+            get ms() {
+              return ms;
+            },
+            set ms(v) {
+              ms = v;
+            },
+            get sp() {
+              return sp;
+            },
+            set sp(v) {
+              sp = v;
+            },
+          };
+          function vesteCaca(c) {
+            if (!window.Cacas) return;
+            meuCaca = window.Cacas.normalizar(c);
+            if (P.c) P.c.mudar(meuCaca);
+            else {
+              S.remove(P.g);
+              P.c = window.Cacas.criar(meuCaca, { jogador: true });
+              P.g = P.c.g;
+              S.add(P.g);
+            }
+            P.g.traverse((o) => o.layers.set(1));
+            store.set("caca-aviao", JSON.stringify(meuCaca));
+          }
+          /* sombra de verdade só em volta do jogador, pra caber no celular */
+          let comSombra = store.get("caca-sombra", "1") === "1",
+            quadroS = 0,
+            sombraPerto = false;
+          const fantasma = new T.Mesh(
+            new T.BufferGeometry().setAttribute(
+              "position",
+              new T.Float32BufferAttribute([0, 0, -11, -9, 0, 5, 0, 0, 9, 0, 0, -11, 0, 0, 9, 9, 0, 5], 3),
+            ),
+            new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide }),
+          );
+          fantasma.castShadow = true;
+          fantasma.frustumCulled = false;
+          S.add(fantasma);
+          S.add(dl.target);
+          dl.shadow.mapSize.set(1536, 1536);
+          dl.shadow.bias = -0.0012;
+          dl.shadow.normalBias = 1.5;
+          Object.assign(dl.shadow.camera, { left: -430, right: 430, top: 430, bottom: -430, near: 10, far: 1700 });
+          dl.shadow.camera.updateProjectionMatrix();
+          R.shadowMap.type = T.PCFShadowMap;
+          R.shadowMap.autoUpdate = false;
+          const luz = dl.position.clone().normalize();
+          function ligaSombra() {
+            R.shadowMap.enabled = dl.castShadow = !!(comSombra && (arena || foto));
+            S.traverse((o) => {
+              if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true;
+            });
+          }
+          function sombra() {
+            fantasma.position.copy(P.p);
+            fantasma.rotation.copy(P.g.rotation);
+            fantasma.visible = P.g.visible;
+            if (!dl.castShadow) return;
+            const L = foto ? (X.vista === 1 && mode === "play" ? 5.5 : 14) : 430,
+              cs = dl.shadow.camera;
+            if (cs.right !== L) {
+              Object.assign(cs, { left: -L, right: L, top: L, bottom: -L });
+              cs.updateProjectionMatrix();
+              dl.shadow.bias = foto ? -0.0004 : -0.0012;
+              dl.shadow.normalBias = foto ? 0.05 : 1.5;
+            }
+            if (foto) {
+              /* serra: a sombra cobre só o caça (ou a cabine), bem nítida; o terreno já tem a dele */
+              if (X.semEu) return;
+              dl.target.position.copy(L < 10 ? cam.position : P.p);
+              dl.position.copy(dl.target.position).addScaledVector(luz, 60);
+              dl.target.updateMatrixWorld();
+              sombraPerto = true;
+              return;
+            }
+            if (quadroS++ % 2) return;
+            if (slow) return void ((comSombra = false), ligaSombra());
+            const F = X.semEu ? cam.position : P.p,
+              q = 24;
+            dl.target.position.set(
+              Math.round((F.x + P.d.x * 230) / q) * q,
+              Math.round((Math.max(0, F.y) * 0.5) / q) * q,
+              Math.round((F.z + P.d.z * 230) / q) * q,
+            );
+            dl.position.copy(dl.target.position).addScaledVector(luz, 850);
+            dl.target.updateMatrixWorld();
+            R.shadowMap.needsUpdate = true;
+          }
+          /* troca o mundo inteiro: null = ilhas do modo ondas; senão um dos mapas da arena */
+          const mapas = {};
+          let foto = false;
+          const TEMA = {
+            por: { sol: SUN.clone(), luz: 0xffd9b0, forca: 3.2, ceu: 0xbfe6ff, chao: 0x7a6a6a, ha: 2.3, nevoa: 0xffc9a3, n0: 700, n1: FOG, ex: 1.05, g: 1 },
+            foto: { sol: null, luz: 0xfff0dc, forca: 4.6, ceu: 0xa8c8ee, chao: 0x3c4046, ha: 0.95, nevoa: 0xa8c0d8, n0: 1500, n1: 5200, ex: 0.98, g: 0.36 },
+            tarde: { sol: null, luz: 0xff9a4a, forca: 5.2, ceu: 0x8f8ba0, chao: 0x3a2c28, ha: 0.9, nevoa: 0xa88672, n0: 1500, n1: 5200, ex: 0.98, g: 0.5 },
+          };
+          function pegaMapa(nome) {
+            if (mapas[nome]) return mapas[nome];
+            const m = nome === "cidade" ? window.Mapa.criar(S) : window.Cidades.NOMES.includes(nome) ? window.Cidades.criar(S, R, nome) : window.Serra.criar(S, R, nome === "tarde");
+            /* se a conta da parede falhar, empurra pra cima em vez de quebrar o jogo */
+            const bate = m.colide;
+            m.colide = (p, r) => {
+              const c = bate(p, r);
+              if (c && !Number.isFinite(c.nx + c.ny + c.nz + c.prof)) {
+                c.nx = c.nz = 0;
+                c.ny = 1;
+                c.prof = r;
+              }
+              return c;
+            };
+            const pos = m.porto || (m.semPorto ? null : window.PortaAvioes.acha(m));
+            if (pos) {
+              m.porta = window.PortaAvioes.criar(S, pos, m.foto ? 0.72 : 0.95);
+              const at = m.atualizar,
+                ac = m.ativar;
+              m.atualizar = (dt, t, c) => {
+                at(dt, t, c);
+                m.porta.atualizar(dt, t);
+              };
+              m.ativar = (v) => {
+                ac(v);
+                m.porta.visivel(v);
+              };
+            }
+            return (mapas[nome] = m);
+          }
+          function mostraMundo(nome) {
+            for (const c of chunks) c.m.layers.mask = nome ? 0 : 9;
+            mapa = nome ? pegaMapa(nome) : null;
+            for (const k in mapas) mapas[k].ativar(k === nome);
+            foto = !!mapa?.foto;
+            const t = mapa?.tarde ? TEMA.tarde : foto ? TEMA.foto : TEMA.por;
+            sky.visible = sea.visible = !foto;
+            for (const c of clouds) c.visible = !foto;
+            SUN.copy(foto ? mapa.sol : t.sol);
+            dl.color.set(t.luz);
+            dl.intensity = t.forca;
+            dl.target.position.set(0, 0, 0);
+            dl.target.updateMatrixWorld();
+            dl.position.copy(SUN).multiplyScalar(100);
+            if (!foto) dl.position.y += 45;
+            luz.copy(dl.position).normalize();
+            hemi.color.set(t.ceu);
+            hemi.groundColor.set(t.chao);
+            hemi.intensity = t.ha;
+            S.fog.color.set(t.nevoa);
+            S.fog.near = t.n0;
+            S.fog.far = t.n1;
+            R.toneMappingExposure = t.ex;
+            gu.g.value = t.g;
+            document.body.classList.toggle("foto", foto);
+            window.Cacas?.ambiente({ textura: foto ? mapa.ceu : null });
+          }
+          const chao = (x, z) => (mapa ? mapa.altura(x, z) : ground(x, z));
+          function modoTela() {
+            const a = !!arena;
+            for (const i of ["isca", "loja", "missao", "lider"]) $(i).hidden = !a;
+            $("rad").hidden = $("mic").hidden = !a || !arena.online;
+            $("falas").hidden = true;
+            $("ui").classList.remove("cine");
+            $("faixas").hidden = true;
+          }
+          /* cidade de verdade é pesada: baixa só na hora, com aviso na tela */
+          async function entraArena(sala, regra) {
+            fechaSaguao();
+            if (window.Cidades.NOMES.includes(regra.mapa) && !mapas[regra.mapa]) {
+              $("viaja").hidden = false;
+              $("viajaT").textContent = MAPAS[regra.mapa];
+              $("viaja").style.backgroundImage = `linear-gradient(#070a0e55,#070a0eee),url(img/mapa_${regra.mapa}.jpg)`;
+              try {
+                await window.Cidades.carrega(regra.mapa);
+                await new Promise((k) => setTimeout(k, 60));
+                pegaMapa(regra.mapa);
+              } catch (e) {
+                console.error(e);
+                $("viaja").hidden = true;
+                abreSaguao();
+                feedS("Não deu pra carregar essa cidade. Confere a internet e tenta de novo.");
+                sala?.leave?.();
+                return;
+              }
+              $("viaja").hidden = true;
+            }
+            montaArena(sala, regra);
+          }
+          const MAPAS = { tarde: "Serra no fim de tarde", serra: "Serra nevada", cidade: "Cidade maluca", rio: "Rio de Janeiro", sp: "São Paulo", paris: "Paris" };
+          function montaArena(sala, regra) {
+            arena?.sair();
+            arena = null;
+            clearAll();
+            mostraMundo(MAPAS[regra.mapa] ? regra.mapa : "tarde");
+            score = dead = combo = 0;
+            lock = null;
+            arena = window.Arena.criar(X, { sala, cfg: meuCaca, regra, mapa });
+            ligaSombra();
+            mode = "play";
+            for (const i of ["menu", "lobby", "lojaP", "fim", "naves", "saguao"]) $(i).hidden = true;
+            $("ui").hidden = false;
+            modoTela();
+            feed(regra.modo === "royale" ? "Battle Royale: uma vida só" : "Mata-mata: valendo!");
+          }
+          function saiArena() {
+            if (!arena) return;
+            voz?.sai();
+            voz = null;
+            fila.length = 0;
+            $("mic").classList.remove("on");
+            arena.sair();
+            arena = null;
+            X.semEu = X.congela = X.lancando = false;
+            X.foco = null;
+            mostraMundo("tarde");
+            ligaSombra();
+            for (const i of ["lojaP", "fim"]) $(i).hidden = true;
+            clearAll();
+            hp = 100;
+            mode = "menu";
+            P.g.visible = true;
+            posaMenu();
+            modoTela();
+            menu("Caça ao Pôr do Sol", "", "Arena");
+          }
+          const escreve = (i, t) => {
+            if (i.textContent !== t) i.textContent = t;
+          };
+          function painelArena() {
+            const r = arena.resumo();
+            escreve($("score"), r.k + (r.k === 1 ? " abate" : " abates"));
+            escreve($("wave"), r.t + (r.royale ? " · " + r.vivos + " vivos" : ""));
+            escreve($("lider"), r.fora ? "Tu caiu. Assistindo" : r.lider);
+            escreve($("loja").children[1], String(r.moeda));
+            escreve($("missao"), "Missão: " + r.missao);
+            const mm = r.missao.split(" (")[0];
+            if (mm !== ultMissao && feedT <= 0 && !r.lanca && !r.cine) {
+              ultMissao = mm;
+              feed("Missão: " + mm);
+            }
+            escreve($("isca").firstChild, String(r.cargas));
+            /* mensagens do rádio, uma de cada vez, e quem tá com a voz aberta */
+            if (fila.length && performance.now() > falaT) {
+              escreve($("fala"), fila.shift());
+              falaT = performance.now() + 2600;
+            } else if (performance.now() > falaT) {
+              const q = voz?.falando.map((id) => arena.nomeDe(id)).filter(Boolean) || [];
+              escreve($("fala"), q.length ? q.join(" e ") + " falando" : "");
+            }
+            if (voz) $("mic").classList.toggle("fala", voz.ligado && voz.euFalo);
+            $("isca").classList.toggle("usa", arena.misseis.some((m) => m.para === arena.meu && !m.isca) && r.cargas > 0);
+            $("ui").classList.toggle("cine", r.cine);
+            $("faixas").hidden = !r.cine;
+            if (!$("lojaP").hidden) escreve($("grana"), String(r.moeda));
+          }
+
+          /* ---------- passo do jogo ---------- */
+          const trava = () => (arena ? arena.travaEm(lock) : 0.6);
+          function steer(o, yaw, pitch, rate, dt) {
+            const dy = wrapA(yaw - o.yaw);
+            o.yaw += clamp(dy, -rate * dt, rate * dt);
+            o.pitch += clamp(pitch - o.pitch, -rate * 0.8 * dt, rate * 0.8 * dt);
+            o.roll = lerp(o.roll, clamp(dy * 2.2, -1.25, 1.25), Math.min(1, dt * 3));
+            dirOf(o.yaw, o.pitch, o.d);
+          }
+          const pose = (o) => {
+            o.g.position.copy(o.p);
+            o.g.rotation.set(o.pitch, o.yaw, o.roll);
+          };
+          function step(dt) {
+            time += dt;
+            const play = mode === "play";
+            let ix = I.x,
+              iy = I.y;
+            if (K.ArrowLeft || K.a) ix = -1;
+            if (K.ArrowRight || K.d) ix = 1;
+            if (K.ArrowUp || K.w) iy = 1;
+            if (K.ArrowDown || K.s) iy = -1;
+            if (inv) iy = -iy;
+            if (!play) {
+              ix = mapa ? 0.16 : Math.sin(time * 0.3) * 0.35;
+              iy = clamp(
+                (mapa ? Math.max(chao(P.p.x, P.p.z), chao(P.p.x + P.d.x * 260, P.p.z + P.d.z * 260), chao(P.p.x + P.d.x * 520, P.p.z + P.d.z * 520)) + 130 - P.p.y : 340 + ground(P.p.x + P.d.x * 300, P.p.z + P.d.z * 300) * 0.6 - P.p.y) * 0.01,
+                -0.6,
+                0.6,
+              );
+            }
+            const off = dead || (arena && (X.congela || X.lancando || !P.g.visible)),
+              nv = arena ? X.nave : UM,
+              calma = arena && X.recinto;
+            const boosting = play && !off && (I.boost || K.Shift) && turbo > 0.02;
+            turbo = clamp(turbo + (boosting ? -0.28 : 0.13) * dt, 0, 1);
+            if (boosting && turbo < 0.03) I.boost = 0;
+            sp = lerp(sp, (boosting ? 290 : 165) * (calma ? 0.6 : 1) * nv.vel * (arena && X.asa ? 0.84 : 1), Math.min(1, dt * 1.8));
+            /* giro: cada toque vira mais um quarto de volta e para ali (de lado, de cabeça pra baixo...); segurando, roda sem parar */
+            const aperta = play && !off && (I.lado || K.q);
+            P.quarto ||= 0;
+            P.giro ||= 0;
+            if (K.q && !P.kq) I.toque = (I.toque || 0) + 1;
+            while (I.toque > 0) {
+              I.toque--;
+              if (play && !off) {
+                if (P.quarto % 4 === 0) P.ladoS = ix < -0.15 ? 1 : -1;
+                P.quarto += P.ladoS;
+                sfx(900, 0.22, 0.16, "bandpass");
+              }
+            }
+            P.kq = K.q;
+            P.seg = aperta ? (P.seg || 0) + dt : 0;
+            if (!play) P.quarto = 0;
+            if (P.seg > 0.3) {
+              P.giro += P.ladoS * 6.4 * dt;
+              P.quarto = P.ladoS * Math.ceil((P.ladoS * P.giro) / 1.5708);
+            } else P.giro = lerp(P.giro, P.quarto * 1.5708, Math.min(1, dt * 9));
+            if (Math.abs(P.giro) > 6.2632) {
+              const v = Math.sign(P.giro);
+              P.giro -= v * 6.2832;
+              P.quarto -= v * 4;
+            }
+            const torto = Math.min(1, Math.abs(P.giro)),
+              canto = Math.abs(Math.sin(P.giro));
+            /* na cabine a tela gira junto, então o dedo segue a tela */
+            if (play && X.vista && torto > 0.01) {
+              const c = Math.cos(P.giro),
+                z = Math.sin(P.giro),
+                x = ix;
+              ix = clamp(x * c - iy * z, -1, 1);
+              iy = clamp(x * z + iy * c, -1, 1);
+            }
+            if (!off) {
+              const manca = arena ? X.asa : 0;
+              if (manca) ix = clamp(ix * 0.72 + (manca === 1 ? -0.3 : 0.3) + Math.sin(time * 9) * 0.05, -1, 1);
+              P.yaw -= ix * 1.05 * nv.giro * dt * (calma ? 1.3 : boosting ? 0.75 : 1) * (1 - canto * 0.35);
+              P.pitch = lerp(P.pitch, iy * 0.95, Math.min(1, dt * 2.3));
+              P.base = lerp(P.base || 0, -ix * lerp(1.2, 0.3, torto), Math.min(1, dt * 4.5));
+              P.roll = P.base + P.giro;
+              if (Math.abs(P.roll) > Math.PI) P.roll -= Math.sign(P.roll) * 6.2832;
+              X.deLado = Math.abs(Math.sin(P.roll)) > 0.94;
+              dirOf(P.yaw, P.pitch, P.d);
+              P.p.addScaledVector(P.d, sp * dt);
+              if (!arena && P.p.y > 880) P.p.y = lerp(P.p.y, 880, Math.min(1, dt * 3));
+              const h = arena ? -1 : chao(P.p.x, P.p.z);
+              crashT -= dt;
+              if (h > 0 && P.p.y < h + 9) {
+                P.p.y = h + 10;
+                P.pitch = 0.75;
+                if (crashT <= 0) {
+                  crashT = 1;
+                  if (play) damage(22);
+                  for (let i = 0; i < 10; i++)
+                    puff(
+                      P.p.x,
+                      P.p.y - 6,
+                      P.p.z,
+                      rnd(40, -40),
+                      rnd(50),
+                      rnd(40, -40),
+                      1,
+                      8,
+                      26,
+                      0.6,
+                      0.45,
+                      0.38,
+                      0.6,
+                      0,
+                    );
+                }
+              } else if (!arena && P.p.y < 12) P.p.y = 12;
+              if (P.p.y > 0 && P.p.y < 34 && (arena ? mapa.altura(P.p.x, P.p.z) < 0 : h < 0))
+                for (const s of [-5, 5])
+                  puff(
+                    P.p.x + Math.cos(P.yaw) * s,
+                    1,
+                    P.p.z - Math.sin(P.yaw) * s,
+                    Math.cos(P.yaw) * s * 3,
+                    rnd(22, 8),
+                    -Math.sin(P.yaw) * s * 3,
+                    0.8,
+                    4,
+                    17,
+                    1,
+                    0.96,
+                    0.92,
+                    0.5,
+                    0,
+                  );
+              pose(P);
+              P.g.updateMatrixWorld();
+              if (!arena && (Math.abs(Math.sin(P.roll)) > 0.6 || boosting))
+                for (const s of [-8, 8]) {
+                  v1.set(s, 0, 4).applyMatrix4(P.g.matrixWorld);
+                  puff(v1.x, v1.y, v1.z, 0, 0, 0, 0.7, 1.3, 2.4, 1, 0.95, 0.92, 0.32, 0);
+                }
+              if (play && hp < 35 && Math.random() < 0.5)
+                puff(P.p.x, P.p.y, P.p.z, 0, 6, 0, 1.1, 4, 13, 0.2, 0.16, 0.18, 0.5, 0);
+            }
+            const fl = boosting ? 2 : 1;
+            if (X.lancando) {
+              pose(P);
+              P.g.updateMatrixWorld();
+              quadro.turbo = 0.8;
+            }
+            if (P.c) {
+              quadro.turbo = lerp(quadro.turbo, boosting ? 1 : 0.25, Math.min(1, dt * 5));
+              quadro.vel = sp;
+              quadro.pitch = P.pitch;
+              quadro.roll = P.roll;
+              quadro.asa = arena ? X.asa : 0;
+              quadro.trem = X.lancando || !$("naves").hidden;
+              quadro.fumaca = clamp(1 - hp / 100, 0, 1);
+              P.c.atualizar(dt, quadro);
+            } else {
+              P.g.flame.scale.set(1, 1, fl * rnd(1.1, 0.85));
+              P.g.glow.scale.setScalar(fl * 3.6 + rnd(0.8));
+            }
+            X.turbinando = boosting;
+            X.atirando = !!(I.fire || K[" "]);
+            if (arena) arena.passo(dt);
+
+            /* mira e trava */
+            let tgt = null,
+              bA = 0.34;
+            for (const e of E) {
+              v1.subVectors(e.p, P.p);
+              const d = v1.length(),
+                a = Math.acos(clamp(v1.dot(P.d) / d, -1, 1));
+              e.dist = d;
+              e.ang = a;
+              if (d < 1500 && a < bA) {
+                bA = a;
+                tgt = e;
+              }
+            }
+            if (tgt !== lock) {
+              lock = tgt;
+              lockT = 0;
+            } else if (tgt) {
+              const w = lockT;
+              lockT += dt;
+              if (play && w < trava() && lockT >= trava()) beep(1250, 0.14);
+            }
+            msT += dt;
+            const msM = arena ? arena.capMissil : 4;
+            if (ms < msM && msT > nv.recarga) {
+              ms++;
+              msT = 0;
+            } else if (ms >= msM) msT = 0;
+            gunT -= dt;
+            if (play && !off && (I.fire || K[" "]) && gunT <= 0) {
+              gunT = 0.075;
+              P.side = -(P.side || 1);
+              v2.copy(P.d);
+              if (lock && lock.ang < 0.2 && lock.dist < 1000) {
+                v3.copy(lock.d)
+                  .multiplyScalar((lock.sp * lock.dist) / 1000)
+                  .add(lock.p)
+                  .sub(P.p)
+                  .normalize();
+                v2.lerp(v3, 0.94).normalize();
+              }
+              v1.set(P.side * 2.2, -0.4, -6).applyMatrix4(P.g.matrixWorld);
+              shot(v1, v2, 1000, 1).dono = arena?.meu;
+              puff(v1.x, v1.y, v1.z, P.d.x * sp, P.d.y * sp, P.d.z * sp, 0.07, 7, 3, 1, 0.8, 0.4, 0.9, 1);
+              sfx(2400, 0.09, 0.28, "bandpass");
+              shake = Math.max(shake, 0.16);
+            }
+
+            /* inimigos */
+            for (const e of arena ? NADA : E) {
+              e.t -= dt;
+              v1.subVectors(P.p, e.p);
+              const d = v1.length();
+              if (e.away > 0) e.away -= dt;
+              else if (d < 260 || dead) {
+                e.away = rnd(5, 3);
+                e.to.set(
+                  e.p.x + e.d.x * 900 + rnd(700, -700),
+                  rnd(600, 200),
+                  e.p.z + e.d.z * 900 + rnd(700, -700),
+                );
+              }
+              v2.copy(e.away > 0 ? e.to : P.p)
+                .sub(e.p)
+                .normalize();
+              let pit = Math.asin(clamp(v2.y, -1, 1));
+              const gh = Math.max(0, ground(e.p.x + e.d.x * 160, e.p.z + e.d.z * 160));
+              if (e.p.y < gh + 70) pit = 0.6;
+              steer(e, Math.atan2(-v2.x, -v2.z), clamp(pit, -0.7, 0.7), e.ace ? 0.85 : 0.6, dt);
+              e.p.addScaledVector(e.d, (d > 1500 ? 1.9 : 1) * e.sp * dt);
+              e.p.y = Math.max(e.p.y, gh + 16);
+              pose(e);
+              e.g.flame.scale.z = rnd(1, 0.7);
+              e.gun -= dt;
+              if (play && !dead && e.away <= 0 && d < 900 && e.gun <= 0 && v1.dot(e.d) / d > 0.975) {
+                e.n = (e.n || 0) + 1;
+                e.gun = e.n % (e.ace ? 7 : 4) ? 0.13 : rnd(2.6, 1.3);
+                v3.copy(P.d)
+                  .multiplyScalar(((sp * d) / 560) * 0.85)
+                  .add(P.p)
+                  .sub(e.p)
+                  .normalize();
+                const q = e.ace ? 0.02 : 0.034;
+                v3.x += rnd(q, -q);
+                v3.y += rnd(q, -q);
+                v3.z += rnd(q, -q);
+                shot(e.p, v3.normalize(), 560, 0);
+              }
+              if (e.hp < e.max * 0.5 && Math.random() < 0.6)
+                puff(e.p.x, e.p.y, e.p.z, 0, 5, 0, 1.4, 5, 18, 0.22, 0.16, 0.2, 0.55, 0);
+            }
+
+            /* tiros */
+            for (let i = 0; i < BN; i++) {
+              const b = B[i];
+              if (b.l > 0) {
+                b.l -= dt;
+                b.o.copy(b.p);
+                b.p.addScaledVector(b.v, dt);
+                const hit = (q, r) => {
+                  v3.subVectors(b.p, b.o);
+                  v4.subVectors(q, b.o);
+                  const t = clamp(v4.dot(v3) / v3.lengthSq(), 0, 1);
+                  return v4.addScaledVector(v3, -t).lengthSq() < r * r;
+                };
+                if (arena) arena.bala(b);
+                else if (b.mine) {
+                  for (const e of E)
+                    if (hit(e.p, e.r)) {
+                      b.l = 0;
+                      e.hp--;
+                      puff(
+                        e.p.x + rnd(5, -5),
+                        e.p.y + rnd(4, -4),
+                        e.p.z + rnd(5, -5),
+                        0,
+                        0,
+                        0,
+                        0.16,
+                        15,
+                        5,
+                        1,
+                        0.7,
+                        0.35,
+                        0.9,
+                        1,
+                      );
+                      if (e.hp <= 0) kill(e);
+                      break;
+                    }
+                } else if (!dead && hit(P.p, 7)) {
+                  b.l = 0;
+                  damage(5);
+                }
+                O.position.copy(b.p);
+                O.lookAt(v1.copy(b.p).add(b.v));
+                O.scale.setScalar(1);
+              }
+              if (b.l <= 0) {
+                O.position.set(0, -999, 0);
+                O.scale.setScalar(0);
+              }
+              O.updateMatrix();
+              bm.setMatrixAt(i, O.matrix);
+            }
+            bm.instanceMatrix.needsUpdate = true;
+            for (let i = missiles.length - 1; i >= 0; i--) {
+              const m = missiles[i];
+              m.l -= dt;
+              m.sp = Math.min(m.sp + 320 * dt, 620);
+              if (E.includes(m.t)) {
+                v1.subVectors(m.t.p, m.p).normalize();
+                m.d.lerp(v1, Math.min(1, dt * 5.5)).normalize();
+              }
+              m.p.addScaledVector(m.d, m.sp * dt);
+              m.g.position.copy(m.p);
+              m.g.lookAt(v1.copy(m.p).add(m.d));
+              puff(m.p.x, m.p.y, m.p.z, 0, 0, 0, 1.2, 3, 10, 1, 0.93, 0.9, 0.6, 0);
+              puff(m.p.x, m.p.y, m.p.z, 0, 0, 0, 0.1, 10, 4, 1, 0.7, 0.3, 1, 1);
+              let end = m.l <= 0 || m.p.y < Math.max(0, ground(m.p.x, m.p.z));
+              if (E.includes(m.t) && m.p.distanceTo(m.t.p) < 24) {
+                m.t.hp -= 14;
+                end = true;
+                if (m.t.hp <= 0) kill(m.t);
+              }
+              if (end) {
+                boom(m.p, 0.5);
+                S.remove(m.g);
+                missiles.splice(i, 1);
+              }
+            }
+
+            if (play) {
+              comboT -= dt;
+              if (!arena && !E.length && !dead && (gap -= dt) <= 0) nextWave();
+              if (feedT > 0 && (feedT -= dt) <= 0) $("feed").style.opacity = 0;
+              if (dead && (dead -= dt) <= 0) {
+                dead = 0;
+                mode = "over";
+                clearAll();
+                P.g.visible = true;
+                P.p.y = 420;
+                menu(
+                  P.rec ? "Novo recorde!" : "Você caiu",
+                  score + " pontos, onda " + wave + ". Recorde: " + best + ".",
+                  "Voar de novo",
+                );
+              }
+              $("hb").firstChild.style.width = hp + "%";
+              $("hb").firstChild.style.background = hp < 35 ? "#ff5a3c" : "#fff";
+              $("tb").firstChild.style.width = turbo * 100 + "%";
+              $("mn").textContent = ms;
+              const vel = String(Math.round(sp * 4.4));
+              if ($("vel").firstChild.textContent !== vel) $("vel").firstChild.textContent = vel;
+              if (arena) painelArena();
+              $("msl").classList.toggle("lock", !!lock && lockT >= trava() && ms > 0);
+            }
+            if (eng) {
+              eng.gain.value = play && !off ? (boosting ? 0.5 : 0.26) : 0.08;
+              engF.frequency.value = boosting ? 900 : 330;
+            }
+            particles(dt);
+            if (!mapa) terrain(P.p.x, P.p.z);
+            else if (!arena) mapa.atualizar(dt, time, cam.position);
+            camera(dt, boosting);
+          }
+
+          const cq = new T.Quaternion(),
+            ce = new T.Euler(0, 0, 0, "YXZ"),
+            tq = new T.Quaternion();
+          function camera(dt, boosting) {
+            const F = X.foco || P;
+            if (arena?.camera(cam, dt)) {
+              X.semEu = true;
+            } else if (mode === "play" && X.vista && !X.foco && P.g.visible) {
+              X.semEu = false;
+              tq.setFromEuler(ce.set(P.pitch, P.yaw, P.roll));
+              cq.slerp(tq, 1 - Math.exp(-dt * 34));
+              cam.position.set(0, 1.35, -5.6).applyQuaternion(cq).add(P.p);
+              cam.quaternion.copy(cq);
+            } else if (mode === "play") {
+              X.semEu = !!X.foco;
+              ce.set(F.pitch * 0.82, F.yaw, Math.sin(F.roll) * 0.27);
+              tq.setFromEuler(ce);
+              cq.slerp(tq, 1 - Math.exp(-dt * 5.5));
+              cam.position
+                .set(
+                  0,
+                  cam.aspect < 1 ? (foto ? 8.2 : 9.5) : 6.4,
+                  lerp(27, 33, clamp((sp - 165) / 125, 0, 1)) * (cam.aspect < 1 ? (foto ? 1.22 : 1.45) : 1),
+                )
+                .applyQuaternion(cq)
+                .add(F.p);
+              cam.quaternion.copy(cq);
+            } else {
+              const a = P.yaw + 2.65 + Math.sin(time * 0.13) * 0.35;
+              cam.position.set(
+                P.p.x + Math.sin(a + Math.PI) * -26,
+                P.p.y + ($("naves").hidden ? 4.5 : -1.2), // escolhendo a nave: câmera baixa, dá pra ver as rodas
+                P.p.z + Math.cos(a + Math.PI) * -26,
+              );
+              cam.up.set(0, 1, 0);
+              cam.lookAt(P.p);
+              cq.setFromEuler(ce.set(0, P.yaw, 0));
+            }
+            if (arena) {
+              const c = mapa.colide(cam.position, 3);
+              if (c) cam.position.set(cam.position.x + c.nx * c.prof, cam.position.y + c.ny * c.prof, cam.position.z + c.nz * c.prof);
+              if (!mapa.submerso?.(cam.position)) cam.position.y = Math.max(cam.position.y, 3);
+            } else cam.position.y = Math.max(cam.position.y, 3, chao(cam.position.x, cam.position.z) + 3);
+            const desloca = !$("naves").hidden,
+              ini = mode === "menu" && !desloca;
+            if (desloca) cam.setViewOffset(W, Hh, cam.aspect < 1 ? 0 : W * 0.24, cam.aspect < 1 ? Hh * 0.25 : 0, W, Hh);
+            else if (ini) cam.setViewOffset(W, Hh, cam.aspect < 1 ? -W * 0.06 : -W * 0.2, cam.aspect < 1 ? Hh * 0.17 : 0, W, Hh);
+            else if (cam.view?.enabled) cam.clearViewOffset();
+            shake = Math.max(0, shake - dt * 3);
+            if (shake && !calm) {
+              cam.position.x += rnd(shake, -shake);
+              cam.position.y += rnd(shake, -shake);
+            }
+            const f = (cam.aspect < 1 ? (X.vista ? 78 : foto ? 68 : 76) : X.vista ? 66 : 58) + clamp((sp - 165) / 125, 0, 1) * 15;
+            if (Math.abs(cam.fov - f) > 0.05) {
+              cam.fov = lerp(cam.fov, f, Math.min(1, dt * 6));
+              cam.updateProjectionMatrix();
+            }
+            pm.uniforms.k.value = R.domElement.height / (2 * Math.tan((cam.fov * Math.PI) / 360));
+            cam.updateMatrixWorld();
+            sky.position.copy(cam.position);
+            sea.position.set(P.p.x, 0, P.p.z);
+            sombra();
+            sea.material.uniforms.t.value = time;
+            for (const c of clouds) {
+              c.position.x = P.p.x + ((((c.position.x - P.p.x + CW / 2) % CW) + CW) % CW) - CW / 2;
+              c.position.z = P.p.z + ((((c.position.z - P.p.z + CW / 2) % CW) + CW) % CW) - CW / 2;
+              c.material.opacity = 0.9 * clamp((c.position.distanceTo(cam.position) - 60) / 220, 0, 1);
+            }
+          }
+          const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+          /* ---------- motion blur e profundidade de campo: borra o cenário num passe só, depois desenha o avião nítido por cima ---------- */
+          let blur = store.get("caca-borrao", calm ? "0" : "1") === "1",
+            dof = store.get("caca-foco", "1") === "1",
+            slow = false,
+            fb,
+            fz = 600,
+            yr = 0,
+            pr = 0,
+            ly = 0,
+            lp = 0;
+          const bs = new T.Scene(),
+            bc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
+            bu = {
+              m: { value: null },
+              c: { value: new T.Vector2(0.5, 0.5) },
+              k: { value: 0 },
+              v: { value: new T.Vector2() },
+              z: { value: null },
+              F: { value: 600 },
+              r: { value: new T.Vector2() },
+            };
+          bs.add(
+            new T.Mesh(
+              new T.PlaneGeometry(2, 2),
+              new T.ShaderMaterial({
+                uniforms: bu,
+                depthTest: false,
+                depthWrite: false,
+                vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}",
+                fragmentShader: `varying vec2 u;uniform sampler2D m,z;uniform vec2 c,v,r;uniform float k,F;
+ float coc(vec2 p){vec2 e=texture2D(z,p).rg;if(e.g<.9)return 0.;float d=e.r;d*=d*2600.;return max(smoothstep(F*1.15,F*2.2+400.,d),.8*(1.-smoothstep(F*.08,F*.3,d)));}
+ void main(){vec2 d=u-c;vec2 q=d*k*smoothstep(.04,.5,length(d))+v;float o=r.y>0.?coc(u):0.;
+ float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));vec3 a=texture2D(m,u).rgb*.6;float w=.6;
+ for(int i=0;i<14;i++){float f=(float(i)+j)/14.,l=sqrt(f),t=float(i)*2.39996+j*6.2832;
+  vec2 p=clamp(u+q*(fract(f*5.+j)-.5)+r*o*l*vec2(cos(t),sin(t)),.001,.999);
+  float g=o>.02?smoothstep(-.15,.1,coc(p)-o*l*.6)+.02:1.;a+=texture2D(m,p).rgb*g;w+=g;}
+ gl_FragColor=vec4(a/w,1.);}`,
+              }),
+            ),
+          );
+          P.g.traverse((o) => o.layers.set(1));
+          S.traverse((o) => {
+            if (o.isLight) o.layers.enableAll();
+          });
+          const v0 = new T.Vector2(),
+            dm = new T.ShaderMaterial({
+              vertexShader:
+                "varying float d;void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\np=modelViewMatrix*p;d=-p.z;gl_Position=projectionMatrix*p;}",
+              fragmentShader:
+                "varying float d;void main(){gl_FragColor=vec4(sqrt(clamp(d/2600.,0.,1.)),1.,0.,1.);}",
+              side: T.DoubleSide,
+            }),
+            sm = new T.ShaderMaterial({
+              vertexShader:
+                "void main(){vec4 p=vec4(position,1.);\n#ifdef USE_INSTANCING\np=instanceMatrix*p;\n#endif\ngl_Position=projectionMatrix*modelViewMatrix*p;}",
+              fragmentShader: "void main(){gl_FragColor=vec4(.3,0.,0.,1.);}",
+              side: T.DoubleSide,
+            }); /* sm marca inimigos e tiros como sempre nítidos */
+          bm.layers.enable(4);
+          const zt = new T.WebGLRenderTarget(4, 4);
+          bu.z.value = zt.texture;
+          for (const c of chunks) c.m.layers.enable(3);
+          sea.layers.enable(3);
+          function blurStep(dt) {
+            const e = ce.setFromQuaternion(cam.quaternion),
+              k = Math.min(1, dt * 14);
+            yr = lerp(yr, clamp(wrapA(e.y - ly) / dt, -2, 2), k);
+            pr = lerp(pr, clamp((e.x - lp) / dt, -2, 2), k);
+            ly = e.y;
+            lp = e.x;
+            if (X.semEu && fz > 200) fz = 60;
+            fz = lerp(
+              fz,
+              X.semEu ? 60 : mode !== "play" ? 330 : lock ? clamp(lock.dist, 160, 900) : 600,
+              Math.min(1, dt * 3.5),
+            );
+          }
+          function ensure() {
+            R.getDrawingBufferSize(v0);
+            if (!fb || fb.image.width !== v0.x || fb.image.height !== v0.y) {
+              fb?.dispose();
+              fb = new T.FramebufferTexture(v0.x, v0.y);
+              fb.minFilter = fb.magFilter = T.LinearFilter;
+              bu.m.value = fb;
+              zt.setSize(v0.x >> 1, v0.y >> 1);
+              ga.setSize(v0.x >> 2, v0.y >> 2);
+              gb.setSize(v0.x >> 2, v0.y >> 2);
+            }
+          }
+          /* bloom: separa o que é muito claro, espalha em 1/4 da resolução e soma na imagem */
+          let bloom = store.get("caca-brilho", "1") === "1";
+          const ga = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }),
+            gb = ga.clone(),
+            gu = { m: { value: null }, d: { value: new T.Vector2() }, s: { value: 1 }, g: { value: 1 } },
+            gs = new T.Scene();
+          const gm = (f, o) =>
+            new T.ShaderMaterial({
+              uniforms: gu,
+              depthTest: false,
+              depthWrite: false,
+              vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}",
+              fragmentShader:
+                "varying vec2 u;uniform sampler2D m;uniform vec2 d;uniform float s,g;void main(){vec3 c=vec3(0.);" +
+                f +
+                "gl_FragColor=vec4(c,1.);}",
+              ...o,
+            });
+          const gBright = gm(
+              "for(int i=0;i<4;i++){vec3 a=texture2D(m,u+d*vec2(i<2?-1.:1.,i==0||i==2?-1.:1.)).rgb;c+=a*smoothstep(.85,.98,dot(a,vec3(.3,.59,.11)));}c*=.25;",
+            ),
+            gBlur = gm(
+              "c=texture2D(m,u).rgb*.227;c+=(texture2D(m,u+d*1.385).rgb+texture2D(m,u-d*1.385).rgb)*.316;c+=(texture2D(m,u+d*3.231).rgb+texture2D(m,u-d*3.231).rgb)*.0703;",
+            ),
+            gAdd = gm("c=texture2D(m,u).rgb*vec3(.72,.52,.34)*g;", {
+              transparent: true,
+              blending: T.AdditiveBlending,
+            });
+          const gRaio = gm(
+            "vec2 p=u;vec2 k=(d-u)*.055;float w=1.;for(int i=0;i<16;i++){p+=k;c+=texture2D(m,clamp(p,0.,1.)).rgb*w;w*=.93;}c*=.07*s;",
+          );
+          const gq = new T.Mesh(new T.PlaneGeometry(2, 2), gBright);
+          gq.frustumCulled = false;
+          gs.add(gq);
+          function glow() {
+            ensure();
+            const w = v0.x,
+              h = v0.y;
+            R.state.activeTexture(33984); // o three às vezes copia pra unidade errada
+            R.copyFramebufferToTexture(v0.set(0, 0), fb);
+            const pass = (mat, src, dst, x, y) => {
+              gq.material = mat;
+              gu.m.value = src;
+              gu.d.value.set(x, y);
+              R.setRenderTarget(dst);
+              R.render(gs, bc);
+            };
+            pass(gBright, fb, ga, 1 / w, 1 / h);
+            for (const k of [1, 2.2, 4]) {
+              pass(gBlur, ga.texture, gb, (4 * k) / w, 0);
+              pass(gBlur, gb.texture, ga, 0, (4 * k) / h);
+            }
+            /* raios crepusculares: estica o brilho a partir do sol, e o que tapa o sol faz sombra nos raios */
+            v1.copy(SUN).applyQuaternion(tq.copy(cam.quaternion).invert());
+            const frente = clamp((-v1.z - 0.45) * 3, 0, 1);
+            if (frente > 0) {
+              v1.copy(SUN).multiplyScalar(3000).add(cam.position).project(cam);
+              gu.s.value = frente;
+              pass(gRaio, ga.texture, gb, v1.x * 0.5 + 0.5, v1.y * 0.5 + 0.5);
+            }
+            R.autoClear = false;
+            if (frente > 0) pass(gAdd, gb.texture, null, 0, 0);
+            pass(gAdd, ga.texture, null, 0, 0);
+            R.autoClear = true;
+          }
+          function render() {
+            const dentro = X.vista && mode === "play" && !X.semEu && P.g.visible;
+            if (X.vista === 1 && dentro) {
+              cabine ||= window.Cabine.criar(S, 1);
+              cabine.g.visible = true;
+              const vc = foto ? mapa.sol.x + mapa.versaoCeu : 0;
+              if (cabine.vc !== vc) {
+                cabine.vc = vc;
+                cabine.pm?.dispose();
+                if (foto) {
+                  const g = new T.PMREMGenerator(R);
+                  cabine.pm = g.fromEquirectangular(mapa.ceu);
+                  g.dispose();
+                }
+                cabine.ambiente(foto ? cabine.pm.texture : null, 0.85);
+              }
+              const o = E.map((e) => ({ x: e.p.x, z: e.p.z }));
+              if (arena) for (const m of arena.misseis) if (m.para === arena.meu) o.push({ x: m.p.x, z: m.p.z, m: 1 });
+              cabine.atualizar(0.016, cam, { ix: I.x, iy: I.y, fogo: I.fire, tb: X.turbinando, x: clamp(yr * 0.02, -0.04, 0.04), y: clamp(pr * -0.02, -0.03, 0.03), r: 0 }, {
+                yaw: P.yaw, pitch: P.pitch, roll: P.roll, x: P.p.x, z: P.p.z, mini: arena && mapa?.mini, r: mapa?.limites.r || 1700, outros: o,
+                vel: Math.round(sp * 4.4), alt: Math.round(P.p.y * 3), hp, turbo, ms, cap: arena ? arena.capMissil : 4,
+                iscas: arena ? arena.cargas : 0, alerta: arena?.alerta, travado: X.travado,
+              });
+            } else if (cabine) cabine.g.visible = false;
+            if (dentro) P.g.visible = false;
+            scenePass();
+            if (dentro) P.g.visible = true;
+            if (bloom && !slow) glow();
+          }
+          function scenePass() {
+            const mb = blur && mode === "play" && !X.semEu;
+            if (slow || !(mb || dof)) {
+              cam.layers.enableAll();
+              R.autoClear = true;
+              R.render(S, cam);
+              return;
+            }
+            ensure();
+            if (dof) {
+              cam.layers.set(3);
+              S.overrideMaterial = dm;
+              R.setClearColor(0xffffff, 1);
+              R.setRenderTarget(zt);
+              R.autoClear = true;
+              R.render(S, cam);
+              cam.layers.set(4);
+              S.overrideMaterial = X.semEu ? dm : sm; // na câmera do abate o foco é por distância
+              R.autoClear = false;
+              R.render(S, cam);
+              R.autoClear = true;
+              R.setRenderTarget(null);
+              S.overrideMaterial = null;
+              R.setClearColor(0, 1);
+            }
+            bu.F.value = fz;
+            const df = dof ? (foto && !X.semEu && mode === "play" ? 0.0014 : foto ? 0.008 : 0.013) : 0;
+            bu.r.value.set(df / cam.aspect, df);
+            cam.layers.set(0);
+            R.autoClear = true;
+            R.render(S, cam);
+            R.state.activeTexture(33984); // o three às vezes copia pra unidade errada
+            R.copyFramebufferToTexture(v0.set(0, 0), fb);
+            v1.copy(P.d).multiplyScalar(3000).add(cam.position).project(cam);
+            bu.c.value.set(clamp(v1.x * 0.5 + 0.5, 0, 1), clamp(v1.y * 0.5 + 0.5, 0, 1));
+            bu.k.value = mb ? (foto ? 0.055 * clamp((sp - 190) / 100, 0, 1) : 0.05 + 0.19 * clamp((sp - 165) / 125, 0, 1)) : 0;
+            const f = (mb ? (foto ? 0.006 : 0.035) : 0) / (2 * Math.tan((cam.fov * Math.PI) / 360));
+            bu.v.value.set((yr * f) / cam.aspect, -pr * f);
+            R.autoClear = false;
+            R.render(bs, bc);
+            R.clearDepth();
+            if (!X.semEu) {
+              cam.layers.set(1);
+              if (sombraPerto) R.shadowMap.needsUpdate = true;
+              sombraPerto = false;
+              /* dentro da cabine a luz do céu entra pelo vidro todo */
+              const hi = hemi.intensity;
+              if (cabine?.g.visible) hemi.intensity = hi * 2.6;
+              R.render(S, cam);
+              hemi.intensity = hi;
+            }
+            R.autoClear = true;
+          }
+
+          /* ---------- painel ---------- */
+          const hud = $("hud"),
+            h2 = hud.getContext("2d");
+          let W, Hh, hd;
+          function draw() {
+            h2.setTransform(hd, 0, 0, hd, 0, 0);
+            h2.clearRect(0, 0, W, Hh);
+            if (mode !== "play" || dead) return;
+            const res = arena?.resumo();
+            if (res?.cine) return;
+            h2.lineJoin = "round";
+            if (hurt > 0) {
+              hurt -= 0.04;
+              const g = h2.createRadialGradient(
+                W / 2,
+                Hh / 2,
+                Math.min(W, Hh) * 0.35,
+                W / 2,
+                Hh / 2,
+                Math.max(W, Hh) * 0.7,
+              );
+              g.addColorStop(0, "rgba(255,60,40,0)");
+              g.addColorStop(1, `rgba(255,60,40,${clamp(hurt, 0, 1) * 0.6})`);
+              h2.fillStyle = g;
+              h2.fillRect(0, 0, W, Hh);
+            }
+            h2.lineWidth = 2;
+            h2.strokeStyle = foto && painel ? VERDE : "#fff";
+            h2.shadowColor = foto ? "#04120b" : "#0d3b4c";
+            h2.shadowBlur = 3;
+            if (X.foco || (arena && !P.g.visible)) {
+              arena.desenha(h2, W, Hh, W / 2, Hh / 2);
+              return;
+            }
+            v1.copy(P.d).multiplyScalar(600).add(P.p).project(cam);
+            let x = ((v1.x + 1) * W) / 2,
+              y = ((1 - v1.y) * Hh) / 2;
+            const mx = x,
+              my = y;
+            h2.beginPath();
+            h2.arc(x, y, 17, 0, 7);
+            for (const [a, b] of [
+              [1, 0],
+              [-1, 0],
+              [0, 1],
+              [0, -1],
+            ]) {
+              h2.moveTo(x + a * 11, y + b * 11);
+              h2.lineTo(x + a * 24, y + b * 24);
+            }
+            h2.stroke();
+            h2.beginPath();
+            h2.arc(x, y, 2, 0, 7);
+            h2.fillStyle = "#fff";
+            h2.fill();
+            h2.font = '700 15px "Saira Condensed",sans-serif';
+            h2.textAlign = "center";
+            for (const e of E) {
+              v2.copy(e.p).applyMatrix4(cam.matrixWorldInverse);
+              const behind = v2.z > 0;
+              v1.copy(e.p).project(cam);
+              x = ((v1.x + 1) * W) / 2;
+              y = ((1 - v1.y) * Hh) / 2;
+              const L = e === lock,
+                ok = L && lockT >= trava(),
+                col = ok || e.ameaca ? "#ff5a3c" : "#fff";
+              if (!behind && x > 14 && x < W - 14 && y > 14 && y < Hh - 14) {
+                const s = clamp(9000 / e.dist, 13, 46);
+                h2.strokeStyle = col;
+                h2.lineWidth = L ? 2.5 : 1.4;
+                h2.globalAlpha = L ? 1 : 0.55;
+                const q = s * 0.45;
+                h2.beginPath();
+                for (const a of [-1, 1])
+                  for (const b of [-1, 1]) {
+                    h2.moveTo(x + a * s, y + b * (s - q));
+                    h2.lineTo(x + a * s, y + b * s);
+                    h2.lineTo(x + a * (s - q), y + b * s);
+                  }
+                h2.stroke();
+                h2.globalAlpha = 1;
+                h2.fillStyle = "#fff";
+                if (painel && e.dist < 1500) h2.fillText((ok ? "Travado " : "") + Math.round(e.dist) + " m", x, y + s + 17);
+                if (e.nome && (L || e.ameaca || e.dist < 420 || (painel && e.dist < 900))) h2.fillText(e.nome, x, y - s - 14);
+                if (e.hp < e.max) {
+                  h2.fillStyle = "#0d3b4c99";
+                  h2.fillRect(x - s, y - s - 9, s * 2, 4);
+                  h2.fillStyle = col;
+                  h2.fillRect(x - s, y - s - 9, (s * 2 * e.hp) / e.max, 4);
+                }
+              } else {
+                let dx = v2.x,
+                  dy = -v2.y;
+                if (behind && Math.abs(dx) < 1) dx = 1;
+                const l = Math.hypot(dx, dy) || 1;
+                dx /= l;
+                dy /= l;
+                const rx = W / 2 - 24,
+                  ry = Hh * 0.27,
+                  k = Math.min(rx / Math.abs(dx || 0.001), ry / Math.abs(dy || 0.001)),
+                  px = W / 2 + dx * k,
+                  py = Hh * 0.46 + dy * k,
+                  a = Math.atan2(dy, dx);
+                h2.save();
+                h2.translate(px, py);
+                h2.rotate(a);
+                h2.fillStyle = e.ace ? "#ffd08a" : "#ff5a3c";
+                h2.beginPath();
+                h2.moveTo(13, 0);
+                h2.lineTo(-8, -10);
+                h2.lineTo(-3, 0);
+                h2.lineTo(-8, 10);
+                h2.fill();
+                h2.restore();
+              }
+            }
+            h2.shadowBlur = 0;
+            if (arena) arena.desenha(h2, W, Hh, mx, my);
+            if (foto && painel) militar(mx, my);
+          }
+          /* ---------- visor militar: fitas de velocidade e altitude, horizonte e proa ---------- */
+          const VERDE = "#7dffa8";
+          let painel = store.get("caca-painel", "0") === "1";
+          function militar(mx, my) {
+            const esc = Hh < 460 ? 0.75 : 1;
+            h2.save();
+            h2.strokeStyle = h2.fillStyle = VERDE;
+            h2.lineWidth = 1.5;
+            h2.shadowColor = "#000";
+            h2.shadowBlur = 3;
+            h2.font = '700 14px "Saira Condensed",sans-serif';
+            /* escada de arfagem, girando com a câmera */
+            const rol = ce.setFromQuaternion(cam.quaternion).z,
+              ppr = Hh / (2 * Math.tan((cam.fov * Math.PI) / 360));
+            h2.save();
+            h2.translate(mx, my);
+            h2.rotate(rol);
+            h2.textAlign = "right";
+            const g0 = (P.pitch * 180) / Math.PI;
+            for (let k = Math.ceil((g0 - 12) / 5) * 5; k <= g0 + 12; k += 5) {
+              const y = (((g0 - k) * Math.PI) / 180) * ppr * 0.9;
+              if (Math.abs(y) < 28 || Math.abs(y) > 120 * esc) continue;
+              const w = k === 0 ? 86 : k % 10 ? 26 : 46;
+              h2.globalAlpha = 1 - Math.abs(y) / (150 * esc);
+              h2.setLineDash(k < 0 ? [6, 5] : []);
+              h2.beginPath();
+              h2.moveTo(-w, y);
+              h2.lineTo(-13, y);
+              h2.moveTo(13, y);
+              h2.lineTo(w, y);
+              h2.stroke();
+              if (k % 10 === 0) h2.fillText(String(Math.abs(k)), -w - 6, y + 5);
+            }
+            h2.restore();
+            /* proa em arco */
+            const R = 112 * esc,
+              pro = ((((-P.yaw * 180) / Math.PI) % 360) + 360) % 360;
+            h2.textAlign = "center";
+            for (let d = -40; d <= 40; d += 5) {
+              const q = Math.round((pro + d) / 5) * 5,
+                a = ((q - pro) * Math.PI) / 180 - Math.PI / 2,
+                l = q % 15 ? 5 : 10;
+              if (Math.abs(q - pro) > 38) continue;
+              h2.beginPath();
+              h2.moveTo(mx + Math.cos(a) * R, my + Math.sin(a) * R);
+              h2.lineTo(mx + Math.cos(a) * (R + l), my + Math.sin(a) * (R + l));
+              h2.stroke();
+            }
+            h2.beginPath();
+            h2.moveTo(mx, my - R + 3);
+            h2.lineTo(mx - 6, my - R + 12);
+            h2.lineTo(mx + 6, my - R + 12);
+            h2.fill();
+            h2.restore();
+            if (Hh < 460) return;
+            h2.save();
+            h2.shadowColor = "#000";
+            h2.shadowBlur = 3;
+            h2.lineWidth = 1.5;
+            const y0 = Hh * 0.365,
+              y1 = Hh * 0.565,
+              ym = (y0 + y1) / 2;
+            const caixa = (t, x, y, al, cor) => {
+              h2.font = '700 16px "Saira Condensed",sans-serif';
+              h2.textAlign = "left";
+              const w = h2.measureText(t).width + 14,
+                X0 = al ? x - w : x;
+              h2.shadowBlur = 0;
+              h2.fillStyle = "#07140fc7";
+              h2.beginPath();
+              h2.roundRect(X0, y - 13, w, 25, 5);
+              h2.fill();
+              h2.fillStyle = cor || VERDE;
+              h2.fillText(t, X0 + 7, y + 5);
+              h2.shadowBlur = 3;
+            };
+            const fita = (x, v, passo, lado) => {
+              h2.strokeStyle = h2.fillStyle = VERDE;
+              h2.beginPath();
+              h2.moveTo(x, y0);
+              h2.lineTo(x, y1);
+              const px = (y1 - y0) / (passo * 5);
+              for (let k = Math.ceil((v - passo * 2.5) / (passo / 5)); (k * passo) / 5 <= v + passo * 2.5; k++) {
+                const y = ym - ((k * passo) / 5 - v) * px,
+                  l = k % 5 ? 4 : 9;
+                h2.moveTo(x, y);
+                h2.lineTo(x + lado * l, y);
+              }
+              h2.stroke();
+              h2.font = '700 13px "Saira Condensed",sans-serif';
+              h2.textAlign = lado > 0 ? "left" : "right";
+              for (let k = Math.ceil((v - passo * 2.3) / passo); k * passo <= v + passo * 2.3; k++) {
+                const y = ym - (k * passo - v) * px;
+                if (k >= 0 && Math.abs(y - ym) > 15) h2.fillText(String(k * passo), x + lado * 13, y + 4);
+              }
+              h2.beginPath();
+              h2.moveTo(x - lado * 2, ym);
+              h2.lineTo(x - lado * 10, ym - 6);
+              h2.lineTo(x - lado * 10, ym + 6);
+              h2.fill();
+            };
+            const vel = Math.round(sp * 4.4),
+              alt = Math.round(P.p.y * 3);
+            fita(16, vel, 100, 1);
+            fita(W - 16, alt, 200, -1);
+            caixa(vel + " km/h", 12, y0 - 20, 0);
+            caixa(alt + " m", W - 12, y0 - 20, 1);
+            /* potência: barra ao lado da fita */
+            h2.strokeStyle = VERDE;
+            h2.strokeRect(62, y0 + 18, 9, y1 - y0 - 36);
+            h2.fillStyle = turbo < 0.25 ? "#ffb74a" : VERDE;
+            const hb = (y1 - y0 - 40) * turbo;
+            h2.fillRect(64, y1 - 20 - hb, 5, hb);
+            caixa("Turbo " + Math.round(turbo * 100) + "%", 12, y1 + 20, 0);
+            caixa("Vida " + Math.max(0, Math.round(hp)) + "%", W - 12, y1 + 20, 1, hp < 35 ? "#ff6a55" : VERDE);
+            const G = Math.sqrt(1 + (yr * sp * 0.035) ** 2 + (pr * sp * 0.03) ** 2);
+            h2.font = '700 14px "Saira Condensed",sans-serif';
+            h2.textAlign = "right";
+            h2.fillStyle = G > 5 ? "#ffb74a" : VERDE;
+            h2.fillText("G " + G.toFixed(1), W - 66, ym + 5);
+            /* colchetes azuis do campo de travamento */
+            h2.strokeStyle = "#6fc4ff";
+            for (const l of [-1, 1]) {
+              const x = mx + l * 92;
+              h2.beginPath();
+              h2.moveTo(x - l * 9, my - 34);
+              h2.lineTo(x, my - 34);
+              h2.lineTo(x, my + 34);
+              h2.lineTo(x - l * 9, my + 34);
+              h2.stroke();
+            }
+            h2.restore();
+          }
+          function size() {
+            W = innerWidth;
+            Hh = innerHeight;
+            hd = Math.min(devicePixelRatio || 1, 2);
+            hud.width = W * hd;
+            hud.height = Hh * hd;
+            R.setPixelRatio(dpr);
+            R.setSize(W, Hh, false);
+            cam.aspect = W / Hh;
+            cam.fov = cam.aspect < 1 ? 76 : 58;
+            cam.updateProjectionMatrix();
+          }
+          addEventListener("resize", size);
+          size();
+
+          /* ---------- controles ---------- */
+          const ui = $("ui"),
+            st = $("stick"),
+            kn = $("knob");
+          let sid = null,
+            ox = 0,
+            oy = 0;
+          function release() {
+            sid = null;
+            I.x = I.y = I.fire = I.boost = I.lado = 0;
+            for (const k in K) K[k] = 0;
+            kn.style.transform = "";
+            st.style.left = st.style.top = st.style.bottom = "";
+            document.querySelectorAll(".act").forEach((b) => b.classList.remove("on"));
+          }
+          ui.addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button") || sid !== null || e.clientX > W * 0.55) return;
+            sid = e.pointerId;
+            ui.setPointerCapture(sid);
+            ox = clamp(e.clientX, 72, W);
+            oy = clamp(e.clientY, 72, Hh - 72);
+            st.style.left = ox - 68 + "px";
+            st.style.top = oy - 68 + "px";
+            st.style.bottom = "auto";
+            move(e);
+          });
+          function move(e) {
+            if (e.pointerId !== sid) return;
+            let x = (e.clientX - ox) / 58,
+              y = (oy - e.clientY) / 58;
+            const l = Math.hypot(x, y);
+            if (l > 1) {
+              x /= l;
+              y /= l;
+            }
+            kn.style.transform = `translate(${x * 42}px,${-y * 42}px)`;
+            const c = (v) => Math.sign(v) * Math.max(0, Math.abs(v) - 0.08) ** 1.25 * 1.11;
+            I.x = clamp(c(x), -1, 1);
+            I.y = clamp(c(y), -1, 1);
+          }
+          ui.addEventListener("pointermove", move);
+          const up = (e) => {
+            if (e.pointerId !== sid) return;
+            sid = null;
+            I.x = I.y = 0;
+            kn.style.transform = "";
+            st.style.left = st.style.top = st.style.bottom = "";
+          };
+          ui.addEventListener("pointerup", up);
+          ui.addEventListener("pointercancel", up);
+          function hold(id, on, off) {
+            const b = $(id);
+            b.addEventListener("pointerdown", (e) => {
+              e.preventDefault();
+              b.setPointerCapture(e.pointerId);
+              b.classList.add("on");
+              on();
+            });
+            for (const n of ["pointerup", "pointercancel", "lostpointercapture"])
+              b.addEventListener(n, () => {
+                b.classList.remove("on");
+                off?.();
+              });
+          }
+          hold(
+            "fire",
+            () => (I.fire = 1),
+            () => (I.fire = 0),
+          );
+          hold(
+            "boost",
+            () => (I.boost = 1),
+            () => (I.boost = 0),
+          );
+          hold("msl", launch);
+          hold(
+            "lado",
+            () => {
+              I.lado = 1;
+              I.toque = (I.toque || 0) + 1;
+            },
+            () => (I.lado = 0),
+          );
+          hold("isca", () => arena?.isca());
+          addEventListener("pointerdown", () => arena?.pulaCine());
+          addEventListener("keydown", (e) => {
+            const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+            if (e.target.tagName === "INPUT") return;
+            if (mode === "play" && /^(Arrow| $)/.test(k)) e.preventDefault();
+            if (!e.repeat && (k === "m" || k === "e")) launch();
+            if (!e.repeat && k === "f") arena?.isca();
+            document.body.classList.add("pc");
+            if (!e.repeat && mode === "play" && !e.ctrlKey && !e.metaKey) {
+              const bt = { c: "cam", n: "mute", r: "rad", v: "mic", l: "loja" }[k];
+              if (bt && !$(bt).hidden) $(bt).click();
+              if (!$("falas").hidden && /^[1-9]$/.test(k)) $("falas").children[k - 1]?.click();
+            }
+            if (k === "Escape") {
+              if (!$("falas").hidden) $("falas").hidden = true;
+              else if (!$("lojaP").hidden) $("lojaP").hidden = true;
+              else pause();
+            }
+            K[k] = 1;
+          });
+          addEventListener("keyup", (e) => (K[e.key.length === 1 ? e.key.toLowerCase() : e.key] = 0));
+          /* mouse e teclado mostram as teclas; dedo na tela esconde */
+          document.body.classList.toggle("pc", matchMedia("(hover: hover) and (pointer: fine)").matches);
+          addEventListener("pointerdown", (e) => e.pointerType === "touch" && document.body.classList.remove("pc"), true);
+          document.addEventListener("contextmenu", (e) => e.preventDefault());
+          document.addEventListener("touchmove", (e) => e.target.closest?.(".painel,#hangar") || e.preventDefault(), {
+            passive: false,
+          });
+          function pause() {
+            if (arena) return abreLoja();
+            if (mode !== "play" || dead) return;
+            mode = "pause";
+            menu("Pausado", score + " pontos, onda " + wave + ".", "Continuar");
+            if (eng) eng.gain.value = 0;
+          }
+          $("pause").onclick = pause;
+          addEventListener("pointerdown", () => voz?.ouve());
+          $("falas").append(
+            ...window.Arena.RADIO.map((t, i) => {
+              const b = document.createElement("button");
+              const q = document.createElement("kbd");
+              q.textContent = i + 1;
+              b.append(q, t);
+              b.onclick = () => {
+                $("falas").hidden = true;
+                arena?.radio(i);
+              };
+              return b;
+            }),
+          );
+          $("rad").onclick = () => ($("falas").hidden = !$("falas").hidden);
+          $("mic").onclick = async () => {
+            if (!voz) return feed("A voz ainda tá conectando");
+            if (voz.ligado) {
+              voz.desliga();
+              $("mic").classList.remove("on");
+              return feed("Microfone fechado");
+            }
+            try {
+              await voz.liga();
+              $("mic").classList.add("on");
+              feed("Microfone aberto");
+            } catch {
+              feed("Microfone não liberado aqui. Usa o Rádio");
+            }
+          };
+          const trocaCam = () => {
+            X.vista = (X.vista + 1) % 3;
+            X.encaixaCamera();
+            feed(["Câmera de fora", "Dentro da cabine", "Câmera do nariz"][X.vista]);
+          };
+          $("cam").onclick = trocaCam;
+          addEventListener("blur", () => arena || pause());
+          document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+              if (arena) arena.ausente(true);
+              else pause();
+              AC?.suspend?.();
+            } else {
+              AC?.resume?.();
+              arena?.ausente(false);
+            }
+          });
+          /* a lista do menu muda conforme a hora: início, solo, pausa e fim das ondas */
+          let destino = "multi";
+          const LISTAS = {
+            inicio: [
+              ["Multiplayer", "Até 5 na mesma arena", () => abreNaves("multi")],
+              ["Solo", "Robôs ou ondas de inimigos", () => montaMenu("solo")],
+              ["Hangar", "", () => abreHangar()],
+              ["Ajustes", "", () => ($("ajustes").hidden = false)],
+              ["Idioma", "", () => ($("idiomas").hidden = false)],
+              ["Sair", "", sairDoJogo],
+            ],
+            solo: [
+              ["Arena com robôs", "Mata-mata ou Battle Royale", () => abreNaves("solo")],
+              ["Ondas", "Aguenta o máximo que der", () => comecaOndas()],
+              ["Voltar", "", () => montaMenu("inicio")],
+            ],
+            pausa: [
+              ["Continuar", "", () => { audio(); mode = "play"; $("menu").hidden = true; ui.hidden = false; }],
+              ["Ajustes", "", () => ($("ajustes").hidden = false)],
+              ["Voltar pro menu", "", () => voltaInicio()],
+            ],
+            fim: [
+              ["Voar de novo", "", () => comecaOndas()],
+              ["Voltar pro menu", "", () => voltaInicio()],
+            ],
+          };
+          const comecaOndas = () => {
+            audio();
+            fechaSaguao();
+            start();
+          };
+          function montaMenu(qual) {
+            if (!window.Cacas || !window.Arena) return;
+            if (qual === "inicio" && meuCaca) return abreSaguao();
+            $("saguao").hidden = true;
+            if (qual === "inicio") {
+              $("mt").textContent = "Caça ao Pôr do Sol";
+              $("mp").textContent = best ? "Recorde nas ondas: " + best + " pontos" : "";
+            } else if (qual === "solo") {
+              $("mt").textContent = "Solo";
+              $("mp").textContent = "";
+            }
+            $("row").replaceChildren(
+              ...LISTAS[qual].map(([t, d, faz], i) => {
+                const b = document.createElement("button");
+                b.className = "item";
+                if (!i) b.id = "go";
+                b.append(document.createTextNode(t));
+                if (d) {
+                  const m = document.createElement("small");
+                  m.textContent = d;
+                  b.append(m);
+                }
+                b.onclick = faz;
+                return b;
+              }),
+            );
+            /* a lista entra de novo a cada troca */
+            $("row").style.animation = "none";
+            void $("row").offsetWidth;
+            $("row").style.animation = "";
+            const p = $("perfil");
+            p.hidden = qual === "pausa" || !meuCaca;
+            if (meuCaca) {
+              window.Cacas.retrato(p.firstChild, meuCaca.piloto);
+              p.querySelector("b").textContent = meuCaca.nome || "Piloto";
+              p.querySelector("small").textContent = window.Cacas.OPCOES.modelo.find((m) => m.id === meuCaca.modelo).nome;
+            }
+          }
+          function voltaInicio() {
+            clearAll();
+            hp = 100;
+            dead = 0;
+            mode = "menu";
+            mostraMundo("tarde");
+            ligaSombra();
+            posaMenu();
+            montaMenu("inicio");
+          }
+          function sairDoJogo() {
+            window.close(); // só fecha se o navegador deixar
+            AC?.suspend?.();
+            $("tchau").hidden = false;
+          }
+          $("volteA").onclick = () => {
+            $("tchau").hidden = true;
+            audio();
+          };
+          for (const b of document.querySelectorAll("[data-fecha]")) b.onclick = () => ($(b.dataset.fecha).hidden = true);
+          /* clique curto de menu */
+          document.addEventListener("click", (e) => {
+            if (mode !== "play" && e.target.closest?.("button")) beep(e.target.closest(".cta,#go") ? 740 : 520, 0.05, 0.06);
+          });
+          const setInv = () => {
+            $("inv").textContent = "Dedo pra cima: " + (inv ? "desce" : "sobe");
+            $("inv").setAttribute("aria-pressed", inv);
+          };
+          $("inv").onclick = () => {
+            inv = !inv;
+            store.set("caca-inv", inv ? 1 : 0);
+            setInv();
+          };
+          setInv();
+          const setB = () => {
+            $("blr").textContent = "Motion blur: " + (blur ? "ligado" : "desligado");
+            $("blr").setAttribute("aria-pressed", blur);
+          };
+          $("blr").onclick = () => {
+            blur = !blur;
+            slow = false;
+            store.set("caca-borrao", blur ? 1 : 0);
+            setB();
+          };
+          setB();
+          const setD = () => {
+            $("dof").textContent = "Desfoque: " + (dof ? "ligado" : "desligado");
+            $("dof").setAttribute("aria-pressed", dof);
+          };
+          $("dof").onclick = () => {
+            dof = !dof;
+            slow = false;
+            store.set("caca-foco", dof ? 1 : 0);
+            setD();
+          };
+          setD();
+          const setG = () => {
+            $("blo").textContent = "Brilho: " + (bloom ? "ligado" : "desligado");
+            $("blo").setAttribute("aria-pressed", bloom);
+          };
+          $("blo").onclick = () => {
+            bloom = !bloom;
+            slow = false;
+            store.set("caca-brilho", bloom ? 1 : 0);
+            setG();
+          };
+          setG();
+          const setM = () => {
+            $("snd").style.display = muted ? "none" : "";
+            if (master) master.gain.value = muted ? 0 : 0.5;
+          };
+          $("mute").onclick = () => {
+            muted = !muted;
+            store.set("caca-mudo", muted ? 1 : 0);
+            setM();
+          };
+          setM();
+
+          /* ---------- telas: lobby, loja, fim da rodada e hangar ---------- */
+          const el = (t, txt, c) => {
+            const e = document.createElement(t);
+            if (txt != null) e.textContent = txt;
+            if (c) e.className = c;
+            return e;
+          };
+          const regra = { modo: "mata", min: 5, robos: true, mapa: "tarde" };
+          const TXT = {
+            mata: "Caiu, volta em 3 segundos. Ganha quem derrubar mais até o tempo acabar.",
+            royale: "Uma vida só. O cerco vai fechando e o último no ar ganha.",
+          };
+          function escolhe(id, chave, conv) {
+            const bs = [...$(id).children];
+            for (const b of bs)
+              b.onclick = () => {
+                regra[chave] = conv(b.dataset.v);
+                for (const q of bs) q.setAttribute("aria-pressed", q === b);
+                $("txtModo").textContent = TXT[regra.modo];
+              };
+          }
+          escolhe("oModo", "modo", String);
+          escolhe("oMapa", "mapa", String);
+          escolhe("oMin", "min", Number);
+          escolhe("oRob", "robos", (v) => v === "1");
+          $("txtModo").textContent = TXT.mata;
+          let ns, entrando = false;
+          function abreLobby() {
+            audio();
+            const so = destino === "solo";
+            $("lobby").classList.toggle("solo", so);
+            $("treino").hidden = $("entrar").hidden = true;
+            $("lobby").hidden = false;
+            $("nomeP").value = meuCaca.nome;
+            $("sala").value ||= store.get("caca-sala", "amigos");
+          }
+          const limpaSala = () =>
+            $("sala")
+              .value.toLowerCase()
+              .normalize("NFD")
+              .replace(/[^a-z0-9]/g, "")
+              .slice(0, 16) || "amigos";
+          const online = async () => {
+            try {
+              ns = window.claude?.use ? await window.claude.use("room") : window.RedeSite || null;
+            } catch {
+              ns = null;
+            }
+            $("entrar").disabled = !ns;
+            $("estado").textContent = ns
+              ? ns.site
+                ? "Manda o link pros amigos. Quem abrir já cai nesta sala, até 5."
+                : "Todo mundo que digitar o mesmo nome de sala cai junto, até 5."
+              : "O modo online não abriu aqui. Pra jogar com amigos, cada um precisa entrar na conta do Claude e ter sido convidado pro jogo.";
+          };
+          online();
+          /* fora do Claude: link que já abre na sala certa */
+          if (!window.claude?.use) {
+            const pedida = new URLSearchParams(location.search).get("sala");
+            if (pedida) store.set("caca-tipo", "multi");
+            if (pedida) $("sala").value = pedida.slice(0, 16);
+            else if (!store.get("caca-sala", "")) $("sala").value = "sala" + Math.floor(rnd(9000, 1000));
+            $("manda").hidden = false;
+            $("manda").onclick = async () => {
+              const nome = limpaSala(),
+                url = location.origin + location.pathname + "?sala=" + nome;
+              $("sala").value = nome;
+              try {
+                if (navigator.share) await navigator.share({ title: "Caça ao Pôr do Sol", text: "Entra na minha sala: " + nome, url });
+                else {
+                  await navigator.clipboard.writeText(url);
+                  $("estado").textContent = "Link copiado. Cola no grupo!";
+                }
+              } catch (e) {
+                if (e?.name !== "AbortError") $("estado").textContent = url;
+              }
+            };
+          }
+          const pegaNome = () => {
+            meuCaca.nome = $("nomeP").value;
+            vesteCaca(meuCaca);
+          };
+          /* ---------- saguão: pilotos em pé, espera dos jogadores e contagem ---------- */
+          let filme = null,
+            tipoJogo = store.get("caca-tipo", "solo"),
+            fila5 = [],
+            espera = null;
+          try {
+            Object.assign(regra, JSON.parse(store.get("caca-regra", "{}")));
+          } catch {}
+          for (const [id, k] of [["oModo", "modo"], ["oMapa", "mapa"], ["oMin", "min"], ["oRob", "robos"]])
+            for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === (k === "robos" ? (regra.robos ? "1" : "0") : String(regra[k])));
+          $("txtModo").textContent = TXT[regra.modo];
+          const euS = () => ({ piloto: meuCaca.piloto, nome: meuCaca.nome || "Piloto", eu: true });
+          function poeGente(l) {
+            fila5 = l;
+            fazHangar();
+            hangar.esquadra(meuCaca, l);
+            $("placas").replaceChildren(
+              ...[0, 1, 2, 3, 4].map((i) => {
+                const d = el("div"),
+                  q = l[i];
+                if (q) {
+                  d.append(el("b", q.nome));
+                  if (espera || q.eu) d.append(el("small", espera ? "Pronto" : ""));
+                } else if (!espera && tipoJogo === "multi") {
+                  const b = el("button", "+");
+                  b.setAttribute("aria-label", "Chamar amigo");
+                  b.onclick = () => abreLobby();
+                  d.append(b);
+                }
+                return d;
+              }),
+            );
+          }
+          function abreSaguao() {
+            if (!meuCaca) return;
+            espera = null;
+            $("menu").hidden = $("ui").hidden = true;
+            $("saguao").hidden = false;
+            $("saguao").classList.remove("esperando");
+            $("espera").hidden = true;
+            for (const b of $("modosS").children) b.setAttribute("aria-pressed", b.dataset.v === tipoJogo);
+            store.set("caca-regra", JSON.stringify(regra));
+            const o = tipoJogo === "ondas";
+            $("cartaoS").style.backgroundImage = `url(img/mapa_${o ? "tarde" : regra.mapa}.jpg)`;
+            $("cartaoS").querySelector("b").textContent = o ? "Ondas" : regra.modo === "royale" ? "Battle Royale" : "Mata-mata";
+            $("cartaoS").querySelector("small").textContent = o ? (best ? "Recorde: " + best : "Aguenta o máximo que der") : MAPAS[regra.mapa];
+            $("cartaoS").querySelector("i").hidden = o;
+            poeGente([euS()]);
+          }
+          function fechaSaguao() {
+            espera = null;
+            $("saguao").hidden = true;
+            if (hangar) {
+              hangar.fechar();
+              hangar.dispensa();
+            }
+          }
+          const feedS = (t) => {
+            $("espera").hidden = false;
+            $("saguao").classList.add("esperando");
+            $("esT").textContent = "Ops!";
+            $("esT").className = "vai";
+            $("esN").textContent = "";
+            $("esS").textContent = t;
+            $("esJa").hidden = true;
+            $("esC").textContent = "Voltar";
+          };
+          for (const b of $("modosS").children)
+            b.onclick = () => {
+              tipoJogo = b.dataset.v;
+              store.set("caca-tipo", tipoJogo);
+              abreSaguao();
+            };
+          $("cartaoS").onclick = () => {
+            if (tipoJogo === "ondas") return;
+            destino = tipoJogo;
+            abreLobby();
+          };
+          for (const b of $("abasS").querySelectorAll("[data-ir]"))
+            b.onclick = () => {
+              const v = b.dataset.ir;
+              if (v === "naves") abreNaves(tipoJogo);
+              else if (v === "hangar") abreHangar();
+              else if (v === "sair") sairDoJogo();
+              else $(v).hidden = false;
+            };
+          /* computador: joga na tela inteira */
+          if (document.fullscreenEnabled && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+            $("cheia").hidden = false;
+            $("cheia").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+            document.addEventListener("fullscreenchange", () => ($("cheia").textContent = document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia"));
+          }
+          /* arrastar gira o teu piloto */
+          let dedoS = null,
+            xS = 0;
+          $("saguao").addEventListener("pointerdown", (e) => {
+            if (e.target.closest("button,#abasS")) return;
+            dedoS = e.pointerId;
+            xS = e.clientX;
+          });
+          $("saguao").addEventListener("pointermove", (e) => {
+            if (e.pointerId !== dedoS) return;
+            hangar?.giraEu((e.clientX - xS) * 0.012);
+            xS = e.clientX;
+          });
+          for (const n of ["pointerup", "pointercancel"]) $("saguao").addEventListener(n, () => (dedoS = null));
+
+          const dorme = (s) => new Promise((k) => setTimeout(k, s * 1000)),
+            quadroE = (t, n, s, vai) => {
+              $("esT").textContent = t;
+              $("esT").className = vai ? "vai" : "";
+              if ($("esN").textContent !== n) {
+                $("esN").textContent = n;
+                $("esN").classList.remove("bate");
+                void $("esN").offsetWidth;
+                $("esN").classList.add("bate");
+              }
+              $("esS").textContent = s;
+            };
+          const roboS = (i) => {
+            const c = window.Cacas.padrao(i);
+            return { piloto: c.piloto, nome: c.nome };
+          };
+          /* 3, 2, 1 */
+          async function conta(e, de) {
+            for (let i = de; i > 0; i--) {
+              if (espera !== e) return false;
+              quadroE("Começa em", String(i), MAPAS[regra.mapa], true);
+              beep(i > 1 ? 520 : 880, 0.12, 0.12);
+              await dorme(0.8);
+            }
+            return espera === e;
+          }
+          const preCarrega = (m) => (window.Cidades.NOMES.includes(m) && !mapas[m] ? window.Cidades.carrega(m).catch(() => {}) : null);
+          function abreEspera() {
+            const e = (espera = { ja: false });
+            $("saguao").classList.add("esperando");
+            $("espera").hidden = false;
+            $("esJa").hidden = false;
+            $("esC").textContent = "Cancelar";
+            return e;
+          }
+          async function esperaSolo() {
+            const e = abreEspera(),
+              r = { ...regra, robos: true };
+            preCarrega(r.mapa);
+            let l = [euS()];
+            poeGente(l);
+            for (let i = 0; i < 4 && espera === e; i++) {
+              quadroE("Aguardando jogadores", l.length + "/5", "Procurando adversários", false);
+              if (!e.ja) await dorme(0.55 + Math.random() * 0.7);
+              if (espera !== e) return;
+              l = [...l, roboS(i)];
+              poeGente(l);
+              beep(640 + i * 70, 0.08, 0.08);
+            }
+            quadroE("Todo mundo pronto", "5/5", "", true);
+            await dorme(e.ja ? 0.2 : 0.7);
+            if (await conta(e, 3)) entraArena(null, r);
+          }
+          async function esperaSala() {
+            if (!ns) return feedS("O modo online não abriu aqui. Pra jogar com amigos, cada um precisa entrar na conta do Claude e ter sido convidado pro jogo.");
+            const e = abreEspera(),
+              nome = limpaSala(),
+              cheg = Date.now() % 1e9;
+            store.set("caca-sala", nome);
+            poeGente([euS()]);
+            quadroE("Entrando na sala", "", nome, false);
+            $("esJa").hidden = true;
+            let sala = null;
+            try {
+              sala = await ns.join(nome);
+              const outros = () => sala.peers().filter((p) => !p.sameTab && p.presence),
+                voando = () => outros().filter((p) => p.presence.v === 1 && p.presence.on),
+                larga = async () => {
+                  sala.presence({ lob: null, on: 0 }).catch(() => {});
+                  await sala.leave();
+                };
+              const vai = (d) => {
+                const rd = d?.presence?.rd;
+                entraArena(sala, { ...regra, ...(rd?.mp ? { mapa: rd.mp } : {}) });
+                window.Voz.criar(ns, nome, sala).then(
+                  (v) => (arena ? (voz = v) : v.sai()),
+                  () => {},
+                );
+              };
+              /* no site leva mais tempo pra achar os outros */
+              const t0 = performance.now();
+              let fim = ns.site ? 34 : 22,
+                chave = "",
+                largada = 0;
+              for (;;) {
+                if (espera !== e) return larga();
+                const v = voando();
+                if (v.length >= window.Arena.MAX) {
+                  await larga();
+                  return feedS("Essa sala já tem 5. Escolhe outro nome.");
+                }
+                /* partida já rolando: entra direto */
+                const d = v.filter((p) => p.presence.rd).sort((a, b) => a.presence.j - b.presence.j)[0];
+                if (d) return vai(d);
+                const l = outros().filter((p) => p.presence.lob),
+                  chefe = !l.some((p) => p.presence.lob.j < cheg || (p.presence.lob.j === cheg && p.peer < "m")),
+                  t = (performance.now() - t0) / 1000,
+                  g = l.sort((a, b) => a.presence.lob.j - b.presence.lob.j).slice(0, 4),
+                  k = g.map((p) => p.peer).join() + chefe,
+                  mestre = g[0]?.presence.lob;
+                sala.presence({ v: 1, on: 0, lob: { j: cheg, p: meuCaca.piloto, n: meuCaca.nome || "Piloto", go: largada, m: regra.mapa, r: Math.max(0, Math.ceil(fim - t)) } }).catch(() => {});
+                if (k !== chave) {
+                  if (g.length > (chave.match(/,/g) || []).length) beep(700, 0.1, 0.1);
+                  chave = k;
+                  if (g.length === 4) fim = Math.min(fim, t + 4);
+                  poeGente([euS(), ...g.map((p) => ({ piloto: String(p.presence.lob.p), nome: String(p.presence.lob.n).slice(0, 14) }))]);
+                }
+                $("esJa").hidden = !chefe;
+                if (chefe) {
+                  preCarrega(regra.mapa);
+                  const falta = Math.ceil(fim - t);
+                  quadroE("Aguardando jogadores", g.length + 1 + "/5", "Sala " + nome + " · começa em " + Math.max(0, falta) + " s", false);
+                  if (e.ja || falta <= 0) {
+                    largada = 1;
+                    sala.presence({ v: 1, on: 0, lob: { j: cheg, p: meuCaca.piloto, n: meuCaca.nome || "Piloto", go: 1, m: regra.mapa, r: 0 } }).catch(() => {});
+                    if (await conta(e, 3)) return vai();
+                    return larga();
+                  }
+                } else {
+                  if (MAPAS[mestre?.m]) preCarrega(mestre.m);
+                  if (mestre?.go) quadroE("Preparando", g.length + 1 + "/5", "O chefe da sala tá decolando", true);
+                  else quadroE("Aguardando jogadores", g.length + 1 + "/5", "Sala " + nome + " · começa em " + (mestre?.r | 0) + " s", false);
+                }
+                await dorme(0.3);
+              }
+            } catch (x) {
+              sala?.leave?.();
+              if (espera !== e) return;
+              feedS(
+                x?.code === "not_permitted"
+                  ? "Tu não tem permissão pra entrar em salas aqui. Pede pro dono do jogo te convidar."
+                  : "Não deu pra entrar agora. Confere a internet e tenta de novo.",
+              );
+            }
+          }
+          /* filme de abertura: na primeira vez, e quando pedir nos Ajustes */
+          function abertura(sempre) {
+            if (!window.Abertura || !window.Cacas || (!sempre && store.get("caca-abertura", "") === "1")) return;
+            fechaSaguao();
+            filme = window.Abertura.criar({
+              T,
+              R,
+              cfg: meuCaca,
+              som: { sfx, beep, audio },
+              direto: !!sempre,
+              fim() {
+                filme = null;
+                store.set("caca-abertura", "1");
+                abreSaguao();
+              },
+            });
+          }
+          $("jogar").onclick = () => {
+            audio();
+            window.Falas?.acorda();
+            if (tipoJogo === "ondas") comecaOndas();
+            else if (tipoJogo === "solo") esperaSolo();
+            else esperaSala();
+          };
+          $("esJa").onclick = () => espera && (espera.ja = true);
+          $("esC").onclick = () => abreSaguao();
+          addEventListener("keydown", (e) => {
+            if ($("saguao").hidden || e.target.tagName === "INPUT" || e.repeat || document.querySelector(".painel:not([hidden])")) return;
+            if (e.key === "Enter" && e.target.tagName !== "BUTTON") (espera ? $("esJa") : $("jogar")).click();
+            if (e.key === "Escape" && !$("espera").hidden) abreSaguao();
+          });
+          $("treino").onclick = () => {
+            audio();
+            pegaNome();
+            entraArena(null, { ...regra, robos: true });
+          };
+          $("lobX").onclick = () => {
+            $("lobby").hidden = true;
+            pegaNome();
+            abreSaguao();
+          };
+          $("lobOk").onclick = $("lobX").onclick;
+          $("ajusX").onclick = () => ($("ajustes").hidden = true);
+          const setS = () => {
+            $("som2").textContent = "Sombras: " + (comSombra ? "ligadas" : "desligadas");
+            $("som2").setAttribute("aria-pressed", comSombra);
+          };
+          const setPn = () => {
+            $("pml").textContent = "Painel de números: " + (painel ? "ligado" : "desligado");
+            $("pml").setAttribute("aria-pressed", painel);
+            document.body.classList.toggle("painelLigado", painel);
+          };
+          $("pml").onclick = () => {
+            painel = !painel;
+            store.set("caca-painel", painel ? 1 : 0);
+            setPn();
+          };
+          setPn();
+          const setF = () => {
+            const v = !!window.Falas?.ligada;
+            $("falB").textContent = "Falas dos pilotos: " + (v ? "ligadas" : "desligadas");
+            $("falB").setAttribute("aria-pressed", v);
+          };
+          $("falB").onclick = () => {
+            window.Falas?.liga(!window.Falas.ligada);
+            setF();
+          };
+          setF();
+          $("verAb").onclick = () => {
+            $("ajustes").hidden = true;
+            abertura(true);
+          };
+          $("som2").onclick = () => {
+            comSombra = !comSombra;
+            store.set("caca-sombra", comSombra ? 1 : 0);
+            setS();
+            ligaSombra();
+          };
+          setS();
+          /* escolha da aeronave: o caça aparece ao vivo atrás do painel */
+          let voltaNaves = false;
+          const barra = (v) => {
+            const b = el("div", null, "barraA"),
+              i = el("i");
+            i.style.width = v * 100 + "%";
+            b.append(i);
+            return b;
+          };
+          function abreNaves(d) {
+            if (d) destino = d;
+            audio();
+            $("menu").hidden = $("saguao").hidden = true;
+            $("naves").hidden = false;
+            const A = window.Arena,
+              O = window.Cacas.OPCOES;
+            const n = A.NAVES[meuCaca.modelo];
+            const rola = (id, itens, atual, faz) => {
+              const pos = $(id).scrollLeft;
+              $(id).replaceChildren(
+                ...itens.map((o) => {
+                  const b = el("button", o.nome);
+                  b.setAttribute("aria-pressed", o.id === atual);
+                  b.onclick = () => faz(o.id);
+                  return b;
+                }),
+              );
+              $(id).scrollLeft = pos;
+            };
+            rola("lista", O.modelo, meuCaca.modelo, (id) => {
+              vesteCaca({ ...meuCaca, modelo: id });
+              abreNaves();
+            });
+            rola("lmis", O.missil, meuCaca.missil, (id) => {
+              vesteCaca({ ...meuCaca, missil: id });
+              abreNaves();
+            });
+            $("atr").replaceChildren(
+              ...Object.entries(A.ATRIB).map(([k, t]) => {
+                const d = el("div"),
+                  l = el("span");
+                l.append(el("span", t), el("b", Math.round(n[k] * 100) + "%"));
+                d.append(l, barra(n[k]));
+                return d;
+              }),
+            );
+            $("nvT").textContent = O.modelo.find((m) => m.id === meuCaca.modelo).nome;
+            $("pro").textContent = n.pro;
+            $("con").textContent = n.contra;
+            $("tmis").textContent = A.TIPOS[meuCaca.missil].txt;
+            fazHangar();
+            hangar.vitrine(meuCaca);
+          }
+          $("nvX").onclick = () => {
+            $("naves").hidden = true;
+            hangar?.fechar();
+            abreSaguao();
+          };
+          $("nvH").onclick = () => abreHangar();
+          $("nvOk").onclick = () => {
+            $("naves").hidden = true;
+            hangar?.fechar();
+            abreSaguao();
+          };
+          function pintaLoja() {
+            const r = arena.resumo();
+            $("grana").textContent = r.moeda;
+            $("upsL").replaceChildren(
+              ...Object.entries(window.Arena.ATRIB).map(([k, n]) => {
+                const l = el("div", null, "itemL"),
+                  t = el("div"),
+                  v = arena.nave[k],
+                  preco = arena.precoUp(k),
+                  b = el("button", preco ? preco + " moedas" : "100%");
+                t.style.flex = 1;
+                t.append(el("b", n + " " + Math.round(v * 100) + "%"), barra(v));
+                b.disabled = !preco || r.moeda < preco;
+                b.onclick = () => {
+                  arena?.melhora(k);
+                  if (arena) pintaLoja();
+                };
+                l.append(t, b);
+                return l;
+              }),
+            );
+            $("itensL").replaceChildren(
+              ...window.Arena.MISSEIS.map((m, i) => {
+                const l = el("div", null, "itemL"),
+                  t = el("div"),
+                  tem = r.tem.has(i),
+                  b = el("button", r.tipoM === i ? "Em uso" : tem ? "Usar" : m.preco + " moedas");
+                t.append(el("b", m.nome), el("span", m.txt));
+                b.disabled = r.tipoM === i || (!tem && r.moeda < m.preco);
+                b.onclick = () => {
+                  arena?.compra(i);
+                  if (arena) pintaLoja();
+                };
+                l.append(t, b);
+                return l;
+              }),
+            );
+          }
+          function abreLoja() {
+            if (!arena) return;
+            release();
+            pintaLoja();
+            $("lojaP").hidden = false;
+          }
+          $("loja").onclick = abreLoja;
+          $("lojaX").onclick = () => ($("lojaP").hidden = true);
+          $("sairA").onclick = $("fimX").onclick = saiArena;
+          function fimRodada(titulo, lista) {
+            $("fim").hidden = !titulo;
+            if (!titulo) return;
+            release();
+            $("lojaP").hidden = true;
+            $("fim").querySelector("h2").textContent = titulo;
+            $("fim")
+              .querySelector("ol")
+              .replaceChildren(
+                ...lista.map((o, i) => {
+                  const l = el("li", null, o.eu ? "eu" : "");
+                  l.append(el("span", i + 1 + "º  " + o.nome), el("span", o.k + (o.k === 1 ? " abate" : " abates")));
+                  return l;
+                }),
+              );
+          }
+          if (window.Cacas) {
+            let c = null;
+            try {
+              c = JSON.parse(store.get("caca-aviao", "null"));
+            } catch {}
+            if (c?.modelo === "arara" && c.pintura === "raio" && c.cor1 === "#f1f4f6" && c.cor2 === "#e8402a") c = { ...window.Cacas.padrao(0), nome: c.nome };
+            vesteCaca(c || { ...window.Cacas.padrao(0), nome: "" });
+            abreHangar = () => {
+              voltaNaves = !$("naves").hidden;
+              $("naves").hidden = true;
+              fazHangar();
+              $("menu").hidden = $("saguao").hidden = true;
+              hangar.abrir(meuCaca);
+            };
+            fazHangar = () => {
+              hangar ||= window.Cacas.hangar({
+                T,
+                renderer: R,
+                raiz: $("hangar"),
+                cfg: meuCaca,
+                aoMudar: vesteCaca,
+                placa(i, x, y) {
+                  const e = $("placas").children[i];
+                  if (e) e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
+                },
+                aoFechar() {
+                  if (voltaNaves) abreNaves();
+                  else {
+                    $("menu").hidden = false;
+                    montaMenu("inicio");
+                  }
+                },
+              });
+            };
+          }
+
+          /* ---------- laço, com qualidade que se ajusta ao aparelho ---------- */
+          let last = 0,
+            acc = 0,
+            fr = 0;
+          function loop(t) {
+            requestAnimationFrame(loop);
+            const raw = (t - last) / 1000;
+            last = t;
+            if (window.__stop) return;
+            if (raw < 0.3) {
+              acc += raw;
+              if (++fr === 50) {
+                const a = acc / 50;
+                fr = acc = 0;
+                if (a > 0.024 && dpr > 0.8) {
+                  dpr = Math.max(0.8, dpr - 0.3);
+                  R.setPixelRatio(dpr);
+                  R.setSize(W, Hh, false);
+                } else if (a > 0.026) slow = true;
+              }
+            }
+            if (filme) return filme.render(clamp(raw, 0.001, 0.05), W, Hh);
+            if (mode !== "pause" && !hangar?.ativo) {
+              const dt = clamp(raw, 0.001, 0.045);
+              step(dt);
+              blurStep(dt);
+            }
+            if (hangar?.ativo) {
+              hangar.render(clamp(raw, 0.001, 0.045), W, Hh);
+              return;
+            }
+            render();
+            draw();
+          }
+          setTimeout(() => (cabine ||= window.Cabine?.criar(S, 1)), 1200); // já deixa a cabine e as fotos dela prontas
+          function posaMenu() {
+            P.p.set(0, 340, 600);
+            P.yaw = 0;
+            P.pitch = P.roll = P.base = P.giro = P.quarto = 0;
+            P.p.y = chao(0, 600) + 200;
+          }
+          mostraMundo("tarde");
+          ligaSombra();
+          posaMenu();
+          montaMenu("inicio");
+          abertura();
+          $("perfil").onclick = () => abreHangar();
+          window.__jogo = {
+            step,
+            render() {
+              render();
+              draw();
+            },
+            blurStep,
+            boom,
+            sun() {
+              P.yaw = Math.atan2(-SUN.x, -SUN.z);
+              P.pitch = 0.1;
+            },
+            I,
+            P,
+            get E() {
+              return E;
+            },
+            launch,
+            damage,
+            X,
+            get arena() {
+              return arena;
+            },
+            get mapa() {
+              return mapa;
+            },
+            entraArena,
+            get filme() {
+              return filme;
+            },
+            get hangar() {
+              return hangar;
+            },
+            get s() {
+              return { mode, score, wave, hp, ms, dpr };
+            },
+          };
+          const hot = window.claude?.hot;
+          hot?.snapshot?.(() => (!arena && (mode === "play" || mode === "pause") ? { score, wave } : {}));
+          const boot = (d) => {
+            if (d?.wave) {
+              start(d);
+              pause();
+            }
+            requestAnimationFrame(loop);
+          };
+          hot?.ready ? hot.ready(boot) : boot(hot?.data);
+        }
+      }
+    </script>
+  </body>
+</html>
