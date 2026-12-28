@@ -71,6 +71,30 @@ Sambódromo|Sambadrome|Sambódromo
 Aeroporto Santos Dumont|Santos Dumont Airport|Aeropuerto Santos Dumont
 Morro da Urca|Urca Hill|Morro da Urca
 Espaço|Space|Espacio
+Entrar na sala|Join room|Entrar a la sala
+Criar sala|Create room|Crear sala
+Outra sala|Another room|Otra sala
+Código da sala|Room code|Código de la sala
+Chamar amigo|Invite a friend|Invitar amigo
+Digita o código que teu amigo mandou|Type the code your friend sent|Escribe el código que te mandó tu amigo
+Entrar|Join|Entrar
+Manda o código pro teu amigo|Send the code to your friend|Mándale el código a tu amigo
+O código tem 5 números. Confere com teu amigo.|The code has 5 digits. Check with your friend.|El código tiene 5 números. Confírmalo con tu amigo.
+Cidade|City|Ciudad
+Modo|Mode|Modo
+Teu boneco|Your pilot|Tu piloto
+Teu avião|Your jet|Tu avión
+Mudar escolha|Change picks|Cambiar elección
+Começar|Start|Empezar
+Escolhendo...|Choosing...|Eligiendo...
+Tu tá pronto|You're ready|Estás listo
+Esperando o criador começar|Waiting for the host to start|Esperando que el creador empiece
+Todo mundo pronto. Pode começar!|Everyone's ready. You can start!|Todos listos. ¡Puedes empezar!
+O criador da sala tá decolando|The host is taking off|El creador está despegando
+Procurando a sala|Finding the room|Buscando la sala
+Só um instante|Just a moment|Un momento
+Ninguém nessa sala ainda. Confere o código com teu amigo.|Nobody in this room yet. Check the code with your friend.|Aún no hay nadie en esta sala. Confirma el código con tu amigo.
+Essa sala já tem 5. Pede outro código pro teu amigo.|This room already has 5. Ask your friend for another code.|Esta sala ya tiene 5. Pide otro código a tu amigo.
 Jogar|Play|Jugar
 Caça|Jet|Avión
 Mudar|Change|Cambiar
@@ -272,6 +296,9 @@ Alguém|Someone|Alguien`;
     [/^O cerco fecha em (\d+) s$/, "Zone closes in $1 s", "La zona se cierra en $1 s"],
     [/^Fechando (\d+) s$/, "Closing $1 s", "Cerrando $1 s"],
     [/^Sala (.+) · começa em (\d+) s$/, "Room $1 · starts in $2 s", "Sala $1 · empieza en $2 s"],
+    [/^Esperando o criador começar\. Mapa: (.+)$/, "Waiting for the host to start. Map: $1", "Esperando que el creador empiece. Mapa: $1"],
+    [/^Escolhendo: (.+)$/, "Choosing: $1", "Eligiendo: $1"],
+    [/^Começa em (\d+) s$/, "Starts in $1 s", "Empieza en $1 s"],
     [/^Cerco (\d+) s$/, "Zone $1 s", "Zona $1 s"],
     [/^Por baixo: (.+)! \+40$/, "Under: $1! +40", "Por debajo: $1! +40"],
     [/^(\d+) pontos$/, "$1 points", "$1 puntos"],

@@ -581,6 +581,43 @@
       #espera .linha { justify-content: center }
       #saguao #espera button { min-height: 48px; padding: 4px 20px 0; font-size: 18px; border-radius: 4px; background: #ffffff2b }
       #saguao #espera #esJa { background: var(--am); color: #1a1550; box-shadow: inset 0 -4px 0 #f0a800 }
+      #saguao #entraB { width: 100%; min-height: 54px; margin-top: 10px; font-size: 21px; border-radius: 6px; background: #35d6ff; color: #10185e; box-shadow: inset 0 -5px 0 #1a9bd6; font-style: italic }
+      #saguao #entraB:active { transform: translateY(2px) }
+      #saguao.multi #jogar { font-size: clamp(25px, 7.4vw, 38px); line-height: 0.95 }
+      #esCod { margin: 0 0 12px }
+      #esCod[hidden] { display: none }
+      #esCod small { display: block; font: 700 15px/1 "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0; color: #ffffffc7 }
+      #esCod b { display: inline-block; font-size: 38px; letter-spacing: 0.14em; padding: 9px 16px 2px 20px; margin-top: 5px; background: #0d1250b0; border-radius: 6px; user-select: text; -webkit-user-select: text }
+      #saguao #espera #esMan { background: #35d6ff; color: #10185e; box-shadow: inset 0 -4px 0 #1a9bd6 }
+      .temCod #esN { font-size: 44px }
+      #entraF { max-width: 440px; margin: 34px auto 0; display: grid; gap: 14px; text-align: center }
+      #entraF label { font-size: 20px; font-weight: 700 }
+      #entraF input { width: 100% !important; min-height: 84px !important; font: 400 44px/1 "Titulo", sans-serif !important; text-align: center; text-transform: uppercase; letter-spacing: 0.12em; padding: 10px 12px 0 !important; box-sizing: border-box }
+      #entraF p { margin: 0; min-height: 1.4em; font-size: 17px; color: #ffd08a }
+      #entraF .cta { min-height: 68px; font-size: 30px }
+      #escolhe { font: 700 16px/1.1 "Saira Condensed", sans-serif; text-align: left; max-width: 520px; margin: 0 auto; letter-spacing: 0; text-transform: none }
+      #escolhe[hidden] { display: none }
+      #escolhe label, #escolhe .rot { display: block; margin: 0 0 4px }
+      #escolhe .rot { margin-top: 10px }
+      #nomeE { width: 100%; box-sizing: border-box; min-height: 48px; border: 0; border-radius: 5px; background: #fff; color: #10185e; font: 700 21px/1 "Saira Condensed", sans-serif; padding: 0 14px; user-select: text; -webkit-user-select: text; touch-action: auto }
+      .fileira { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; margin: 0 -16px; padding: 3px 16px }
+      #saguao #escolhe .fileira button { flex: none; touch-action: pan-x; background: #ffffff24; border-radius: 5px; padding: 3px 14px 0; min-height: 46px; font-size: 16px }
+      #saguao #escolhe .fileira button[aria-pressed="true"] { background: #fff; color: #17237f; outline: 3px solid var(--am) }
+      #saguao #escolhe #escP button { width: 72px; min-height: 84px; padding: 0 0 5px; overflow: hidden; font: 700 13px/1 "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0 }
+      #escP img { display: block; width: 72px; height: 62px; object-fit: cover; object-position: 50% 20%; margin-bottom: 4px; background: #0d1250 }
+      #saguao #escolhe #escM button { width: 112px; min-height: 60px; padding: 0 0 4px 7px; background: center / cover; color: #fff; font: 700 14px/1 "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0; display: flex; align-items: flex-end; text-shadow: 0 1px 3px #000, 0 0 6px #000 }
+      #saguao #escolhe #escM button[aria-pressed="true"] { color: #fff }
+      #saguao #escolhe #escD button { flex: 1 }
+      #escolhe.dono #escP img { height: 50px }
+      #saguao #escolhe.dono #escP button { min-height: 71px; width: 62px }
+      #escolhe.dono #escP img { width: 62px }
+      #escolhe.dono .rot { margin-top: 7px }
+      #saguao #escolhe #escOk { background: var(--am); color: #1a1550; box-shadow: inset 0 -5px 0 #f0a800; font-size: 28px; font-style: italic; min-height: 60px; padding: 5px 44px 0; margin-top: 12px }
+      .escolhendo #esT, .escolhendo #esN, .escolhendo #esS, .escolhendo #esMan, .escolhendo #esJa, .escolhendo #esMu { display: none }
+      .escolhendo #esCod { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 8px }
+      .escolhendo #esCod b { font-size: 24px; margin: 0; padding: 7px 10px 0 14px }
+      .escolhendo #espera { padding-top: 34px }
+      #placas small.falta { color: #ffd08a }
       .esperando header, .esperando footer { visibility: hidden }
       @media (min-aspect-ratio: 1/1) {
         #saguao header { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 18px }
@@ -591,7 +628,7 @@
         #espera { left: auto; right: 0; width: min(380px, 46vw); background: linear-gradient(90deg, #1b1f8f00, #1b1f8fd9 30%) }
         #esN { font-size: 50px }
       }
-      @media (max-height: 460px) { #dizendo { bottom: 12px; left: 180px; max-width: 235px } #dizendo img { width: 36px; height: 36px } #dizendo span { font-size: 15px } #saguao #cartaoS { min-height: 64px } #modosS { margin-bottom: 6px } #saguao #modosS button { min-height: 40px } }
+      @media (max-height: 460px) { #saguao #escolhe #escP button { width: 54px; min-height: 58px; font-size: 11px } #escP img { width: 54px; height: 42px; margin-bottom: 3px } #nomeE { min-height: 38px } #escolhe .rot { margin-top: 5px } #saguao #escolhe .fileira button { min-height: 38px } #saguao #escolhe #escOk { min-height: 44px; font-size: 22px; margin-top: 6px } .escolhendo #espera { padding-top: 8px; padding-bottom: 8px } .escolhendo #esCod { margin: 6px 0 4px } #saguao #entraB { min-height: 42px; font-size: 17px; margin-top: 7px } #esCod b { font-size: 26px; padding: 5px 12px 0 16px } #dizendo { bottom: 12px; left: 180px; max-width: 235px } #dizendo img { width: 36px; height: 36px } #dizendo span { font-size: 15px } #saguao #cartaoS { min-height: 64px } #modosS { margin-bottom: 6px } #saguao #modosS button { min-height: 40px } }
       @media (min-width: 900px) and (min-height: 560px) { #abasS button { font-size: 22px; padding-inline: 18px } #marcaS { font-size: 34px } #placas b { font-size: 21px } #placas div:first-child b { font-size: 26px } #dizendo span { font-size: 20px } }
       /* computador: menus ocupando a tela inteira */
       @media (min-width: 1000px) and (min-height: 600px) {
@@ -609,6 +646,18 @@
         #cartaoS small { font-size: 19px }
         #cartaoS i { font-size: 16px; padding: 6px 10px }
         #saguao #jogar { font-size: clamp(54px, 4.9vw, 98px) }
+        #saguao.multi #jogar { font-size: clamp(38px, 3.1vw, 62px) }
+        #saguao #entraB { min-height: 74px; font-size: clamp(26px, 2vw, 40px) }
+        #esCod b { font-size: 60px }
+        #escolhe { font-size: 21px; width: 100% }
+        #nomeE { min-height: 64px; font-size: 28px }
+        .fileira { flex-wrap: wrap }
+        #saguao #escolhe #escP button { width: 104px; min-height: 122px; font-size: 17px }
+        #escP img { width: 104px; height: 92px }
+        #saguao #escolhe .fileira button { min-height: 58px; font-size: 20px }
+        #saguao #escolhe #escM button { width: 170px; min-height: 92px; font-size: 19px }
+        .fileira { margin: 0; padding: 3px 0 }
+        .temCod #esN { font-size: clamp(64px, 6vw, 120px) }
         #saguao #jogar:hover, .painel button.cta:hover, #naves button.cta:hover { filter: brightness(1.07) }
         #placas b { font-size: clamp(20px, 1.5vw, 30px) }
         #placas div:first-child b { font-size: clamp(26px, 2vw, 40px) }
@@ -669,6 +718,42 @@
         .item { font-size: 36px; min-height: 70px }
         #go { font-size: 46px; min-height: 96px; min-width: 420px }
       }
+      /* escolha dentro da sala: PC e celular deitado cabem inteiros */
+      @media (min-aspect-ratio: 1/1) {
+        #saguao footer > #entraB { width: min(400px, 48vw); pointer-events: auto }
+        .escolhendo #espera { top: 0; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; touch-action: pan-y; box-sizing: border-box; background: linear-gradient(90deg, #1b1f8f00, #1b1f8ff2 9%, #3b1ea6) }
+        .escolhendo #escolhe { width: 100%; box-sizing: border-box; padding-left: 14px }
+        .escolhendo #espera { padding-top: 12px; padding-bottom: 12px }
+      }
+      @media (min-width: 1000px) and (min-height: 600px) {
+        #saguao footer > #entraB { width: clamp(440px, 34vw, 700px) }
+        .escolhendo #espera { padding: 16px 34px 16px 44px }
+        #escolhe .fileira { display: grid; gap: 8px; overflow: visible }
+        #escolhe #escP { grid-template-columns: repeat(8, minmax(0, 1fr)) }
+        #escolhe #escA { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+        #escolhe #escM { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+        #escolhe #escD { grid-template-columns: 1fr 1fr }
+        #saguao #escolhe #escP button, #saguao #escolhe.dono #escP button { width: auto; min-height: 0; font-size: 13px }
+        #escolhe #escP img, #escolhe.dono #escP img { width: 100%; height: auto; aspect-ratio: 1 }
+        #saguao #escolhe #escM button { width: auto; min-height: clamp(62px, 9.5vh, 110px); font-size: 14px; text-align: left }
+        #saguao #escolhe #escA button, #saguao #escolhe #escD button { min-height: clamp(42px, 6vh, 60px); font-size: 18px; padding-inline: 4px }
+        #nomeE { min-height: clamp(48px, 6.6vh, 64px); font-size: 24px }
+        #saguao #escolhe #escOk { min-height: clamp(58px, 8vh, 84px); font-size: 34px; width: 100%; margin-top: 16px }
+        .escolhendo .linha + .linha, .escolhendo #espera > .linha { margin-top: 0 }
+        #esT { white-space: nowrap; font-size: clamp(28px, 2.2vw, 46px) }
+      }
+      @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+        .escolhendo #espera { width: 58vw; padding: 5px 10px; justify-content: flex-start }
+        #escolhe .rot, #escolhe label { display: none }
+        #escolhe .fileira { margin: 5px 0 0; padding: 3px }
+        #saguao #escolhe #escM button { width: 92px; min-height: 44px; font-size: 12px }
+        #saguao #escolhe.dono #escP button { min-height: 0; width: 50px }
+        #escolhe.dono #escP img { width: 50px; height: 38px }
+        #saguao #escolhe .fileira button { min-height: 36px; font-size: 14px }
+        #saguao #escolhe #escOk { min-height: 42px; margin-top: 5px }
+        #saguao.escolhendo #espera > .linha button { min-height: 34px; font-size: 14px }
+        .escolhendo #esCod { margin: 4px 0 }
+      }
     </style>
     <div id="saguao" hidden>
       <div id="placas" aria-live="polite"></div>
@@ -682,13 +767,31 @@
           <button id="cartaoS"><span><b></b><small></small></span><i>Mudar</i></button>
           <button id="jogar">Jogar</button>
         </div>
+        <button id="entraB" hidden>Entrar na sala</button>
       </footer>
       <div id="espera" hidden aria-live="polite">
+        <div id="escolhe" hidden>
+          <label for="nomeE">Teu nome</label><input id="nomeE" type="text" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done" />
+          <div class="rot">Teu boneco</div><div id="escP" class="fileira"></div>
+          <div class="rot">Teu avião</div><div id="escA" class="fileira"></div>
+          <div id="escC" hidden><div class="rot">Cidade</div><div id="escM" class="fileira"></div><div class="rot">Modo</div><div id="escD" class="fileira"></div></div>
+          <div class="linha"><button id="escOk">Pronto</button></div>
+        </div>
         <div id="esT">Aguardando jogadores</div>
         <div id="esN">1/5</div>
         <div id="esS"></div>
-        <div class="linha"><button id="esJa">Começar já</button><button id="esC">Cancelar</button></div>
+        <div id="esCod" hidden><small>Código da sala</small><b translate="no"></b></div>
+        <div class="linha"><button id="esMan" hidden>Chamar amigo</button><button id="esJa">Começar já</button><button id="esMu" hidden>Mudar escolha</button><button id="esC">Cancelar</button></div>
       </div>
+    </div>
+    <div id="entraP" class="painel" hidden>
+      <div class="topoP"><button class="volta" id="entraX" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button><h2>Entrar na sala</h2></div>
+      <form id="entraF" autocomplete="off">
+        <label for="codS">Digita o código que teu amigo mandou</label>
+        <input id="codS" type="text" maxlength="120" inputmode="numeric" placeholder="00000" autocomplete="off" spellcheck="false" enterkeyhint="go" />
+        <p id="codE" role="alert"></p>
+        <button class="cta" type="submit">Entrar</button>
+      </form>
     </div>
     <div id="idiomas" class="painel" hidden>
       <div class="topoP"><button class="volta" data-fecha="idiomas" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button><h2>Idioma</h2></div>
@@ -3147,7 +3250,9 @@
           escolhe("oMin", "min", Number);
           escolhe("oRob", "robos", (v) => v === "1");
           $("txtModo").textContent = TXT.mata;
-          let ns, entrando = false;
+          let ns, entrando = false,
+            avisoS = "",
+            salaPedida = "";
           function abreLobby() {
             audio();
             const so = destino === "solo";
@@ -3155,6 +3260,9 @@
             $("treino").hidden = $("entrar").hidden = true;
             $("lobby").hidden = false;
             $("nomeP").value = meuCaca.nome;
+            const campo = $("sala").closest("fieldset") || $("sala").parentElement;
+            if (campo && !campo.contains($("nomeP"))) campo.hidden = true;
+            $("manda").hidden = $("estado").hidden = true;
             $("sala").value ||= store.get("caca-sala", "amigos");
           }
           const limpaSala = () =>
@@ -3180,11 +3288,14 @@
           /* fora do Claude: link que já abre na sala certa */
           if (!window.claude?.use) {
             const pedida = new URLSearchParams(location.search).get("sala");
-            if (pedida) store.set("caca-tipo", "multi");
+            if (pedida) {
+              store.set("caca-tipo", "multi");
+              salaPedida = pedida;
+            }
             if (pedida) $("sala").value = pedida.slice(0, 16);
             else if (!store.get("caca-sala", "")) $("sala").value = "sala" + Math.floor(rnd(9000, 1000));
             $("manda").hidden = false;
-            $("manda").onclick = async () => {
+            $("manda").onclick = $("esMan").onclick = async () => {
               const nome = limpaSala(),
                 url = location.origin + location.pathname + "?sala=" + nome;
               $("sala").value = nome;
@@ -3193,6 +3304,8 @@
                 else {
                   await navigator.clipboard.writeText(url);
                   $("estado").textContent = "Link copiado. Cola no grupo!";
+                  $("esS").textContent = avisoS = "Link copiado. Cola no grupo!";
+                  setTimeout(() => (avisoS = ""), 3000);
                 }
               } catch (e) {
                 if (e?.name !== "AbortError") $("estado").textContent = url;
@@ -3225,11 +3338,11 @@
                   q = l[i];
                 if (q) {
                   d.append(el("b", q.nome));
-                  if (espera || q.eu) d.append(el("small", espera ? "Pronto" : ""));
+                  if (espera || q.eu) d.append(el("small", !espera ? "" : q.falta ? "Escolhendo..." : "Pronto", q.falta ? "falta" : ""));
                 } else if (!espera && tipoJogo === "multi") {
                   const b = el("button", "+");
                   b.setAttribute("aria-label", "Chamar amigo");
-                  b.onclick = () => abreLobby();
+                  b.onclick = () => $("jogar").click();
                   d.append(b);
                 }
                 return d;
@@ -3241,11 +3354,20 @@
             espera = null;
             $("menu").hidden = $("ui").hidden = true;
             $("saguao").hidden = false;
-            $("saguao").classList.remove("esperando");
+            $("saguao").classList.remove("esperando", "escolhendo");
+            $("escolhe").hidden = $("esMu").hidden = true;
+            hangar?.sobe(0);
             $("espera").hidden = true;
             for (const b of $("modosS").children) b.setAttribute("aria-pressed", b.dataset.v === tipoJogo);
             store.set("caca-regra", JSON.stringify(regra));
-            const o = tipoJogo === "ondas";
+            const o = tipoJogo === "ondas",
+              mu = tipoJogo === "multi";
+            $("saguao").classList.toggle("multi", mu);
+            $("saguao").classList.remove("temCod");
+            $("esCod").hidden = $("esMan").hidden = true;
+            $("entraB").hidden = !mu;
+            $("entraB").textContent = salaPedida ? "Outra sala" : "Entrar na sala";
+            $("jogar").textContent = !mu ? "Jogar" : salaPedida ? "Entrar na sala" : "Criar sala";
             $("cartaoS").style.backgroundImage = `url(img/mapa_${o ? "tarde" : regra.mapa}.jpg)`;
             $("cartaoS").querySelector("b").textContent = o ? "Ondas" : regra.modo === "royale" ? "Battle Royale" : "Mata-mata";
             $("cartaoS").querySelector("small").textContent = o ? (best ? "Recorde: " + best : "Aguenta o máximo que der") : MAPAS[regra.mapa];
@@ -3343,6 +3465,7 @@
             $("espera").hidden = false;
             $("esJa").hidden = false;
             $("esC").textContent = "Cancelar";
+            $("esJa").textContent = "Começar já";
             return e;
           }
           async function esperaSolo() {
@@ -3363,15 +3486,94 @@
             await dorme(e.ja ? 0.2 : 0.7);
             if (await conta(e, 3)) entraArena(null, r);
           }
-          async function esperaSala() {
+          /* escolha de nome, boneco e avião já dentro da sala; o 3D muda na hora */
+          function abreEscolha(e, mudou, criador) {
+            const O = window.Cacas.OPCOES,
+              faz = (id, itens, chave, monta) => {
+                $(id).replaceChildren(
+                  ...itens.map((o) => {
+                    const b = el("button");
+                    monta(b, o);
+                    b.setAttribute("aria-pressed", o.id === meuCaca[chave]);
+                    b.onclick = () => {
+                      vesteCaca({ ...meuCaca, [chave]: o.id });
+                      for (const q of $(id).children) q.setAttribute("aria-pressed", q === b);
+                      mudou();
+                    };
+                    return b;
+                  }),
+                );
+              };
+            e.pronto = false;
+            $("saguao").classList.add("escolhendo");
+            $("escolhe").hidden = false;
+            $("nomeE").value = meuCaca.nome === "Piloto" ? "" : meuCaca.nome;
+            $("nomeE").placeholder = "Escreve teu nome";
+            faz("escP", O.piloto, "piloto", (b, o) => {
+              const im = el("img");
+              im.src = "img/p/rosto_" + o.id + ".webp";
+              im.alt = "";
+              b.append(im, o.nome);
+            });
+            faz("escA", O.modelo, "modelo", (b, o) => (b.textContent = o.nome));
+            $("escC").hidden = !criador;
+            $("escolhe").classList.toggle("dono", !!criador);
+            if (criador) {
+              const regras = (id, itens, chave, monta) =>
+                $(id).replaceChildren(
+                  ...itens.map((v) => {
+                    const b = el("button");
+                    monta(b, v);
+                    b.setAttribute("aria-pressed", v === regra[chave]);
+                    b.onclick = () => {
+                      regra[chave] = v;
+                      store.set("caca-regra", JSON.stringify(regra));
+                      for (const q of $(id).children) q.setAttribute("aria-pressed", q === b);
+                      const o = chave === "mapa" ? "oMapa" : "oModo";
+                      for (const q of $(o).children) q.setAttribute("aria-pressed", q.dataset.v === v);
+                      mudou();
+                    };
+                    return b;
+                  }),
+                );
+              regras("escM", ["rio", "sp", "paris", "tarde", "serra"], "mapa", (b, v) => {
+                b.style.backgroundImage = `linear-gradient(#0000 35%, #0009), url(img/mapa_${v}.jpg)`;
+                b.textContent = MAPAS[v];
+              });
+              regras("escD", ["mata", "royale"], "modo", (b, v) => (b.textContent = v === "mata" ? "Mata-mata" : "Battle Royale"));
+            }
+            hangar?.sobe($("espera").getBoundingClientRect().top + 34);
+            $("nomeE").oninput = () => {
+              vesteCaca({ ...meuCaca, nome: $("nomeE").value.trim() });
+              mudou();
+            };
+            $("nomeE").onkeydown = (q) => q.key === "Enter" && $("nomeE").blur();
+            $("escOk").onclick = () => {
+              $("nomeE").blur();
+              e.pronto = true;
+              $("saguao").classList.remove("escolhendo");
+              $("escolhe").hidden = true;
+              hangar?.sobe(0);
+              beep(880, 0.12, 0.12);
+              mudou();
+            };
+            $("esMu").onclick = () => abreEscolha(e, mudou, criador);
+            mudou();
+          }
+          async function esperaSala(criador) {
             if (!ns) return feedS("O modo online não abriu aqui. Pra jogar com amigos, cada um precisa entrar na conta do Claude e ter sido convidado pro jogo.");
             const e = abreEspera(),
               nome = limpaSala(),
               cheg = Date.now() % 1e9;
             store.set("caca-sala", nome);
             poeGente([euS()]);
-            quadroE("Entrando na sala", "", nome, false);
+            quadroE("Entrando na sala", "", "", false);
             $("esJa").hidden = true;
+            $("esJa").textContent = "Começar";
+            $("saguao").classList.add("temCod");
+            $("esCod").hidden = false;
+            $("esCod").querySelector("b").textContent = nome.toUpperCase();
+            $("esMan").hidden = !!window.claude?.use || !criador;
             let sala = null;
             try {
               sala = await ns.join(nome);
@@ -3389,49 +3591,67 @@
                   () => {},
                 );
               };
-              /* no site leva mais tempo pra achar os outros */
               const t0 = performance.now();
-              let fim = ns.site ? 34 : 22,
-                chave = "",
-                largada = 0;
+              let chave = "",
+                largada = 0,
+                antes = 0,
+                viu = false;
+              const conta1 = () =>
+                sala
+                  .presence({ v: 1, on: 0, lob: { j: cheg, c: criador ? 1 : 0, p: meuCaca.piloto, n: meuCaca.nome || "Piloto", k: e.pronto ? 1 : 0, go: largada, m: regra.mapa, md: regra.modo } })
+                  .catch(() => {});
+              if (espera !== e) return larga();
+              abreEscolha(e, () => {
+                chave = "";
+                conta1();
+              }, criador);
               for (;;) {
                 if (espera !== e) return larga();
                 const v = voando();
                 if (v.length >= window.Arena.MAX) {
                   await larga();
-                  return feedS("Essa sala já tem 5. Escolhe outro nome.");
+                  return feedS("Essa sala já tem 5. Pede outro código pro teu amigo.");
                 }
-                /* partida já rolando: entra direto */
+                /* o criador decolou (ou a partida já tava rolando): entra junto; quem ainda escolhe termina primeiro */
                 const d = v.filter((p) => p.presence.rd).sort((a, b) => a.presence.j - b.presence.j)[0];
-                if (d) return vai(d);
-                const l = outros().filter((p) => p.presence.lob),
-                  chefe = !l.some((p) => p.presence.lob.j < cheg || (p.presence.lob.j === cheg && p.peer < "m")),
-                  t = (performance.now() - t0) / 1000,
-                  g = l.sort((a, b) => a.presence.lob.j - b.presence.lob.j).slice(0, 4),
-                  k = g.map((p) => p.peer).join() + chefe,
-                  mestre = g[0]?.presence.lob;
-                sala.presence({ v: 1, on: 0, lob: { j: cheg, p: meuCaca.piloto, n: meuCaca.nome || "Piloto", go: largada, m: regra.mapa, r: Math.max(0, Math.ceil(fim - t)) } }).catch(() => {});
+                if (d && (e.pronto || antes)) return vai(d);
+                const g = outros()
+                    .filter((p) => p.presence.lob)
+                    .sort((a, b) => a.presence.lob.j - b.presence.lob.j)
+                    .slice(0, 4),
+                  dono = g.find((p) => p.presence.lob.c),
+                  chefe = criador || (viu && !dono && !g.some((p) => p.presence.lob.j < cheg)),
+                  lider = (dono || g[0])?.presence.lob,
+                  falta = g.filter((p) => !p.presence.lob.k).map((p) => String(p.presence.lob.n).slice(0, 14)),
+                  k = JSON.stringify([g.map((p) => [p.peer, p.presence.lob.p, p.presence.lob.n, p.presence.lob.k]), e.pronto, meuCaca.piloto, meuCaca.modelo, meuCaca.nome]);
+                if (dono) viu = true;
+                conta1();
                 if (k !== chave) {
-                  if (g.length > (chave.match(/,/g) || []).length) beep(700, 0.1, 0.1);
+                  if (g.length > antes) beep(700, 0.1, 0.1);
                   chave = k;
-                  if (g.length === 4) fim = Math.min(fim, t + 4);
-                  poeGente([euS(), ...g.map((p) => ({ piloto: String(p.presence.lob.p), nome: String(p.presence.lob.n).slice(0, 14) }))]);
+                  poeGente([{ ...euS(), falta: !e.pronto }, ...g.map((p) => ({ piloto: String(p.presence.lob.p), nome: String(p.presence.lob.n).slice(0, 14), falta: !p.presence.lob.k }))]);
                 }
-                $("esJa").hidden = !chefe;
+                antes = Math.max(g.length, viu ? 1 : 0);
+                $("esJa").hidden = !chefe || !e.pronto;
+                $("esMu").hidden = !e.pronto || !!lider?.go;
+                const n = g.length + 1 + "/5";
                 if (chefe) {
                   preCarrega(regra.mapa);
-                  const falta = Math.ceil(fim - t);
-                  quadroE("Aguardando jogadores", g.length + 1 + "/5", "Sala " + nome + " · começa em " + Math.max(0, falta) + " s", false);
-                  if (e.ja || falta <= 0) {
+                  quadroE("Aguardando jogadores", n, avisoS || (!g.length ? "Manda o código pro teu amigo" : falta.length ? "Escolhendo: " + falta.join(", ") : "Todo mundo pronto. Pode começar!"), false);
+                  if (e.ja && e.pronto) {
                     largada = 1;
-                    sala.presence({ v: 1, on: 0, lob: { j: cheg, p: meuCaca.piloto, n: meuCaca.nome || "Piloto", go: 1, m: regra.mapa, r: 0 } }).catch(() => {});
+                    conta1();
                     if (await conta(e, 3)) return vai();
                     return larga();
                   }
                 } else {
-                  if (MAPAS[mestre?.m]) preCarrega(mestre.m);
-                  if (mestre?.go) quadroE("Preparando", g.length + 1 + "/5", "O chefe da sala tá decolando", true);
-                  else quadroE("Aguardando jogadores", g.length + 1 + "/5", "Sala " + nome + " · começa em " + (mestre?.r | 0) + " s", false);
+                  if (MAPAS[lider?.m]) preCarrega(lider.m);
+                  if (lider?.go) {
+                    /* o criador começou: quem ainda tava escolhendo vai com o que marcou */
+                    if (!e.pronto) $("escOk").click();
+                    quadroE("Preparando", n, "O criador da sala tá decolando", true);
+                  } else if (!viu && !g.length) quadroE("Procurando a sala", "", performance.now() - t0 > 12000 ? "Ninguém nessa sala ainda. Confere o código com teu amigo." : "Só um instante", false);
+                  else quadroE("Tu tá pronto", n, "Esperando o criador começar" + (MAPAS[lider?.m] ? ". Mapa: " + MAPAS[lider.m] : ""), false);
                 }
                 await dorme(0.3);
               }
@@ -3467,13 +3687,39 @@
             window.Falas?.acorda();
             if (tipoJogo === "ondas") comecaOndas();
             else if (tipoJogo === "solo") esperaSolo();
-            else esperaSala();
+            else {
+              /* sala nova: código só de número, fácil de falar */
+              if (salaPedida) $("sala").value = salaPedida;
+              else $("sala").value = String(10000 + Math.floor(Math.random() * 90000));
+              esperaSala(!salaPedida);
+            }
+          };
+          $("entraB").onclick = () => {
+            audio();
+            window.Falas?.acorda();
+            $("codS").value = "";
+            $("codE").textContent = "";
+            $("entraP").hidden = false;
+            $("codS").focus();
+          };
+          $("entraX").onclick = () => ($("entraP").hidden = true);
+          $("entraF").onsubmit = (e) => {
+            e.preventDefault();
+            /* aceita o link inteiro colado também */
+            const v = $("codS").value.trim(),
+              l = v.match(/[?&]sala=([^&\s]+)/),
+              c = l ? l[1].replace(/[^a-z0-9]/gi, "") : v.replace(/\D/g, "");
+            if (c.length < (l ? 3 : 5)) return ($("codE").textContent = "O código tem 5 números. Confere com teu amigo.");
+            $("codS").blur();
+            $("entraP").hidden = true;
+            $("sala").value = c;
+            esperaSala();
           };
           $("esJa").onclick = () => espera && (espera.ja = true);
           $("esC").onclick = () => abreSaguao();
           addEventListener("keydown", (e) => {
             if ($("saguao").hidden || e.target.tagName === "INPUT" || e.repeat || document.querySelector(".painel:not([hidden])")) return;
-            if (e.key === "Enter" && e.target.tagName !== "BUTTON") (espera ? $("esJa") : $("jogar")).click();
+            if (e.key === "Enter" && e.target.tagName !== "BUTTON") (!espera ? $("jogar") : e.key && !$("escolhe").hidden ? $("escOk") : $("esJa").hidden ? $("saguao") : $("esJa")).click();
             if (e.key === "Escape" && !$("espera").hidden) abreSaguao();
           });
           $("treino").onclick = () => {

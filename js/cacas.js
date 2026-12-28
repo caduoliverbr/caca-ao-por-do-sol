@@ -2447,6 +2447,11 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
         aba = "esquadra";
         poeTime(lista);
       },
+      /* sobe os pilotos quando um painel cobre a parte de baixo (y = onde o painel começa, em px) */
+      sobe(y) {
+        teto = y;
+        W0 = 0;
+      },
       giraEu(x) {
         eu0 += x;
       },
@@ -2564,7 +2569,8 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
       R.autoClear = ac;
     }
     const time = [null, null, null, null, null];
-    let eu0 = 0;
+    let eu0 = 0,
+      teto = 0;
     function poeTime(l) {
       const B = window.Boneco;
       for (let i = 0; i < 5; i++) {
@@ -2602,7 +2608,8 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
         H0 = Hh;
         cam.aspect = W / Hh;
         /* deitado, os pilotos vão pra esquerda e os botões ficam à direita */
-        if (emPe) cam.clearViewOffset();
+        if (emPe && teto) cam.setViewOffset(W, Hh, 0, Math.min(0.3, Math.max(0, 0.56 - teto / Hh)) * Hh, W, Hh);
+        else if (emPe) cam.clearViewOffset();
         else cam.setViewOffset(W, Hh, W * 0.13, 0, W, Hh);
         cam.updateProjectionMatrix();
       }
