@@ -4,7 +4,7 @@ Jogo de caça em 3D que roda no navegador do celular. Arena online pra até 5 pe
 
 - Mata-mata e Battle Royale, com robôs pra completar
 - 6 aeronaves, loja de mísseis, missões, iscas, voz e rádio
-- Mapas: Serra nevada, Serra no fim de tarde e Cidade maluca
+- Mapas: Rio de Janeiro, São Paulo, Paris, Serra no fim de tarde e Serra nevada
 
 ## Como funciona o online
 
@@ -17,3 +17,8 @@ Como a ligação é direta, os aparelhos da mesma sala enxergam o endereço de i
 - [three.js](https://threejs.org) (MIT)
 - [Trystero](https://github.com/dmotz/trystero) (MIT, Dan Motzenbecker)
 - Texturas de rocha, neve, metal e tecido: [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com) (CC0)
+- Mapas das cidades: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
+- Pilotos: [MakeHuman](http://www.makehumancommunity.org) (CC0); macacão, gorro e penteado: Elvaerwyn (CC BY); botas e boné: Mindfront (CC BY 4.0); óculos: punkduck (CC BY 3.0)
+- Vozes geradas com [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0)
+- Fontes: Luckiest Guy (Apache 2.0) e Saira Condensed (OFL)
+- [fflate](https://github.com/101arrowz/fflate) (MIT)

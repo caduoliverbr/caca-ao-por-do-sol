@@ -253,6 +253,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
       t = 0;
       vai(0);
     };
+    let toque = null;
     if (direto) comeca();
     else {
       const b = document.createElement("button");
@@ -263,6 +264,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
         comeca();
       };
       cx.append(b);
+      toque = b;
       pula.hidden = true;
       b.addEventListener("click", () => (pula.hidden = false));
     }
@@ -417,7 +419,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
       /* corte pro preto no "Estávamos errados" e clarão no fim */
       cx.style.background = c === 1 && e < 0.35 ? "#000" : c === 6 && u > 0.8 ? `rgba(255,240,215,${Math.min(1, (u - 0.8) / 0.18)})` : e < 0.18 && c > 1 && c !== 6 ? `rgba(0,0,0,${1 - e / 0.18})` : "none";
     }
-    return { render, vai, get cena() { return cena; }, pula: termina, para(c, u) { rodando = true; vai(c); rodando = false; ini = t - u * Math.max((window.Falas?.dura(faixa, String(c)) || 0) + 0.12, FALAS[c][1] * 0.62); } };
+    return { render, vai, toca: () => toque?.isConnected && toque.click(), get cena() { return cena; }, pula: termina, para(c, u) { rodando = true; vai(c); rodando = false; ini = t - u * Math.max((window.Falas?.dura(faixa, String(c)) || 0) + 0.12, FALAS[c][1] * 0.62); } };
   };
   return { criar, FALAS };
 })();

@@ -9,10 +9,13 @@
 <meta property="og:image" content="capa.jpg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#0c1218">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Caça">
+<meta name="theme-color" content="#131a66">
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icone.png">
-    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
     <style>
       :root {
         color-scheme: dark;
@@ -264,6 +267,7 @@
       <button class="act" id="msl" aria-label="Míssil"><b id="mn">4</b><svg viewBox="0 0 24 24"><path d="M12 2c2.5 2.5 3 5 3 8v7H9v-7c0-3 .5-5.500 3-8zM9 13l-4 4v2h4M15 13l4 4v2h-4M12 20v2" /></svg><span class="nm">Míssil</span><kbd>M</kbd></button>
       <button class="act" id="fire" aria-label="Fogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><path d="M12 2v6M12 16v6M2 12h6M16 12h6" /></svg><span class="nm">Fogo</span><kbd>Espaço</kbd></button>
       <button class="act" id="lado" aria-label="Girar o avião"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7M17.4 2.6v4h-4M7.5 14.5L12 9.500l4.500 5M12 9.500v5.500" /></svg><span class="nm">Girar</span><kbd>Q</kbd></button>
+      <button class="act" id="cobra" aria-label="Manobra Cobra: freia, empina o bico e deixa quem te persegue passar"><svg viewBox="0 0 24 24"><path d="M3 19h7c4 0 5-3 5-7V4M11 8l4-4 4 4M3 19l3-3M3 19l3 3" /></svg><span class="nm">Cobra</span><kbd>X</kbd></button>
       <button class="act" id="isca" aria-label="Iscas" hidden><b>3</b><svg viewBox="0 0 24 24"><path d="M12 4v5M12 9l-6 9M12 9l6 9M12 9v11M6 18l-1 3M18 18l1 3M12 20v2" /></svg><span class="nm">Iscas</span><kbd>F</kbd></button>
       <div id="falas" hidden></div>
       <div id="anuncio" translate="no" hidden></div>
@@ -383,6 +387,11 @@
       #loja { margin-top: 6px; padding: 0 14px 0 10px; min-height: 44px; border-radius: 6px; background: #0d3b4ccc; font-weight: 700; pointer-events: auto; display: flex; align-items: center; gap: 6px }
       #loja i { width: 16px; height: 16px; border-radius: 50%; background: #ffd08a; border: 3px solid #e09a3c }
       #lado { right: 128px; bottom: 112px; width: 70px; height: 70px; font-size: 15px }
+      #cobra { right: 39px; bottom: 312px; width: 68px; height: 68px; font-size: 15px }
+      #cobra::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#0000 var(--pq, 100%), #000a 0); pointer-events: none }
+      #cobra.usa { background: #ffe62e; color: #1a1450; border-color: #fff }
+      #cobra.usa::after { display: none }
+      #cobra.usa .nm { text-shadow: none }
       #isca { right: 40px; bottom: 236px; width: 66px; height: 66px; font-size: 14px }
       #isca b { display: block; font-size: 18px; line-height: 1 }
       #isca.usa { background: #ffd08a; color: var(--deep) }
@@ -411,6 +420,7 @@
       @media (max-height: 460px) {
         #lado { bottom: 98px }
         #isca { right: 222px; bottom: 20px }
+        #cobra { right: 206px; bottom: 98px }
         #missao { position: absolute; left: 176px; top: 4px; margin: 0; max-width: 200px }
       }
     </style>
@@ -721,6 +731,12 @@
       .parte { min-height: 132px }
       .parte[hidden] { display: none }
       .parte .rot:first-child { margin-top: 0 !important }
+      @media (max-width: 520px) { #saguao #escAb { gap: 3px } #saguao #escAb button { font-size: 13.5px; letter-spacing: 0 } }
+      #saguao #escolhe #escR button, #saguao #escolhe #escN button { min-height: 44px }
+      #saguao #escolhe #escF button { min-height: 44px; min-width: 84px; color: #fff; text-shadow: 0 1px 3px #000a, 0 0 5px #0008 }
+      #saguao #escolhe #escF button[aria-pressed="true"] { color: #fff }
+      .parte .rot { margin: 8px 0 3px !important }
+      #saguao #escolhe .cor .orig { font: 800 11px/1 "Saira Condensed", sans-serif; background: #ffffff2e; color: #fff; text-transform: none; letter-spacing: 0 }
       #escT { margin: 9px 0 0; font: 700 16px/1.25 "Saira Condensed", sans-serif; color: #d8deff }
       #saguao #escolhe #escA button { min-height: 60px; padding: 4px 18px 0 }
       #saguao #escolhe #escM button { height: 72px }
@@ -768,11 +784,30 @@
         .escolhendo #esCod { margin: 5px 0 }
         #saguao.escolhendo #espera > .linha button { min-height: 34px; font-size: 14px }
       }
+      /* tela cheia e aplicativo na tela de início */
+      :root { --st: env(safe-area-inset-top, 0px) }
+      #top { top: calc(10px + var(--st)) }
+      #saguao header { padding-top: calc(12px + var(--st)) }
+      .painel { padding-top: calc(20px + var(--st)) }
+      #filme .pula { top: var(--st) }
+      #porta1 { position: fixed; inset: 0; z-index: 45; width: 100%; display: grid; place-content: center; gap: 20px; text-align: center; color: #fff; background: radial-gradient(90% 60% at 50% 46%, #6a35e8e6, #131a66fa) }
+      #porta1[hidden], #instala[hidden] { display: none }
+      .portaria #filme .liga, .portaria #saguao, body:has(#instala:not([hidden])) #filme .liga { visibility: hidden }
+      #porta1 b { font: italic 400 clamp(44px, 13vmin, 110px)/0.95 "Titulo", sans-serif; text-transform: uppercase; text-shadow: 0 5px 0 #0a0e3f; max-width: 7em; margin: 0 auto }
+      #porta1 span { justify-self: center; font: italic 400 clamp(22px, 5vmin, 40px)/1 "Titulo", sans-serif; text-transform: uppercase; color: #1a1550; background: #ffe32e; box-shadow: inset 0 -6px 0 #f0a800, 0 5px 0 #0a0e3f; border-radius: 6px; padding: 18px 30px 14px; animation: chama 0.9s ease-in-out infinite alternate }
+      @keyframes chama { to { transform: scale(1.05) } }
+      #instala { position: fixed; inset: 0; z-index: 46; display: grid; place-items: end center; background: #070a2ab0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)) }
+      #instala > div { width: 100%; max-width: 420px; box-sizing: border-box; background: linear-gradient(#2a2fae, #4a22b4); color: #fff; border-radius: 10px; padding: 22px 20px 20px; font-size: 18px; line-height: 1.35 }
+      #instala h2 { margin: 0 0 6px; font: italic 400 30px/1 "Titulo", sans-serif; text-transform: uppercase; text-shadow: 0 3px 0 #0a0e3f }
+      #instala p { margin: 0 0 10px }
+      #instala ol { margin: 0 0 18px; padding-left: 24px; display: grid; gap: 9px }
+      #instala svg { width: 23px; height: 23px; fill: none; stroke: #7af3ff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -5px }
+      #instala button { width: 100%; min-height: 58px; border-radius: 6px; background: #ffe32e; color: #1a1550; font: italic 400 25px/1 "Titulo", sans-serif; text-transform: uppercase; padding-top: 6px; box-shadow: inset 0 -5px 0 #f0a800 }
     </style>
     <div id="saguao" hidden>
       <div id="placas" aria-live="polite"></div>
       <header>
-        <nav id="abasS"><button aria-pressed="true">Jogar</button><button data-ir="naves">Caça</button><button data-ir="hangar">Hangar</button><button data-ir="ajustes">Ajustes</button><button data-ir="idiomas">Idioma</button><button data-ir="sair">Sair</button><button id="cheia" hidden>Tela cheia</button></nav>
+        <nav id="abasS"><button aria-pressed="true">Jogar</button><button data-ir="naves">Caça</button><button data-ir="hangar">Hangar</button><button data-ir="ajustes">Ajustes</button><button data-ir="idiomas">Idioma</button><button data-ir="sair">Sair</button><button id="cheia" hidden>Tela cheia</button><button id="baixar" hidden>Instalar</button></nav>
         <div id="marcaS">Caça ao Pôr do Sol</div>
       </header>
       <footer>
@@ -786,11 +821,12 @@
       <div id="espera" hidden aria-live="polite">
         <div id="escolhe" hidden>
           <label for="nomeE">Teu nome</label><input id="nomeE" type="text" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done" />
-          <div id="escAb" role="tablist"><button role="tab" data-s="boneco">Boneco</button><button role="tab" data-s="aviao">Caça</button><button role="tab" data-s="cores">Cores</button><button role="tab" data-s="mapa">Mapa</button></div>
+          <div id="escAb" role="tablist"><button role="tab" data-s="boneco">Boneco</button><button role="tab" data-s="roupa">Roupa</button><button role="tab" data-s="aviao">Caça</button><button role="tab" data-s="cores">Cores</button><button role="tab" data-s="mapa">Cenário</button></div>
           <div class="parte" data-p="boneco"><div id="escP" class="fileira"></div></div>
+          <div class="parte" data-p="roupa" hidden><div id="escR" class="fileira"></div><div class="rot">Cor da roupa</div><div id="escR1" class="fileira cor"></div><div class="rot">Cor do detalhe</div><div id="escR2" class="fileira cor"></div></div>
           <div class="parte" data-p="aviao" hidden><div id="escA" class="fileira"></div><p id="escT"></p></div>
-          <div class="parte" data-p="cores" hidden><div class="rot">Cor do caça</div><div id="escC1" class="fileira cor"></div><div class="rot">Cor do detalhe</div><div id="escC2" class="fileira cor"></div></div>
-          <div class="parte" data-p="mapa" hidden><div id="escM" class="fileira"></div><div id="escD" class="fileira"></div></div>
+          <div class="parte" data-p="cores" hidden><div id="escN" class="fileira"></div><div class="rot">Cor do caça</div><div id="escC1" class="fileira cor"></div><div class="rot">Cor do detalhe</div><div id="escC2" class="fileira cor"></div></div>
+          <div class="parte" data-p="mapa" hidden><div id="escDono"><div class="rot">Mapa da partida</div><div id="escM" class="fileira"></div><div id="escD" class="fileira"></div></div><div class="rot">Fundo do saguão</div><div id="escF" class="fileira"></div></div>
           <div class="linha"><button id="escOk">Pronto</button></div>
         </div>
         <div id="esT">Aguardando jogadores</div>
@@ -808,6 +844,19 @@
         <p id="codE" role="alert"></p>
         <button class="cta" type="submit">Entrar</button>
       </form>
+    </div>
+    <button id="porta1" hidden><b>Caça ao Pôr do Sol</b><span>Toca pra jogar</span></button>
+    <div id="instala" hidden role="dialog" aria-labelledby="insT">
+      <div>
+        <h2 id="insT">Joga em tela cheia</h2>
+        <p>O iPhone só deixa em tela cheia abrindo pelo ícone. É rapidinho:</p>
+        <ol>
+          <li>Toca em <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 6.500l4-3.500 4 3.500M7 10H5v11h14V10h-2" /></svg> <b>Compartilhar</b>, na barra do navegador</li>
+          <li>Escolhe <b>Adicionar à Tela de Início</b></li>
+          <li>Abre o jogo pelo ícone novo</li>
+        </ol>
+        <button id="insOk">Entendi</button>
+      </div>
     </div>
     <div id="idiomas" class="painel" hidden>
       <div class="topoP"><button class="volta" data-fecha="idiomas" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg></button><h2>Idioma</h2></div>
@@ -871,6 +920,7 @@
     <script src="js/pontos.js"></script>
     <script src="js/cidades.js"></script>
     <script src="js/vozes.js"></script>
+    <script src="js/trilha.js"></script>
     <script src="js/falas.js"></script>
     <script src="js/abertura.js"></script>
     <script src="js/porta.js"></script>
@@ -2014,10 +2064,63 @@
             const off = dead || (arena && (X.congela || X.lancando || !P.g.visible)),
               nv = arena ? X.nave : UM,
               calma = arena && X.recinto;
-            const boosting = play && !off && (I.boost || K.Shift) && turbo > 0.02;
+            /* Cobra: freia, empina o bico, quase para no ar e volta atrás de quem passou direto */
+            P.cobraR = Math.max(0, (P.cobraR || 0) - dt);
+            if (K.x && !P.kx) I.cobra = 1;
+            P.kx = K.x;
+            if (I.cobra) {
+              I.cobra = 0;
+              if (play && !off && !P.cobra && !P.cobraR) {
+                P.cobra = 0.001;
+                P.quarto = 4 * Math.round(P.quarto / 4) || 0;
+                P.colado = [];
+                for (const e of E) {
+                  v1.subVectors(e.p, P.p);
+                  if (v1.length() < 700 && v1.dot(P.d) < 0) P.colado.push(e);
+                }
+                sfx(700, 1.5, 0.55, "bandpass");
+                sfx(180, 1.1, 0.7);
+              } else if (play) beep(220, 0.08);
+            }
+            if (!play || off) P.cobra = 0;
+            if (P.cobra) {
+              P.cobra += dt;
+              const e = P.cobra,
+                s = (a, b) => {
+                  const q = clamp((e - a) / (b - a), 0, 1);
+                  return q * q * (3 - 2 * q);
+                };
+              P.nariz = 2.05 * s(0, 0.55) * (1 - s(1.35, 2.15)) + (e > 0.55 && e < 1.4 ? Math.sin(e * 21) * 0.025 : 0);
+              if (e < 1.6) shake = Math.max(shake, 0.22);
+              if (e > 2.9) {
+                P.cobra = 0;
+                P.cobraR = 5;
+              }
+              if (P.colado && e > 1) {
+                for (const x of P.colado)
+                  if (E.includes(x) && v1.subVectors(x.p, P.p).length() < 900 && v1.dot(P.d) > 20) {
+                    P.colado = null;
+                    feed("Passou direto! Agora é tu atrás dele!");
+                    break;
+                  }
+              }
+            } else P.nariz = 0;
+            const empina = P.cobra > 0 && P.cobra < 1.7;
+            if (empina) {
+              ix *= 0.25;
+              iy *= 0.25;
+            }
+            if (play) {
+              const b = $("cobra"),
+                pq = P.cobra ? 0 : Math.round((1 - P.cobraR / 5) * 50) * 2;
+              if (b.pq !== pq) b.style.setProperty("--pq", (b.pq = pq) + "%");
+              if (b.uso !== !!P.cobra) b.classList.toggle("usa", (b.uso = !!P.cobra));
+            }
+            const boosting = play && !off && !empina && (I.boost || K.Shift) && turbo > 0.02;
             turbo = clamp(turbo + (boosting ? -0.28 : 0.13) * dt, 0, 1);
             if (boosting && turbo < 0.03) I.boost = 0;
-            sp = lerp(sp, (boosting ? 290 : 165) * (calma ? 0.6 : 1) * nv.vel * (arena && X.asa ? 0.84 : 1), Math.min(1, dt * 1.8));
+            if (empina) sp = lerp(sp, 26, Math.min(1, dt * 3.6));
+            else sp = lerp(sp, (boosting ? 290 : 165) * (calma ? 0.6 : 1) * nv.vel * (arena && X.asa ? 0.84 : 1), Math.min(1, dt * (P.cobra ? 2.6 : 1.8)));
             /* giro: cada toque vira mais um quarto de volta e para ali (de lado, de cabeça pra baixo...); segurando, roda sem parar */
             const aperta = play && !off && (I.lado || K.q);
             P.quarto ||= 0;
@@ -2064,6 +2167,7 @@
               X.deLado = Math.abs(Math.sin(P.roll)) > 0.94;
               dirOf(P.yaw, P.pitch, P.d);
               P.p.addScaledVector(P.d, sp * dt);
+              P.p.y += P.nariz * 7 * dt;
               if (!arena && P.p.y > 880) P.p.y = lerp(P.p.y, 880, Math.min(1, dt * 3));
               const h = arena ? -1 : chao(P.p.x, P.p.z);
               crashT -= dt;
@@ -2111,7 +2215,13 @@
                     0,
                   );
               pose(P);
+              if (P.nariz) P.g.rotateX(P.nariz);
               P.g.updateMatrixWorld();
+              if (P.nariz > 0.35)
+                for (const s of [-6, -3, 3, 6]) {
+                  v1.set(s, 0.6, rnd(4, -3)).applyMatrix4(P.g.matrixWorld);
+                  puff(v1.x, v1.y, v1.z, P.d.x * sp * 0.4 + rnd(4, -4), rnd(4), P.d.z * sp * 0.4 + rnd(4, -4), 0.75, 2, 8, 1, 0.97, 0.95, 0.3 * Math.min(1, P.nariz), 0);
+                }
               if (!arena && (Math.abs(Math.sin(P.roll)) > 0.6 || boosting))
                 for (const s of [-8, 8]) {
                   v1.set(s, 0, 4).applyMatrix4(P.g.matrixWorld);
@@ -2140,7 +2250,7 @@
               P.g.glow.scale.setScalar(fl * 3.6 + rnd(0.8));
             }
             X.turbinando = boosting;
-            X.atirando = !!(I.fire || K[" "]);
+            X.atirando = P.nariz < 0.4 && !!(I.fire || K[" "]);
             if (arena) arena.passo(dt);
 
             /* mira e trava */
@@ -2172,7 +2282,7 @@
               msT = 0;
             } else if (ms >= msM) msT = 0;
             gunT -= dt;
-            if (play && !off && (I.fire || K[" "]) && gunT <= 0) {
+            if (play && !off && P.nariz < 0.4 && (I.fire || K[" "]) && gunT <= 0) {
               gunT = 0.075;
               P.side = -(P.side || 1);
               v2.copy(P.d);
@@ -2359,7 +2469,7 @@
               X.semEu = true;
             } else if (mode === "play" && X.vista && !X.foco && P.g.visible) {
               X.semEu = false;
-              tq.setFromEuler(ce.set(P.pitch, P.yaw, P.roll));
+              tq.setFromEuler(ce.set(P.pitch + P.nariz * 0.75, P.yaw, P.roll));
               cq.slerp(tq, 1 - Math.exp(-dt * 34));
               cam.position.set(0, 1.35, -5.6).applyQuaternion(cq).add(P.p);
               cam.quaternion.copy(cq);
@@ -2374,6 +2484,7 @@
                   cam.aspect < 1 ? (foto ? 8.2 : 9.5) : 6.4,
                   lerp(27, 33, clamp((sp - 165) / 125, 0, 1)) * (cam.aspect < 1 ? (foto ? 1.22 : 1.45) : 1),
                 )
+                .multiplyScalar(1 + (X.foco ? 0 : P.nariz * 0.14))
                 .applyQuaternion(cq)
                 .add(F.p);
               cam.quaternion.copy(cq);
@@ -3010,6 +3121,7 @@
             },
             () => (I.lado = 0),
           );
+          hold("cobra", () => (I.cobra = 1));
           hold("isca", () => arena?.isca());
           addEventListener("pointerdown", () => arena?.pulaCine());
           addEventListener("keydown", (e) => {
@@ -3036,7 +3148,7 @@
           document.body.classList.toggle("pc", matchMedia("(hover: hover) and (pointer: fine)").matches);
           addEventListener("pointerdown", (e) => e.pointerType === "touch" && document.body.classList.remove("pc"), true);
           document.addEventListener("contextmenu", (e) => e.preventDefault());
-          document.addEventListener("touchmove", (e) => e.target.closest?.(".painel,#hangar") || e.preventDefault(), {
+          document.addEventListener("touchmove", (e) => e.target.closest?.(".painel,#hangar,#saguao,#naves,#menu,#instala,input") || e.preventDefault(), {
             passive: false,
           });
           function pause() {
@@ -3344,10 +3456,11 @@
           for (const [id, k] of [["oModo", "modo"], ["oMapa", "mapa"], ["oMin", "min"], ["oRob", "robos"]])
             for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === (k === "robos" ? (regra.robos ? "1" : "0") : String(regra[k])));
           $("txtModo").textContent = TXT[regra.modo];
-          const euS = () => ({ piloto: meuCaca.piloto, nome: meuCaca.nome || "Piloto", eu: true });
+          const euS = () => ({ piloto: meuCaca.piloto, roupa: meuCaca.roupa, rc1: meuCaca.rc1, rc2: meuCaca.rc2, nome: meuCaca.nome || "Piloto", eu: true });
           function poeGente(l) {
             fila5 = l;
             fazHangar();
+            hangar.fundo(store.get("caca-fundo", "noite"));
             hangar.esquadra(meuCaca, l);
             $("placas").replaceChildren(
               ...[0, 1, 2, 3, 4].map((i) => {
@@ -3429,12 +3542,59 @@
               else if (v === "sair") sairDoJogo();
               else $(v).hidden = false;
             };
-          /* computador: joga na tela inteira */
-          if (document.fullscreenEnabled && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-            $("cheia").hidden = false;
-            $("cheia").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
-            document.addEventListener("fullscreenchange", () => ($("cheia").textContent = document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia"));
+          /* tela cheia: o navegador só deixa depois de um toque; no iPhone, só pelo ícone na tela de início */
+          const DOC = document.documentElement,
+            app = matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches || navigator.standalone === true,
+            podeCheia = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled),
+            emCheia = () => !!(document.fullscreenElement || document.webkitFullscreenElement),
+            iphone = /iPhone|iPod/.test(navigator.userAgent),
+            noSite = !window.claude?.use;
+          async function telaCheia() {
+            if (!podeCheia || emCheia()) return;
+            try {
+              await (DOC.requestFullscreen ? DOC.requestFullscreen({ navigationUI: "hide" }) : DOC.webkitRequestFullscreen());
+              /* no computador o Esc continua abrindo o menu do jogo; segurar o Esc sai da tela cheia */
+              await navigator.keyboard?.lock?.(["Escape"]);
+            } catch {}
           }
+          if (podeCheia) {
+            $("cheia").hidden = app && !emCheia();
+            $("cheia").onclick = () => (emCheia() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : telaCheia());
+            for (const n of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(n, () => ($("cheia").textContent = emCheia() ? "Sair da tela cheia" : "Tela cheia"));
+            /* ao apertar pra jogar, volta pra tela cheia se a pessoa tiver saído */
+            for (const i of ["jogar", "escOk", "esJa"]) $(i).addEventListener("click", telaCheia);
+          }
+          if (noSite && !app) {
+            if (podeCheia) {
+              $("porta1").hidden = false;
+              document.body.classList.add("portaria");
+              $("porta1").onclick = () => {
+                $("porta1").hidden = true;
+                document.body.classList.remove("portaria");
+                audio();
+                telaCheia();
+                filme?.toca?.();
+              };
+            } else if (iphone) {
+              const vistas = +store.get("caca-instala", "0");
+              $("baixar").hidden = false;
+              $("baixar").onclick = () => ($("instala").hidden = false);
+              if (vistas < 2) {
+                $("instala").hidden = false;
+                store.set("caca-instala", vistas + 1);
+              }
+              $("insOk").onclick = () => ($("instala").hidden = true);
+            }
+          }
+          /* Android e computador: o navegador oferece instalar como aplicativo */
+          addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            $("baixar").hidden = false;
+            $("baixar").onclick = async () => {
+              e.prompt();
+              if ((await e.userChoice).outcome === "accepted") $("baixar").hidden = true;
+            };
+          });
           /* arrastar gira o teu piloto */
           let dedoS = null,
             xS = 0;
@@ -3523,7 +3683,12 @@
                     monta(b, o);
                     b.setAttribute("aria-pressed", o.id === meuCaca[chave]);
                     b.onclick = () => {
-                      vesteCaca({ ...meuCaca, [chave]: o.id });
+                      /* roupa e piloto não mexem no avião: troca na hora, sem engasgar o celular */
+                      if (/^(roupa|rc1|rc2|piloto)$/.test(chave)) {
+                        meuCaca = window.Cacas.normalizar({ ...meuCaca, [chave]: o.id });
+                        sujo = true;
+                        store.set("caca-aviao", JSON.stringify(meuCaca));
+                      } else vesteCaca({ ...meuCaca, [chave]: o.id });
                       for (const q of $(id).children) q.setAttribute("aria-pressed", q === b);
                       mudou();
                     };
@@ -3531,6 +3696,7 @@
                   }),
                 );
               };
+            let sujo = false;
             e.pronto = false;
             $("saguao").classList.add("escolhendo");
             $("escolhe").hidden = false;
@@ -3546,6 +3712,32 @@
               b.textContent = o.nome;
               b.addEventListener("click", () => ($("escT").textContent = window.Idioma.t(window.Arena.NAVES[o.id].pro)));
             });
+            faz("escN", O.pintura, "pintura", (b, o) => (b.textContent = o.nome));
+            faz("escR", O.roupa, "roupa", (b, o) => (b.textContent = o.nome));
+            for (const [id, k] of [["escR1", "rc1"], ["escR2", "rc2"]])
+              faz(id, ["", ...window.Cacas.CORES].map((c) => ({ id: c })), k, (b, o) => {
+                if (o.id) b.style.background = o.id;
+                else {
+                  b.textContent = "Normal";
+                  b.className = "orig";
+                }
+                b.setAttribute("aria-label", o.id ? "Cor " + o.id : "Cor normal do piloto");
+              });
+            const fundoA = store.get("caca-fundo", "noite");
+            $("escF").replaceChildren(
+              ...window.Cacas.FUNDOS.map((o) => {
+                const b = el("button", o.nome),
+                  h = (q) => "rgb(" + q.map((v) => Math.round(Math.pow(v, 0.75) * 255)).join() + ")";
+                b.style.background = `linear-gradient(${h(o.c[1])}, ${h(o.c[0])} 60%, ${h(o.c[2])})`;
+                b.setAttribute("aria-pressed", o.id === fundoA);
+                b.onclick = () => {
+                  store.set("caca-fundo", o.id);
+                  hangar?.fundo(o.id);
+                  for (const q of $("escF").children) q.setAttribute("aria-pressed", q === b);
+                };
+                return b;
+              }),
+            );
             for (const [id, k] of [["escC1", "cor1"], ["escC2", "cor2"]])
               faz(id, window.Cacas.CORES.map((c) => ({ id: c })), k, (b, o) => {
                 b.style.background = o.id;
@@ -3561,8 +3753,8 @@
             };
             for (const b of $("escAb").children) {
               b.onclick = () => abaE(b.dataset.s);
-              b.hidden = b.dataset.s === "mapa" && !criador;
             }
+            $("escDono").hidden = !criador;
             const conta = () => ($("escT").textContent = window.Idioma.t(window.Arena.NAVES[meuCaca.modelo].pro));
             conta();
             if (criador) {
@@ -3590,13 +3782,30 @@
               regras("escD", ["mata", "royale"], "modo", (b, v) => (b.textContent = v === "mata" ? "Mata-mata" : "Battle Royale"));
             }
             abaE("boneco");
-            $("nomeE").oninput = () => {
-              vesteCaca({ ...meuCaca, nome: $("nomeE").value.trim() });
+            /* a cada letra só troca o nome na placa; o resto espera a pessoa parar de digitar */
+            let pausa = 0;
+            const grava = () => {
+              clearTimeout(pausa);
+              const n = window.Cacas.normalizar({ ...meuCaca, nome: $("nomeE").value }).nome;
+              if (n === meuCaca.nome) return;
+              meuCaca = { ...meuCaca, nome: n };
+              store.set("caca-aviao", JSON.stringify(meuCaca));
               mudou();
             };
-            $("nomeE").onkeydown = (q) => q.key === "Enter" && $("nomeE").blur();
+            $("nomeE").oninput = () => {
+              const p = $("placas").firstElementChild?.querySelector("b");
+              if (p) p.textContent = $("nomeE").value.trim() || "Piloto";
+              clearTimeout(pausa);
+              pausa = setTimeout(grava, 700);
+            };
+            $("nomeE").onblur = grava;
+            $("nomeE").onkeydown = (q) => {
+              if (q.key === "Enter") $("nomeE").blur();
+            };
             $("escOk").onclick = () => {
               $("nomeE").blur();
+              grava();
+              if (sujo) vesteCaca(meuCaca);
               e.pronto = true;
               $("saguao").classList.remove("escolhendo");
               $("escolhe").hidden = true;
@@ -3646,7 +3855,7 @@
                 viu = false;
               const conta1 = () =>
                 sala
-                  .presence({ v: 1, on: 0, lob: { j: cheg, c: criador ? 1 : 0, p: meuCaca.piloto, n: meuCaca.nome || "Piloto", k: e.pronto ? 1 : 0, go: largada, m: regra.mapa, md: regra.modo } })
+                  .presence({ v: 1, on: 0, lob: { j: cheg, c: criador ? 1 : 0, p: meuCaca.piloto, r: [meuCaca.roupa, meuCaca.rc1, meuCaca.rc2], n: meuCaca.nome || "Piloto", k: e.pronto ? 1 : 0, go: largada, m: regra.mapa, md: regra.modo } })
                   .catch(() => {});
               if (espera !== e) return larga();
               abreEscolha(e, () => {
@@ -3671,13 +3880,13 @@
                   chefe = criador || (viu && !dono && !g.some((p) => p.presence.lob.j < cheg)),
                   lider = (dono || g[0])?.presence.lob,
                   falta = g.filter((p) => !p.presence.lob.k).map((p) => String(p.presence.lob.n).slice(0, 14)),
-                  k = JSON.stringify([g.map((p) => [p.peer, p.presence.lob.p, p.presence.lob.n, p.presence.lob.k]), e.pronto, meuCaca.piloto, meuCaca.modelo, meuCaca.nome, meuCaca.cor1, meuCaca.cor2]);
+                  k = JSON.stringify([g.map((p) => [p.peer, p.presence.lob.r, p.presence.lob.p, p.presence.lob.n, p.presence.lob.k]), e.pronto, meuCaca.piloto, meuCaca.modelo, meuCaca.nome, meuCaca.cor1, meuCaca.cor2, meuCaca.pintura, meuCaca.roupa, meuCaca.rc1, meuCaca.rc2]);
                 if (dono) viu = true;
                 conta1();
                 if (k !== chave) {
                   if (g.length > antes) beep(700, 0.1, 0.1);
                   chave = k;
-                  poeGente([{ ...euS(), falta: !e.pronto }, ...g.map((p) => ({ piloto: String(p.presence.lob.p), nome: String(p.presence.lob.n).slice(0, 14), falta: !p.presence.lob.k }))]);
+                  poeGente([{ ...euS(), falta: !e.pronto }, ...g.map((p) => ({ ...(({ piloto, roupa, rc1, rc2 }) => ({ piloto, roupa, rc1, rc2 }))(window.Cacas.normalizar({ piloto: p.presence.lob.p, roupa: p.presence.lob.r?.[0], rc1: p.presence.lob.r?.[1], rc2: p.presence.lob.r?.[2] })), nome: String(p.presence.lob.n).slice(0, 14), falta: !p.presence.lob.k }))]);
                 }
                 antes = Math.max(g.length, viu ? 1 : 0);
                 $("esJa").hidden = !chefe || !e.pronto;
@@ -3713,7 +3922,7 @@
               );
             }
           }
-          window.Falas?.saida(() => AC);
+          window.Falas?.saida(() => AC, () => master);
           /* filme de abertura: na primeira vez, e quando pedir nos Ajustes */
           function abertura(sempre) {
             if (!window.Abertura || !window.Cacas || (!sempre && store.get("caca-abertura", "") === "1")) return;

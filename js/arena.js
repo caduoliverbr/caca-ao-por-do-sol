@@ -583,13 +583,17 @@ window.Arena = {
             break;
           }
         }
-        cine = { q, ang, t: 0, dura: o.eu ? (mis ? 4.3 : 3) : 2.9, meu: !!o.eu, giro: rnd() < 0.5 ? 0.35 : -0.35 };
-        if (!o.eu) X.congela = true;
+        cine = { q, ang, t: 0, dura: o.eu ? (mis ? 4.3 : 3) : 5, meu: !!o.eu, giro: rnd() < 0.5 ? 0.35 : -0.35 };
+        if (!o.eu) {
+          X.congela = true;
+          window.Falas?.trilha();
+        }
       }
     }
     function fimCine() {
       if (!cine) return;
       if (!cine.meu) {
+        window.Falas?.trilhaFim();
         X.congela = false;
         prot = Math.max(prot, 1.4);
         X.encaixaCamera();
@@ -1007,13 +1011,23 @@ window.Arena = {
         a1.z += c.nz * 1.6;
         a1.normalize();
       }
+      /* quem vem colado numa Cobra não consegue frear a tempo: passa do lado e fica na frente */
+      if (al && (al === euO ? P.nariz : al.nariz) > 0.5 && l < 500 && !(o.passou > 0) && a2.subVectors(al.p, o.p).dot(o.d) > l * 0.7) {
+        o.passou = 3.4;
+        o.passouY = (al === euO ? P.yaw : al.yaw) + (Math.random() < 0.5 ? 0.09 : -0.09);
+      }
+      const passou = (o.passou = (o.passou || 0) - dt) > 0;
+      if (passou && !mapa.colide(a2.copy(o.p).addScaledVector(o.d, 85), 20)) {
+        o.foge = Math.max(o.foge, 0.5);
+        a1.set(-Math.sin(o.passouY), 0.05, -Math.cos(o.passouY));
+      }
       const dy = wrapA(Math.atan2(-a1.x, -a1.z) - o.yaw),
         pi = clamp(Math.asin(clamp(a1.y, -1, 1)), -0.95, 0.95);
       o.yaw += clamp(dy, -1.35 * dt, 1.35 * dt);
       o.pitch += clamp(pi - o.pitch, -1.3 * dt, 1.3 * dt);
       o.roll = lerp(o.roll, clamp(dy * 2.2, -1.25, 1.25), Math.min(1, dt * 4));
       dirOf(o.yaw, o.pitch, o.d);
-      const quer = (Math.abs(dy) > 0.7 ? 115 : caca ? 165 : 185) * (0.85 + 0.22 * (window.Arena.NAVES[o.cfg.modelo]?.vel ?? 0.7));
+      const quer = (passou ? 215 : Math.abs(dy) > 0.7 ? 115 : caca ? 165 : 185) * (0.85 + 0.22 * (window.Arena.NAVES[o.cfg.modelo]?.vel ?? 0.7));
       o.sp = lerp(o.sp, quer, Math.min(1, dt * 1.6));
       o.turbo = o.sp > 175 ? 0.6 : 0.2;
       o.p.addScaledVector(o.d, o.sp * dt);
@@ -1226,6 +1240,7 @@ window.Arena = {
         t: performance.now(),
       };
       o.turbo = num(s[7], 0, 1);
+      t.nariz = num(s[8], 0, 3);
       if (!o.alvoS || Math.hypot(t.x - o.p.x, t.y - o.p.y, t.z - o.p.z) > 260) {
         o.p.set(t.x, t.y, t.z);
         o.yaw = t.yaw;
@@ -1245,6 +1260,7 @@ window.Arena = {
       o.pitch += (s.pitch - o.pitch) * q;
       o.roll += wrapA(s.roll - o.roll) * q;
       o.sp = s.sp;
+      o.nariz = (o.nariz || 0) + ((s.nariz || 0) - (o.nariz || 0)) * q;
       dirOf(o.yaw, o.pitch, o.d);
     }
     function publica(dt) {
@@ -1255,7 +1271,7 @@ window.Arena = {
         on: 1,
         j: chegada,
         c: cfg,
-        s: [n1(P.p.x), n1(P.p.y), n1(P.p.z), n3(P.yaw), n3(P.pitch), n3(P.roll), Math.round(X.sp), X.turbinando ? 1 : 0.3],
+        s: [n1(P.p.x), n1(P.p.y), n1(P.p.z), n3(P.yaw), n3(P.pitch), n3(P.roll), Math.round(X.sp), X.turbinando ? 1 : 0.3, n3(P.nariz || 0)],
         hp: Math.round(X.hp),
         k,
         d,
@@ -1574,6 +1590,7 @@ window.Arena = {
         if (o.vivo) {
           o.g.position.copy(o.p);
           o.g.rotation.set(o.pitch, o.yaw, o.roll);
+          if (o.nariz > 0.01) o.g.rotateX(o.nariz);
           o.g.updateMatrixWorld();
           pontas(o.c, o.pE, o.pD, o.g);
           o.c.atualizar(dt, o.quadro ? Object.assign(o.quadro, { trem: !!o.lanca, turbo: o.turbo, vel: o.sp, pitch: o.pitch, roll: o.roll, fumaca: 1 - o.hp / 100, asa: o.asa || 0 }) : (o.quadro = { turbo: o.turbo, vel: o.sp, pitch: o.pitch, roll: o.roll, cam: X.cam }));
@@ -1680,7 +1697,8 @@ window.Arena = {
       const m = W < 500 ? 92 : 88,
         R = m / 2,
         x0 = W - R - 14,
-        y0 = (document.body.classList.contains("pc") ? 96 : H < 460 ? 64 : 72) + R,
+        recuo = parseFloat(getComputedStyle(document.getElementById("top")).top) - 10 || 0,
+        y0 = recuo + (document.body.classList.contains("pc") ? 96 : H < 460 ? 64 : 72) + R,
         alc = 950,
         e = R / alc,
         pisca = Math.floor(performance.now() / 130) % 2;

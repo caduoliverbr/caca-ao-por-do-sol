@@ -95,6 +95,7 @@ window.Falas = (() => {
     ligada = localStorage.getItem("caca-falas") !== "0";
   } catch {}
   /* ---------- vozes gravadas: um arquivo por piloto, baixado só quando precisa ---------- */
+  let saidaM = null; // onde a música entra (volume geral)
   let alto = null; // função que devolve o AudioContext do jogo
   const banco = {},
     prontas = new Map();
@@ -166,6 +167,35 @@ window.Falas = (() => {
       }
     } catch {}
     if (n === vez) reserva?.();
+  }
+  /* balada da câmera lenta: toca junto com as vozes, na saída geral do jogo (o botão de som vale) */
+  let musica = null,
+    vezM = 0;
+  async function trilha() {
+    trilhaFim();
+    const n = ++vezM,
+      ac = alto?.(),
+      sai = saidaM?.();
+    if (!ac || !sai) return;
+    try {
+      const b = await abre("trilha", Math.random() < 0.5 ? "a" : "b", ac);
+      if (!b || n !== vezM) return;
+      const s = ac.createBufferSource(),
+        g = ac.createGain();
+      g.gain.value = 1.15;
+      s.buffer = b;
+      s.connect(g).connect(sai);
+      s.start();
+      musica = { s, g, ac };
+    } catch {}
+  }
+  function trilhaFim() {
+    vezM++;
+    if (!musica) return;
+    const { s, g, ac } = musica;
+    musica = null;
+    g.gain.setTargetAtTime(0, ac.currentTime, 0.45);
+    s.stop(ac.currentTime + 2.2);
   }
   const dura = (id, f) => window.Vozes?.[id]?.[f]?.[2];
   const S = window.speechSynthesis;
@@ -295,7 +325,10 @@ window.Falas = (() => {
     para,
     dura,
     baixa,
-    saida(f) {
+    trilha,
+    trilhaFim,
+    saida(f, m) {
+      saidaM = m;
       alto = f;
     },
     anuncia,

@@ -85,6 +85,28 @@ Modo|Mode|Modo
 Boneco|Pilot|Piloto
 Cor do caça|Jet color|Color del avión
 Cor do detalhe|Detail color|Color del detalle
+Toca pra jogar|Tap to play|Toca para jugar
+Instalar|Install|Instalar
+Joga em tela cheia|Play in full screen|Juega en pantalla completa
+O iPhone só deixa em tela cheia abrindo pelo ícone. É rapidinho:|iPhone only allows full screen from the Home Screen icon. It's quick:|El iPhone solo permite pantalla completa desde el icono. Es rápido:
+Entendi|Got it|Entendido
+Compartilhar|Share|Compartir
+Adicionar à Tela de Início|Add to Home Screen|Añadir a pantalla de inicio
+Abre o jogo pelo ícone novo|Open the game from the new icon|Abre el juego desde el icono nuevo
+Roupa|Outfit|Ropa
+Cenário|Scenery|Escenario
+Cor da roupa|Outfit color|Color de la ropa
+Mapa da partida|Match map|Mapa de la partida
+Fundo do saguão|Lobby background|Fondo del vestíbulo
+Liso|Plain|Liso
+Raios|Bolts|Rayos
+Estrelas|Stars|Estrellas
+Normal|Default|Normal
+Noite|Night|Noche
+Pôr do sol|Sunset|Atardecer
+Praia|Beach|Playa
+Mata|Forest|Bosque
+Gelo|Ice|Hielo
 Teu boneco|Your pilot|Tu piloto
 Teu avião|Your jet|Tu avión
 Mudar escolha|Change picks|Cambiar elección
@@ -189,6 +211,8 @@ Turbo|Boost|Turbo
 Iscas|Flares|Bengalas
 Câmera|Camera|Cámara
 Girar|Roll|Girar
+Cobra|Cobra|Cobra
+Passou direto! Agora é tu atrás dele!|He flew past! Now you're on his tail!|¡Pasó de largo! ¡Ahora vas tú detrás!
 Loja|Shop|Tienda
 Voz|Voice|Voz
 Rádio|Radio|Radio

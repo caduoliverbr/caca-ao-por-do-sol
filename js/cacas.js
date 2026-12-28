@@ -61,6 +61,15 @@
       { id: "beto", nome: "Beto Sono", c: ["#3f8fd8", "#ffffff", "#1a2a4a", "#e8e2d0", "#c98f68"], x: "gorro" },
       { id: "nina", nome: "Nina Cometa", c: ["#f7f7f2", "#19b5a5", "#ffb84d", "#f2f2f2", "#8f5a3a"], x: "rabo" },
     ],
+    roupa: [
+      { id: "liso", nome: "Liso" },
+      { id: "camuflado", nome: "Camuflado" },
+      { id: "listras", nome: "Listras" },
+      { id: "raios", nome: "Raios" },
+      { id: "estrelas", nome: "Estrelas" },
+      { id: "xadrez", nome: "Xadrez" },
+      { id: "degrade", nome: "Degradê" },
+    ],
     emblema: [
       { id: "nenhum", nome: "Nenhum" },
       { id: "estrela", nome: "Estrela" },
@@ -128,8 +137,16 @@
     for (const k of CAMPOS) if (typeof o[k] === "string" && acha(k, o[k])) r[k] = o[k];
     for (const k of ["cor1", "cor2", "cor3"])
       if (typeof o[k] === "string" && /^#[0-9a-f]{6}$/i.test(o[k])) r[k] = o[k].toLowerCase();
+    /* roupa: vazio = a cor de fábrica do piloto */
+    for (const k of ["rc1", "rc2"]) r[k] = typeof o[k] === "string" && /^#[0-9a-f]{6}$/i.test(o[k]) ? o[k].toLowerCase() : "";
+    r.roupa = OPCOES.roupa.some((q) => q.id === o.roupa) ? o.roupa : "liso";
     return r;
   }
+  /* cores e estampa do macacão, prontas pro boneco 3D */
+  const traje = (c) => {
+    const p = acha("piloto", c.piloto).c;
+    return { traje: c.rc1 || p[3], det: c.rc2 || p[1], estampa: c.roupa || "liso" };
+  };
 
   /* ====================================================================
      2. Montador de malha: junta tudo numa geometria só, com normais suaves
@@ -1151,7 +1168,7 @@ void main(){vec3 c;float a;
   const luz = (c) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
   function pintaPaleta(u, c) {
     const p = u.pal.value,
-      P = acha("piloto", c.piloto).c,
+      P = Object.assign([...acha("piloto", c.piloto).c], c.rc1 ? { 3: c.rc1 } : {}),
       Q = COR_MISSIL[c.missil],
       set = (k, h) => p[k].set(h);
     set(K.corpo, c.cor1);
@@ -2060,6 +2077,14 @@ void main(){float v=u.y;float w=n(vec2(u.x*26.,v*3.-s*7.),26.)*.6+n(vec2(u.x*60.
     turbina: [-0.42, 0.24, 0.85], piloto: [-0.35, 0.1, 0.19], emblema: [1.25, 0.2, 0.5],
   };
 
+  const FUNDOS = [
+    { id: "noite", nome: "Noite", c: [[0.36, 0.16, 0.85], [0.055, 0.075, 0.36], [1, 0.42, 0.3]], anel: "#ff7a4c" },
+    { id: "sol", nome: "Pôr do sol", c: [[0.95, 0.42, 0.2], [0.4, 0.1, 0.3], [1, 0.85, 0.4]], anel: "#ffd23c" },
+    { id: "praia", nome: "Praia", c: [[0.12, 0.68, 0.88], [0.03, 0.22, 0.52], [0.85, 1, 0.92]], anel: "#ffe6a0" },
+    { id: "mata", nome: "Mata", c: [[0.16, 0.6, 0.3], [0.02, 0.16, 0.17], [0.85, 0.95, 0.4]], anel: "#8dff7a" },
+    { id: "neon", nome: "Neon", c: [[0.75, 0.08, 0.62], [0.04, 0.02, 0.13], [0.2, 0.95, 1]], anel: "#37e8ff" },
+    { id: "gelo", nome: "Gelo", c: [[0.55, 0.72, 0.92], [0.14, 0.24, 0.42], [1, 1, 1]], anel: "#ffffff" },
+  ];
   function hangar(op) {
     const R = op.renderer,
       raiz = op.raiz,
@@ -2100,12 +2125,12 @@ float a=max(dot(n,s),0.);c+=vec3(1.,.5,.2)*pow(a,9.)*.4*(1.-.5*m)+vec3(1.,.8,.5)
       new T.ShaderMaterial({
         depthTest: false,
         depthWrite: false,
-        uniforms: { t: { value: 0 }, a: { value: 1 } },
+        uniforms: { t: { value: 0 }, a: { value: 1 }, A: { value: new T.Color() }, B: { value: new T.Color() }, C: { value: new T.Color() } },
         vertexShader: "varying vec2 u;void main(){u=position.xy;gl_Position=vec4(position.xy,.9999,1.);}",
-        fragmentShader: `varying vec2 u;uniform float t,a;void main(){vec2 p=vec2(u.x*a,u.y+.12);float r=length(p),g=atan(p.y,p.x);
-vec3 c=mix(vec3(.36,.16,.85),vec3(.055,.075,.36),smoothstep(.05,1.25,r));c=mix(c,vec3(1.,.42,.30),smoothstep(.62,.0,r)*.62);
-float z=smoothstep(-.25,.25,sin(g*9.+t*.10));c+=vec3(.42,.24,.75)*z*.20*smoothstep(1.5,.15,r);
-vec2 q=vec2(p.x+p.y*.0,p.y)*17.;q.x+=.5*mod(floor(q.y),2.);float d=length(fract(q)-.5);c+=vec3(.25,.45,1.)*.13*smoothstep(.34*smoothstep(-.1,-1.,u.y)+.02,.0,d);
+        fragmentShader: `varying vec2 u;uniform float t,a;uniform vec3 A,B,C;void main(){vec2 p=vec2(u.x*a,u.y+.12);float r=length(p),g=atan(p.y,p.x);
+vec3 c=mix(A,B,smoothstep(.05,1.25,r));c=mix(c,C,smoothstep(.62,.0,r)*.62);
+float z=smoothstep(-.25,.25,sin(g*9.+t*.10));c+=mix(A,C,.35)*z*.24*smoothstep(1.5,.15,r);
+vec2 q=vec2(p.x+p.y*.0,p.y)*17.;q.x+=.5*mod(floor(q.y),2.);float d=length(fract(q)-.5);c+=mix(A,vec3(1.),.35)*.13*smoothstep(.34*smoothstep(-.1,-1.,u.y)+.02,.0,d);
 gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
 #include <colorspace_fragment>
 }`,
@@ -2448,6 +2473,13 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
         poeTime(lista);
       },
       /* sobe os pilotos quando um painel cobre a parte de baixo (y = onde o painel começa, em px) */
+      /* cenário do saguão */
+      fundo(id) {
+        const F = FUNDOS.find((q) => q.id === id) || FUNDOS[0],
+          u = fundoS.material.uniforms;
+        [u.A, u.B, u.C].forEach((q, i) => q.value.setRGB(...F.c[i]));
+        anel.material.color.set(F.anel);
+      },
       foca(v) {
         focoJ = v ? 1 : 0;
       },
@@ -2579,17 +2611,23 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
     function poeTime(l) {
       const B = window.Boneco;
       for (let i = 0; i < 5; i++) {
-        const id = l[i]?.piloto || "";
-        if ((time[i]?.id || "") === id) continue;
+        const id = l[i]?.piloto || "",
+          rp = id && traje(l[i]);
+        if ((time[i]?.id || "") === id) {
+          if (id) {
+            time[i].rp = rp;
+            time[i].b?.veste(rp);
+          }
+          continue;
+        }
         time[i]?.b?.libera();
         time[i] = null;
         if (!id) continue;
-        const q = (time[i] = { id, b: null, n: 0 }),
-          c = acha("piloto", id).c;
+        const q = (time[i] = { id, b: null, n: 0, rp });
         B.carrega(id).then(
           () => {
             if (time[i] !== q) return;
-            q.b = B.criar(id, { traje: c[3], det: c[1] });
+            q.b = B.criar(id, q.rp);
             S.add(q.b.g);
           },
           () => time[i] === q && (time[i] = null),
@@ -2651,12 +2689,11 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
     function comPiloto(dt, W, Hh, k) {
       const B = window.Boneco;
       if (pedido !== cfg.piloto) {
-        const id = (pedido = cfg.piloto),
-          c = acha("piloto", id).c;
+        const id = (pedido = cfg.piloto);
         B.carrega(id).then(() => {
           if (pedido !== id) return;
           boneco?.libera();
-          boneco = B.criar(id, { traje: c[3], det: c[1] });
+          boneco = B.criar(id, traje(cfg));
           S.add(boneco.g);
         }, () => (pedido = ""));
       }
@@ -2689,5 +2726,5 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
     alvoV = new T.Vector3(),
     eixoY = new T.Vector3(0, 1, 0);
 
-  window.Cacas = { OPCOES, CORES, padrao, normalizar, criar, criarMissil, criarRastros, criarDestrocos, criarPiloto, criarConeSonico, hangar, retrato, ambiente };
+  window.Cacas = { OPCOES, CORES, FUNDOS, traje, padrao, normalizar, criar, criarMissil, criarRastros, criarDestrocos, criarPiloto, criarConeSonico, hangar, retrato, ambiente };
 })();

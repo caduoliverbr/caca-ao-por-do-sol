@@ -32,11 +32,12 @@ window.Boneco = (() => {
     EXTRA = { tico: "punkduck_sport-sunglasses", capi: "mindfront_patrol_cap", parafuso: "punkduck_goggles", beto: "elvs_slouchy_beanie1" };
 
   /* macacão pintado pela posição do corpo: zíper, cinto, arreio, bolsos, distintivos, faixa lateral */
-  function tecido(cor, det, H, J) {
+  const ESTAMPA = ["liso", "camuflado", "listras", "raios", "estrelas", "xadrez", "degrade"];
+  function tecido(cor, det, H, J, est) {
     const m = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0 });
+    m.userData.u = { uA: { value: new T.Color(cor) }, uB: { value: new T.Color(det) }, uE: { value: Math.max(0, ESTAMPA.indexOf(est)) } };
     m.onBeforeCompile = (s) => {
-      s.uniforms.uA = { value: new T.Color(cor) };
-      s.uniforms.uB = { value: new T.Color(det) };
+      Object.assign(s.uniforms, m.userData.u);
       s.uniforms.uH = { value: H };
       const v = (n, k) => J[n][k];
       s.uniforms.uP = { value: [new T.Vector2(v("coxaE", 1), v("coxaE", 2)), new T.Vector2(v("canelaE", 1), v("canelaE", 2)), new T.Vector2(v("peE", 1), v("peE", 2))] };
@@ -48,21 +49,28 @@ window.Boneco = (() => {
         .replace(
           "#include <common>",
           `#include <common>
-varying vec3 vR,vM;uniform vec3 uA,uB;uniform float uH;uniform vec2 uP[3],uM[3];uniform vec3 uO,uW;
+varying vec3 vR,vM;uniform vec3 uA,uB;uniform float uH,uE;uniform vec2 uP[3],uM[3];uniform vec3 uO,uW;
 float eixo(vec2 a,vec2 b,vec2 c,float t){return (t-b.x)*sign(a.x-b.x)>0.?mix(b.y,a.y,(t-b.x)/(a.x-b.x)):mix(c.y,b.y,(t-c.x)/(b.x-c.x));}
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float nz(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float cx(vec2 p,vec2 c,vec2 r){vec2 d=abs(p-c)-r;return max(d.x,d.y);}`,
+float cx(vec2 p,vec2 c,vec2 r){vec2 d=abs(p-c)-r;return max(d.x,d.y);}
+vec3 estampa(vec3 p,vec3 a,vec3 b){if(uE<.5)return a;
+if(uE<1.5){float n=nz(p*.62)+.35*nz(p*1.5+4.),m=nz(p*.55+9.)+.35*nz(p*1.6);vec3 c=mix(a,a*.42,smoothstep(.70,.73,n));return mix(c,mix(b,a,.35)*.75,smoothstep(.76,.79,m));}
+if(uE<2.5)return mix(a,b,smoothstep(.0,.05,abs(fract((p.y+abs(p.x)*.55)*.34)-.5)-.24));
+if(uE<3.5){float d=p.y*.42+1.5*abs(fract(p.x*.33+.25)-.5)+1.1*abs(fract(p.x*.79)-.5);float f=abs(fract(d*.5)-.5);return mix(b,a,smoothstep(.09,.12,f));}
+if(uE<4.5){vec2 g=vec2(p.x+step(.5,fract(p.y*.25))*.95,p.y)/vec2(1.9,2.);vec2 q=fract(g)-.5;float w=atan(q.x,q.y),k=length(q)*(1.+.42*cos(w*5.));return mix(b,a,smoothstep(.20,.23,k));}
+if(uE<5.5){vec2 g=floor(vec2(p.x+p.z*.7,p.y)*.78);return mix(a,b,mod(g.x+g.y,2.));}
+return mix(b,a,smoothstep(.12,.86,p.y/uH));}`,
         )
         .replace(
           "#include <map_fragment>",
-          `vec3 q=vR;float y=q.y/uH,ax=abs(q.x);vec3 n0=normalize(vM);vec3 c=uA;float asp=0.;
+          `vec3 q=vR;float y=q.y/uH,ax=abs(q.x);vec3 n0=normalize(vM);vec3 c=estampa(q,uA,uB);float asp=0.;
 vec3 om=vec3(ax,q.y,q.z)-uO,ma=uW-uO;float kb=dot(om,ma)/dot(ma,ma);bool br=kb>.10&&length(om-ma*clamp(kb,0.,1.))<1.35&&y>.42,pn=!br&&y<.50;float fr=step(.0,q.z-.0);
 /* faixa lateral da perna e do braço */
 float lado=n0.x*sign(q.x);if(pn||(!br&&y<.56)){float zc=eixo(uP[0],uP[1],uP[2],q.y)+.05,d=abs(q.z-zc),s=smoothstep(.30,.27,d)*step(.05,lado);c=mix(c,uB,s);c*=1.-.4*smoothstep(.04,.0,abs(d-.29))*step(.05,lado);}
 if(br){float d=abs(q.z-eixo(uM[0],uM[1],uM[2],ax)),s=smoothstep(.22,.19,d)*step(.1,n0.y);c=mix(c,uB,s);c*=1.-.4*smoothstep(.04,.0,abs(d-.21))*step(.1,n0.y);}
 /* ombro reforçado */
-if(!pn&&y>.80)c=mix(c,uA*.62,.85*smoothstep(.80,.803,y));
+if(!pn&&y>.80)c=mix(c,c*.62,.85*smoothstep(.80,.803,y));
 float cost=1.;
 if(!br&&y>.46){
  float zi=smoothstep(.13,.10,ax)*fr;c=mix(c,vec3(.10),zi);float de=smoothstep(.055,.035,ax)*fr;c=mix(c,vec3(.55,.52,.46)*(.6+.4*step(.5,fract(q.y*7.))),de);asp+=de*.6;
@@ -191,7 +199,7 @@ diffuseColor.rgb=c;`,
       pelo = (n, o = {}) => new T.MeshStandardMaterial({ map: foto(n), alphaTest: 0.38, side: T.DoubleSide, roughness: 0.5, ...o }),
       MATS = {
         pele: () => pele(id),
-        traje: () => tecido(cores.traje, cores.det, H, Object.fromEntries(D.o.map((o) => [o[0], o[2]]))),
+        traje: () => tecido(cores.traje, cores.det, H, Object.fromEntries(D.o.map((o) => [o[0], o[2]])), cores.estampa),
         bota: () => new T.MeshStandardMaterial({ color: 0x17130f, roughness: 0.42 }),
         luva: () => new T.MeshStandardMaterial({ color: 0x24261f, roughness: 0.62 }),
         sobr: () => pelo("sobr_" + s, { transparent: true, alphaTest: 0.05, depthWrite: false, color: id === "neide" ? 0x9a8890 : 0x3a2a20, polygonOffset: true, polygonOffsetFactor: -2 }),
@@ -293,6 +301,15 @@ diffuseColor.rgb=c;`,
       }
     }
     return {
+      veste(c) {
+        for (const m of mats) {
+          const u = m.userData.u;
+          if (!u) continue;
+          u.uA.value.set(c.traje);
+          u.uB.value.set(c.det);
+          u.uE.value = Math.max(0, ESTAMPA.indexOf(c.estampa));
+        }
+      },
       g: G,
       H: H * ESC,
       atualizar(dt, parado) {
