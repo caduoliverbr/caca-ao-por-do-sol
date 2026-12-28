@@ -94,6 +94,80 @@ window.Falas = (() => {
   try {
     ligada = localStorage.getItem("caca-falas") !== "0";
   } catch {}
+  /* ---------- vozes gravadas: um arquivo por piloto, baixado só quando precisa ---------- */
+  let alto = null; // função que devolve o AudioContext do jogo
+  const banco = {},
+    prontas = new Map();
+  const baixa = (id) =>
+    (banco[id] ||= new Promise((ok) => {
+      if (window.VozDados?.[id]) return ok(true);
+      const s = document.createElement("script");
+      s.src = "voz/" + id + ".js";
+      s.onload = () => ok(true);
+      s.onerror = () => {
+        s.remove();
+        delete banco[id];
+        ok(false);
+      };
+      document.head.append(s);
+    }).then((v) => {
+      if (!v) return null;
+      const t = atob(window.VozDados[id]),
+        u = new Uint8Array(t.length);
+      for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+      window.VozDados[id] = 1;
+      return u;
+    }));
+  async function abre(id, frase, ac) {
+    const k = id + "|" + frase,
+      q = window.Vozes?.[id]?.[frase];
+    if (!q) return null;
+    if (prontas.has(k)) return prontas.get(k);
+    const u = await baixa(id);
+    if (!u) return null;
+    const b = await new Promise((ok, ruim) => {
+      const p = ac.decodeAudioData(u.slice(q[0], q[0] + q[1]).buffer, ok, ruim);
+      p?.catch?.(ruim);
+    });
+    prontas.set(k, b);
+    if (prontas.size > 40) prontas.delete(prontas.keys().next().value);
+    return b;
+  }
+  let tocando = null,
+    vez = 0;
+  function para() {
+    vez++;
+    try {
+      tocando?.stop();
+    } catch {}
+    tocando = null;
+    S?.cancel?.();
+  }
+  /* toca a gravação; se não der, fala com a voz do aparelho */
+  async function toca(id, frase, vol, reserva, fim) {
+    para();
+    const n = vez,
+      ac = alto?.();
+    try {
+      const b = ac && (await abre(id, frase, ac));
+      if (n !== vez) return;
+      if (b) {
+        const s = ac.createBufferSource(),
+          g = ac.createGain();
+        g.gain.value = vol;
+        s.buffer = b;
+        s.connect(g).connect(ac.destination);
+        s.onended = () => {
+          if (tocando === s) tocando = null;
+          fim?.();
+        };
+        tocando = s;
+        return s.start();
+      }
+    } catch {}
+    if (n === vez) reserva?.();
+  }
+  const dura = (id, f) => window.Vozes?.[id]?.[f]?.[2];
   const S = window.speechSynthesis;
   const escolheVoz = () => {
     const l = S?.getVoices?.() || [];
@@ -205,21 +279,25 @@ window.Falas = (() => {
     try {
       som(n, ac, saida);
     } catch {}
-    if (!S || !ligada) return;
-    try {
-      S.cancel();
-      const u = new SpeechSynthesisUtterance(txtA.toLowerCase()),
-        l = S.getVoices();
+    if (!ligada) return;
+    toca("locutor", txtA, 1.5, () => {
+      if (!S) return;
+      const u = new SpeechSynthesisUtterance(txtA.toLowerCase());
       u.lang = lg || "pt-BR";
-      const v = lg ? l.find((x) => /en[-_](US|GB)/i.test(x.lang) && /daniel|alex|fred|aaron|male|arthur|reed|rocko/i.test(x.name)) || l.find((x) => /^en/i.test(x.lang)) : voz;
-      if (v) u.voice = v;
       u.pitch = 0.2;
       u.rate = 0.72;
-      setTimeout(() => S.speak(u), 120);
-    } catch {}
+      S.speak(u);
+    });
   }
   return {
     LOC,
+    toca,
+    para,
+    dura,
+    baixa,
+    saida(f) {
+      alto = f;
+    },
     anuncia,
     /* começo de partida: zera as contagens */
     zera(tudo) {
@@ -258,18 +336,15 @@ window.Falas = (() => {
       if (!v) this.cala();
     },
     cala() {
-      S?.cancel?.();
+      para();
       if (caixa) caixa.hidden = true;
       ate = 0;
     },
     /* o iPhone só deixa falar depois de um toque: chamado no botão de jogar */
-    acorda() {
-      if (!S || !ligada) return;
-      try {
-        const u = new SpeechSynthesisUtterance(" ");
-        u.volume = 0;
-        S.speak(u);
-      } catch {}
+    acorda(c) {
+      if (!ligada) return;
+      baixa("locutor");
+      if (c?.piloto) baixa(c.piloto);
     },
     /* momento, piloto {piloto, nome}, chance de 0 a 1 */
     diz(m, c, chance = 1) {
@@ -280,7 +355,7 @@ window.Falas = (() => {
         p = FORTE.has(m) ? 2 : 1;
       if (!l || (agora < ate && p <= peso)) return;
       const f = sorteia(l, id + m),
-        seg = 1.6 + f.length * 0.055;
+        seg = (dura(id, f) || 1.2 + f.length * 0.055) + 0.5;
       ate = agora + seg + (p > 1 ? 0.5 : 3.5);
       peso = p;
       mostra(id, c.nome || "Piloto", f, seg);
@@ -288,16 +363,15 @@ window.Falas = (() => {
       try {
         mudo = localStorage.getItem("caca-mudo") === "1";
       } catch {}
-      if (!S || mudo) return;
-      try {
-        S.cancel();
+      if (mudo) return;
+      toca(id, f, 1.15, () => {
+        if (!S) return;
         const u = new SpeechSynthesisUtterance(f);
         u.lang = "pt-BR";
         if (voz) u.voice = voz;
         [u.pitch, u.rate] = P[id].v;
-        u.volume = 1;
         S.speak(u);
-      } catch {}
+      });
     },
   };
 })();

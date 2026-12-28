@@ -186,29 +186,25 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
       rodando = false,
       acabou = false,
       falando = false,
-      vozOk = false,
       proxTiro = 0,
       W0 = 0,
       H0 = 0;
-    const SS = window.speechSynthesis;
-    function narra(f) {
+    const lingua = (document.documentElement.lang || "pt").slice(0, 2),
+      faixa = "intro_" + (lingua === "en" || lingua === "es" ? lingua : "pt");
+    window.Falas?.baixa(faixa);
+    function narra(i) {
       falando = false;
-      if (!SS) return;
       try {
         if (localStorage.getItem("caca-mudo") === "1") return;
-        SS.cancel();
-        const u = new SpeechSynthesisUtterance(window.Idioma?.t(f) || f),
-          lg = document.documentElement.lang || "pt-BR",
-          v = SS.getVoices().filter((q) => q.lang.slice(0, 2) === lg.slice(0, 2));
-        u.lang = lg;
-        const vz = v.find((q) => /felipe|daniel|jorge|ricardo|male|reed|eddy/i.test(q.name)) || v[0];
-        if (vz) u.voice = vz;
-        u.pitch = 0.45;
-        u.rate = 1.3;
-        u.onstart = () => (falando = vozOk = true);
-        u.onend = u.onerror = () => (falando = false);
-        SS.speak(u);
       } catch {}
+      falando = true;
+      window.Falas?.toca(
+        faixa,
+        String(i),
+        1.35,
+        () => (falando = false),
+        () => (falando = false),
+      );
     }
     const texto = (s, forte) => {
       p.textContent = s;
@@ -228,7 +224,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
       const f = FALAS[i];
       if (!f) return termina();
       texto(f[0], f[2]);
-      narra(f[0]);
+      narra(i);
       if (i === 1) sfx(90, 2.2, 1);
       if (i === 2) sfx(140, 3, 0.8);
       if (i === 4) sfx(260, 4, 0.7);
@@ -240,7 +236,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
     function termina() {
       if (acabou) return;
       acabou = true;
-      SS?.cancel?.();
+      window.Falas?.para();
       cx.remove();
       for (const j of jatos) j.liberar?.();
       S.traverse((o) => {
@@ -276,7 +272,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
       t += dt;
       const e = t - ini,
         c = Math.max(0, cena),
-        dur = FALAS[c]?.[1] || 5,
+        dur = Math.max((window.Falas?.dura(faixa, String(c)) || 0) + 0.12, (FALAS[c]?.[1] || 5) * 0.62),
         a = W / H,
         pe = a < 1,
         u = Math.min(1.25, e / dur);
@@ -287,7 +283,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
         cam.clearViewOffset();
       }
       /* espera a voz terminar, sem passar muito do tempo */
-      if (rodando && ((e > dur && !falando) || e > dur + 1.2)) {
+      if (rodando && ((e > dur && !falando) || e > dur + 0.5)) {
         vai(cena + 1);
         if (acabou) return;
         return render(0, W, H);
@@ -421,7 +417,7 @@ vec3 r=reflect(-l,n);k+=vec3(1.,.85,.6)*pow(max(dot(r,v),0.),30.)*(1.-te)*(1.-nu
       /* corte pro preto no "Estávamos errados" e clarão no fim */
       cx.style.background = c === 1 && e < 0.35 ? "#000" : c === 6 && u > 0.8 ? `rgba(255,240,215,${Math.min(1, (u - 0.8) / 0.18)})` : e < 0.18 && c > 1 && c !== 6 ? `rgba(0,0,0,${1 - e / 0.18})` : "none";
     }
-    return { render, vai, get cena() { return cena; }, pula: termina, para(c, u) { rodando = true; vai(c); rodando = false; ini = t - u * FALAS[c][1]; } };
+    return { render, vai, get cena() { return cena; }, pula: termina, para(c, u) { rodando = true; vai(c); rodando = false; ini = t - u * Math.max((window.Falas?.dura(faixa, String(c)) || 0) + 0.12, FALAS[c][1] * 0.62); } };
   };
   return { criar, FALAS };
 })();

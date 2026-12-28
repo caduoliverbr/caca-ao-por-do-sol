@@ -608,10 +608,6 @@
       #saguao #escolhe #escM button { width: 112px; min-height: 60px; padding: 0 0 4px 7px; background: center / cover; color: #fff; font: 700 14px/1 "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0; display: flex; align-items: flex-end; text-shadow: 0 1px 3px #000, 0 0 6px #000 }
       #saguao #escolhe #escM button[aria-pressed="true"] { color: #fff }
       #saguao #escolhe #escD button { flex: 1 }
-      #escolhe.dono #escP img { height: 50px }
-      #saguao #escolhe.dono #escP button { min-height: 71px; width: 62px }
-      #escolhe.dono #escP img { width: 62px }
-      #escolhe.dono .rot { margin-top: 7px }
       #saguao #escolhe #escOk { background: var(--am); color: #1a1550; box-shadow: inset 0 -5px 0 #f0a800; font-size: 28px; font-style: italic; min-height: 60px; padding: 5px 44px 0; margin-top: 12px }
       .escolhendo #esT, .escolhendo #esN, .escolhendo #esS, .escolhendo #esMan, .escolhendo #esJa, .escolhendo #esMu { display: none }
       .escolhendo #esCod { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0 8px }
@@ -718,41 +714,59 @@
         .item { font-size: 36px; min-height: 70px }
         #go { font-size: 46px; min-height: 96px; min-width: 420px }
       }
-      /* escolha dentro da sala: PC e celular deitado cabem inteiros */
+      /* escolha antes da partida: abas pra caber em qualquer tela */
+      #escAb { display: flex; gap: 5px; margin: 12px 0 10px }
+      #saguao #escAb button { flex: 1; min-height: 46px; font-size: 17px; background: #ffffff1c; border-radius: 5px 5px 0 0; color: #c9d2ff; border-bottom: 4px solid #0000; padding: 4px 2px 0 }
+      #saguao #escAb button[aria-selected="true"] { background: #ffffff33; color: #fff; border-color: var(--am) }
+      .parte { min-height: 132px }
+      .parte[hidden] { display: none }
+      .parte .rot:first-child { margin-top: 0 !important }
+      #escT { margin: 9px 0 0; font: 700 16px/1.25 "Saira Condensed", sans-serif; color: #d8deff }
+      #saguao #escolhe #escA button { min-height: 60px; padding: 4px 18px 0 }
+      #saguao #escolhe #escM button { height: 72px }
+      #escM + .fileira { margin-top: 8px }
+      #saguao #escolhe .cor button { width: 44px; min-height: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid #ffffff59 }
+      #saguao #escolhe .cor button[aria-pressed="true"] { border-color: #fff; outline: 4px solid var(--am) }
+      #saguao #escolhe #escOk { width: 100% }
       @media (min-aspect-ratio: 1/1) {
         #saguao footer > #entraB { width: min(400px, 48vw); pointer-events: auto }
-        .escolhendo #espera { top: 0; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; touch-action: pan-y; box-sizing: border-box; background: linear-gradient(90deg, #1b1f8f00, #1b1f8ff2 9%, #3b1ea6) }
-        .escolhendo #escolhe { width: 100%; box-sizing: border-box; padding-left: 14px }
-        .escolhendo #espera { padding-top: 12px; padding-bottom: 12px }
+        .escolhendo #espera { top: 0; display: flex; flex-direction: column; justify-content: center; overflow-y: auto; touch-action: pan-y; box-sizing: border-box; background: linear-gradient(90deg, #1b1f8f00, #1b1f8ff2 9%, #3b1ea6); padding: 12px 16px 12px 30px }
+        .escolhendo #escolhe { width: 100%; box-sizing: border-box }
+        .escolhendo .fileira { margin-inline: 0; padding-inline: 4px }
       }
       @media (min-width: 1000px) and (min-height: 600px) {
         #saguao footer > #entraB { width: clamp(440px, 34vw, 700px) }
-        .escolhendo #espera { padding: 16px 34px 16px 44px }
-        #escolhe .fileira { display: grid; gap: 8px; overflow: visible }
-        #escolhe #escP { grid-template-columns: repeat(8, minmax(0, 1fr)) }
+        .escolhendo #espera { padding: 24px 34px 24px 48px }
+        #escolhe .fileira { display: grid; gap: 10px; overflow: visible }
+        #escolhe #escP { grid-template-columns: repeat(4, minmax(0, 1fr)) }
         #escolhe #escA { grid-template-columns: repeat(3, minmax(0, 1fr)) }
-        #escolhe #escM { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+        #escolhe #escM { grid-template-columns: repeat(3, minmax(0, 1fr)) }
         #escolhe #escD { grid-template-columns: 1fr 1fr }
-        #saguao #escolhe #escP button, #saguao #escolhe.dono #escP button { width: auto; min-height: 0; font-size: 13px }
-        #escolhe #escP img, #escolhe.dono #escP img { width: 100%; height: auto; aspect-ratio: 1 }
-        #saguao #escolhe #escM button { width: auto; min-height: clamp(62px, 9.5vh, 110px); font-size: 14px; text-align: left }
-        #saguao #escolhe #escA button, #saguao #escolhe #escD button { min-height: clamp(42px, 6vh, 60px); font-size: 18px; padding-inline: 4px }
-        #nomeE { min-height: clamp(48px, 6.6vh, 64px); font-size: 24px }
-        #saguao #escolhe #escOk { min-height: clamp(58px, 8vh, 84px); font-size: 34px; width: 100%; margin-top: 16px }
-        .escolhendo .linha + .linha, .escolhendo #espera > .linha { margin-top: 0 }
+        #escolhe .cor { grid-template-columns: repeat(8, 1fr) }
+        #saguao #escolhe #escP button { width: auto; font-size: 17px }
+        #escolhe #escP img { width: 100%; height: clamp(76px, 12vh, 130px) }
+        #saguao #escolhe #escM button { width: auto; height: clamp(84px, 13vh, 140px); font-size: 18px }
+        #saguao #escolhe #escA button { min-height: 84px; font-size: 22px; padding-inline: 4px }
+        #saguao #escolhe .cor button { width: 100%; height: auto; aspect-ratio: 1; max-width: 62px }
+        #saguao #escAb button { min-height: 60px; font-size: 22px }
+        .parte { min-height: clamp(260px, 36vh, 380px) }
+        #escT { font-size: 21px }
+        #saguao #escolhe #escOk { min-height: 84px; font-size: 40px }
         #esT { white-space: nowrap; font-size: clamp(28px, 2.2vw, 46px) }
       }
       @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
-        .escolhendo #espera { width: 58vw; padding: 5px 10px; justify-content: flex-start }
-        #escolhe .rot, #escolhe label { display: none }
-        #escolhe .fileira { margin: 5px 0 0; padding: 3px }
-        #saguao #escolhe #escM button { width: 92px; min-height: 44px; font-size: 12px }
-        #saguao #escolhe.dono #escP button { min-height: 0; width: 50px }
-        #escolhe.dono #escP img { width: 50px; height: 38px }
-        #saguao #escolhe .fileira button { min-height: 36px; font-size: 14px }
-        #saguao #escolhe #escOk { min-height: 42px; margin-top: 5px }
+        .escolhendo #espera { width: 54vw }
+        #escolhe > label { display: none }
+        #nomeE { min-height: 42px }
+        #escAb { margin: 7px 0 }
+        #saguao #escAb button { min-height: 38px; font-size: 15px }
+        .parte { min-height: 112px }
+        #saguao #escolhe #escM button { height: 54px; min-height: 54px }
+        #saguao #escolhe #escD button { min-height: 38px }
+        #saguao #escolhe .cor button { width: 34px; height: 34px; min-height: 34px }
+        #saguao #escolhe #escOk { min-height: 46px }
+        .escolhendo #esCod { margin: 5px 0 }
         #saguao.escolhendo #espera > .linha button { min-height: 34px; font-size: 14px }
-        .escolhendo #esCod { margin: 4px 0 }
       }
     </style>
     <div id="saguao" hidden>
@@ -772,9 +786,11 @@
       <div id="espera" hidden aria-live="polite">
         <div id="escolhe" hidden>
           <label for="nomeE">Teu nome</label><input id="nomeE" type="text" maxlength="14" autocomplete="off" spellcheck="false" enterkeyhint="done" />
-          <div class="rot">Teu boneco</div><div id="escP" class="fileira"></div>
-          <div class="rot">Teu avião</div><div id="escA" class="fileira"></div>
-          <div id="escC" hidden><div class="rot">Cidade</div><div id="escM" class="fileira"></div><div class="rot">Modo</div><div id="escD" class="fileira"></div></div>
+          <div id="escAb" role="tablist"><button role="tab" data-s="boneco">Boneco</button><button role="tab" data-s="aviao">Caça</button><button role="tab" data-s="cores">Cores</button><button role="tab" data-s="mapa">Mapa</button></div>
+          <div class="parte" data-p="boneco"><div id="escP" class="fileira"></div></div>
+          <div class="parte" data-p="aviao" hidden><div id="escA" class="fileira"></div><p id="escT"></p></div>
+          <div class="parte" data-p="cores" hidden><div class="rot">Cor do caça</div><div id="escC1" class="fileira cor"></div><div class="rot">Cor do detalhe</div><div id="escC2" class="fileira cor"></div></div>
+          <div class="parte" data-p="mapa" hidden><div id="escM" class="fileira"></div><div id="escD" class="fileira"></div></div>
           <div class="linha"><button id="escOk">Pronto</button></div>
         </div>
         <div id="esT">Aguardando jogadores</div>
@@ -854,6 +870,7 @@
     <script src="js/serra.js"></script>
     <script src="js/pontos.js"></script>
     <script src="js/cidades.js"></script>
+    <script src="js/vozes.js"></script>
     <script src="js/falas.js"></script>
     <script src="js/abertura.js"></script>
     <script src="js/porta.js"></script>
@@ -3357,6 +3374,7 @@
             $("saguao").classList.remove("esperando", "escolhendo");
             $("escolhe").hidden = $("esMu").hidden = true;
             hangar?.sobe(0);
+              hangar?.foca(false);
             $("espera").hidden = true;
             for (const b of $("modosS").children) b.setAttribute("aria-pressed", b.dataset.v === tipoJogo);
             store.set("caca-regra", JSON.stringify(regra));
@@ -3468,9 +3486,18 @@
             $("esJa").textContent = "Começar já";
             return e;
           }
-          async function esperaSolo() {
+          /* fora da sala: escolhe tudo e aperta pronto */
+          async function escolhaSo(comMapa) {
             const e = abreEspera(),
-              r = { ...regra, robos: true };
+              pinta = () => poeGente([{ ...euS(), falta: !e.pronto }]);
+            abreEscolha(e, pinta, comMapa);
+            while (espera === e && !e.pronto) await dorme(0.08);
+            return espera === e ? e : null;
+          }
+          async function esperaSolo() {
+            const e = await escolhaSo(true);
+            if (!e) return;
+            const r = { ...regra, robos: true };
             preCarrega(r.mapa);
             let l = [euS()];
             poeGente(l);
@@ -3515,9 +3542,29 @@
               im.alt = "";
               b.append(im, o.nome);
             });
-            faz("escA", O.modelo, "modelo", (b, o) => (b.textContent = o.nome));
-            $("escC").hidden = !criador;
-            $("escolhe").classList.toggle("dono", !!criador);
+            faz("escA", O.modelo, "modelo", (b, o) => {
+              b.textContent = o.nome;
+              b.addEventListener("click", () => ($("escT").textContent = window.Idioma.t(window.Arena.NAVES[o.id].pro)));
+            });
+            for (const [id, k] of [["escC1", "cor1"], ["escC2", "cor2"]])
+              faz(id, window.Cacas.CORES.map((c) => ({ id: c })), k, (b, o) => {
+                b.style.background = o.id;
+                b.setAttribute("aria-label", "Cor " + o.id);
+              });
+            const abaE = (q) => {
+              for (const b of $("escAb").children) b.setAttribute("aria-selected", b.dataset.s === q);
+              for (const d of $("escolhe").querySelectorAll(".parte")) d.hidden = d.dataset.p !== q;
+              hangar?.foca(q === "aviao" || q === "cores");
+              hangar?.sobe($("espera").getBoundingClientRect().top + 34);
+              const m = $("escolhe").querySelector('.parte:not([hidden]) [aria-pressed="true"]');
+              if (m) m.parentElement.scrollLeft = m.offsetLeft - m.parentElement.offsetWidth / 2 + m.offsetWidth / 2;
+            };
+            for (const b of $("escAb").children) {
+              b.onclick = () => abaE(b.dataset.s);
+              b.hidden = b.dataset.s === "mapa" && !criador;
+            }
+            const conta = () => ($("escT").textContent = window.Idioma.t(window.Arena.NAVES[meuCaca.modelo].pro));
+            conta();
             if (criador) {
               const regras = (id, itens, chave, monta) =>
                 $(id).replaceChildren(
@@ -3542,7 +3589,7 @@
               });
               regras("escD", ["mata", "royale"], "modo", (b, v) => (b.textContent = v === "mata" ? "Mata-mata" : "Battle Royale"));
             }
-            hangar?.sobe($("espera").getBoundingClientRect().top + 34);
+            abaE("boneco");
             $("nomeE").oninput = () => {
               vesteCaca({ ...meuCaca, nome: $("nomeE").value.trim() });
               mudou();
@@ -3554,6 +3601,7 @@
               $("saguao").classList.remove("escolhendo");
               $("escolhe").hidden = true;
               hangar?.sobe(0);
+              hangar?.foca(false);
               beep(880, 0.12, 0.12);
               mudou();
             };
@@ -3623,7 +3671,7 @@
                   chefe = criador || (viu && !dono && !g.some((p) => p.presence.lob.j < cheg)),
                   lider = (dono || g[0])?.presence.lob,
                   falta = g.filter((p) => !p.presence.lob.k).map((p) => String(p.presence.lob.n).slice(0, 14)),
-                  k = JSON.stringify([g.map((p) => [p.peer, p.presence.lob.p, p.presence.lob.n, p.presence.lob.k]), e.pronto, meuCaca.piloto, meuCaca.modelo, meuCaca.nome]);
+                  k = JSON.stringify([g.map((p) => [p.peer, p.presence.lob.p, p.presence.lob.n, p.presence.lob.k]), e.pronto, meuCaca.piloto, meuCaca.modelo, meuCaca.nome, meuCaca.cor1, meuCaca.cor2]);
                 if (dono) viu = true;
                 conta1();
                 if (k !== chave) {
@@ -3665,6 +3713,7 @@
               );
             }
           }
+          window.Falas?.saida(() => AC);
           /* filme de abertura: na primeira vez, e quando pedir nos Ajustes */
           function abertura(sempre) {
             if (!window.Abertura || !window.Cacas || (!sempre && store.get("caca-abertura", "") === "1")) return;
@@ -3673,7 +3722,7 @@
               T,
               R,
               cfg: meuCaca,
-              som: { sfx, beep, audio },
+              som: { sfx, beep, audio, ac: () => AC },
               direto: !!sempre,
               fim() {
                 filme = null;
@@ -3684,8 +3733,8 @@
           }
           $("jogar").onclick = () => {
             audio();
-            window.Falas?.acorda();
-            if (tipoJogo === "ondas") comecaOndas();
+            window.Falas?.acorda(meuCaca);
+            if (tipoJogo === "ondas") escolhaSo(false).then((e) => e && comecaOndas());
             else if (tipoJogo === "solo") esperaSolo();
             else {
               /* sala nova: código só de número, fácil de falar */
@@ -3696,7 +3745,7 @@
           };
           $("entraB").onclick = () => {
             audio();
-            window.Falas?.acorda();
+            window.Falas?.acorda(meuCaca);
             $("codS").value = "";
             $("codE").textContent = "";
             $("entraP").hidden = false;

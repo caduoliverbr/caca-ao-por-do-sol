@@ -82,6 +82,9 @@ Manda o código pro teu amigo|Send the code to your friend|Mándale el código a
 O código tem 5 números. Confere com teu amigo.|The code has 5 digits. Check with your friend.|El código tiene 5 números. Confírmalo con tu amigo.
 Cidade|City|Ciudad
 Modo|Mode|Modo
+Boneco|Pilot|Piloto
+Cor do caça|Jet color|Color del avión
+Cor do detalhe|Detail color|Color del detalle
 Teu boneco|Your pilot|Tu piloto
 Teu avião|Your jet|Tu avión
 Mudar escolha|Change picks|Cambiar elección

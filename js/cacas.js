@@ -2448,6 +2448,9 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
         poeTime(lista);
       },
       /* sobe os pilotos quando um painel cobre a parte de baixo (y = onde o painel começa, em px) */
+      foca(v) {
+        focoJ = v ? 1 : 0;
+      },
       sobe(y) {
         teto = y;
         W0 = 0;
@@ -2570,7 +2573,9 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
     }
     const time = [null, null, null, null, null];
     let eu0 = 0,
-      teto = 0;
+      teto = 0,
+      focoJ = 0,
+      fj = 0;
     function poeTime(l) {
       const B = window.Boneco;
       for (let i = 0; i < 5; i++) {
@@ -2599,10 +2604,11 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
       fundoS.material.uniforms.a.value = W / Hh;
       const emPe = W < Hh,
         f = 2 * Math.tan((cam.fov * PI) / 360),
-        larg = emPe ? 2.95 : 5.4,
-        alto = emPe ? 3.2 : 3.0,
+        q0 = (fj += (focoJ - fj) * (calmo ? 1 : 1 - Math.exp(-dt * 6))),
+        larg = mix(emPe ? 2.95 : 5.4, emPe ? 11 : 13, q0),
+        alto = mix(emPe ? 3.2 : 3.0, emPe ? 6 : 6.4, q0),
         d = Math.max(larg / ((f * W) / Hh), alto / f),
-        y = -4.1 + (emPe ? 0.72 : 1.0);
+        y = -4.1 + mix(emPe ? 0.72 : 1.0, 2.2, q0);
       if (W !== W0 || Hh !== H0) {
         W0 = W;
         H0 = Hh;
@@ -2614,11 +2620,11 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
         cam.updateProjectionMatrix();
       }
       palco.position.set(emPe ? 0.4 : 3.2, 0, -15);
-      palco.rotation.y = 2.62;
+      palco.rotation.y = 2.62 + (q0 > 0.02 ? Math.sin(t * 0.35) * 0.5 * q0 : 0);
       jato.g.position.y = -4.1 - CHAO;
       jato.g.rotation.z = 0;
       jato.atualizar(dt, { turbo: 0, trem: 1 });
-      cam.position.set(0, y + 0.28, d);
+      cam.position.set(0, y + mix(0.28, 2.4, q0), d);
       alvoV.set(0, y, 0);
       cam.lookAt(alvoV);
       cam.updateMatrixWorld();
@@ -2683,5 +2689,5 @@ gl_FragColor=vec4(pow(c,vec3(1.5)),1.);
     alvoV = new T.Vector3(),
     eixoY = new T.Vector3(0, 1, 0);
 
-  window.Cacas = { OPCOES, padrao, normalizar, criar, criarMissil, criarRastros, criarDestrocos, criarPiloto, criarConeSonico, hangar, retrato, ambiente };
+  window.Cacas = { OPCOES, CORES, padrao, normalizar, criar, criarMissil, criarRastros, criarDestrocos, criarPiloto, criarConeSonico, hangar, retrato, ambiente };
 })();
