@@ -927,24 +927,24 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="js/idioma.js"></script>
-    <script src="js/boneco.js"></script>
-    <script src="js/cacas.js"></script>
-    <script src="js/mapa.js"></script>
-    <script src="js/serra.js"></script>
-    <script src="js/pontos.js"></script>
-    <script src="js/cidades.js"></script>
-    <script src="js/vozes.js"></script>
-    <script src="js/trilha.js"></script>
-    <script src="js/falas.js"></script>
-    <script src="js/abertura.js"></script>
-    <script src="js/porta.js"></script>
-    <script src="js/maos.js"></script>
-    <script src="js/cabine.js"></script>
-    <script src="js/trystero.js"></script>
-<script src="js/rede.js"></script>
-<script src="js/voz.js"></script>
-    <script src="js/arena.js"></script>
+    <script src="js/idioma.js?v=1798509730"></script>
+    <script src="js/boneco.js?v=1798509730"></script>
+    <script src="js/cacas.js?v=1798509730"></script>
+    <script src="js/mapa.js?v=1798509730"></script>
+    <script src="js/serra.js?v=1798509730"></script>
+    <script src="js/pontos.js?v=1798509730"></script>
+    <script src="js/cidades.js?v=1798509730"></script>
+    <script src="js/vozes.js?v=1798509730"></script>
+    <script src="js/trilha.js?v=1798509730"></script>
+    <script src="js/falas.js?v=1798509730"></script>
+    <script src="js/abertura.js?v=1798509730"></script>
+    <script src="js/porta.js?v=1798509730"></script>
+    <script src="js/maos.js?v=1798509730"></script>
+    <script src="js/cabine.js?v=1798509730"></script>
+    <script src="js/trystero.js?v=1798509730"></script>
+<script src="js/rede.js?v=1798509730"></script>
+<script src="js/voz.js?v=1798509730"></script>
+    <script src="js/arena.js?v=1798509730"></script>
     <script>
       {
         const $ = (i) => document.getElementById(i),
@@ -1999,6 +1999,7 @@
             voz = null;
             fila.length = 0;
             $("mic").classList.remove("on");
+            largaSala();
             arena.sair();
             arena = null;
             X.semEu = X.congela = X.lancando = false;
@@ -3462,6 +3463,21 @@
             $("manda").hidden = $("estado").hidden = true;
             $("sala").value ||= store.get("caca-sala", "amigos");
           }
+          const le = (k) => {
+            try {
+              return JSON.parse(store.get(k, "") || "null");
+            } catch {
+              return null;
+            }
+          };
+          const largaSala = () => {
+            store.set("caca-volta", "");
+            salaPedida = "";
+            if (/[?&]sala=/.test(location.search))
+              try {
+                history.replaceState(null, "", location.pathname);
+              } catch {}
+          };
           const limpaSala = () =>
             $("sala")
               .value.toLowerCase()
@@ -3487,7 +3503,13 @@
             const pedida = new URLSearchParams(location.search).get("sala");
             if (pedida) {
               store.set("caca-tipo", "multi");
-              salaPedida = pedida;
+              salaPedida = pedida.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16);
+            }
+            /* a página recarregou no meio da sala: um toque e volta pra mesma */
+            const v = le("caca-volta");
+            if (!pedida && v && Date.now() - v.t < 6e5) {
+              store.set("caca-tipo", "multi");
+              salaPedida = v.nome;
             }
             if (pedida) $("sala").value = pedida.slice(0, 16);
             else if (!store.get("caca-sala", "")) $("sala").value = "sala" + Math.floor(rnd(9000, 1000));
@@ -3822,7 +3844,8 @@
             for (const b of $("escAb").children) {
               b.onclick = () => abaE(b.dataset.s);
             }
-            $("escDono").hidden = !criador;
+            const dona = typeof criador === "function";
+            $("escDono").hidden = !(dona ? criador() : criador);
             const conta = () => ($("escT").textContent = window.Idioma.t(window.Arena.NAVES[meuCaca.modelo].pro));
             conta();
             if (criador) {
@@ -3888,8 +3911,14 @@
           async function esperaSala(criador) {
             if (!ns) return feedS("O modo online não abriu aqui. Pra jogar com amigos, cada um precisa entrar na conta do Claude e ter sido convidado pro jogo.");
             const e = abreEspera(),
-              nome = limpaSala(),
-              cheg = Date.now() % 1e9;
+              nome = limpaSala();
+            /* quem criou continua criador mesmo se recarregar a página */
+            const criei = le("caca-criei"),
+              meuC = criei?.nome === nome && Date.now() - criei.t < 108e5;
+            const cheg = meuC ? criei.t : Date.now();
+            criador ||= meuC;
+            if (criador) store.set("caca-criei", JSON.stringify({ nome, t: cheg }));
+            store.set("caca-volta", JSON.stringify({ nome, t: Date.now() }));
             store.set("caca-sala", nome);
             poeGente([euS()]);
             quadroE("Entrando na sala", "", "", false);
@@ -3920,7 +3949,10 @@
               let chave = "",
                 largada = 0,
                 antes = 0,
-                viu = false;
+                viu = false,
+                sem = 0,
+                indo = -1e9,
+                chefeA = criador;
               const conta1 = () =>
                 sala
                   .presence({ v: 1, on: 0, lob: { j: cheg, c: criador ? 1 : 0, p: meuCaca.piloto, r: [meuCaca.roupa, meuCaca.rc1, meuCaca.rc2], n: meuCaca.nome || "Piloto", k: e.pronto ? 1 : 0, go: largada, m: regra.mapa, md: regra.modo } })
@@ -3929,7 +3961,7 @@
               abreEscolha(e, () => {
                 chave = "";
                 conta1();
-              }, criador);
+              }, () => chefeA);
               for (;;) {
                 if (espera !== e) return larga();
                 const v = voando();
@@ -3942,14 +3974,26 @@
                 if (d && (e.pronto || antes)) return vai(d);
                 const g = outros()
                     .filter((p) => p.presence.lob)
-                    .sort((a, b) => a.presence.lob.j - b.presence.lob.j)
+                    .sort((a, b) => a.presence.lob.j - b.presence.lob.j || (a.peer < b.peer ? -1 : 1))
                     .slice(0, 4),
                   dono = g.find((p) => p.presence.lob.c),
-                  chefe = criador || (viu && !dono && !g.some((p) => p.presence.lob.j < cheg)),
+                  tt = performance.now(),
+                  euId = sala.peers().find((p) => p.sameTab)?.peer || "",
+                  antesDe = (p) => cheg < p.presence.lob.j || (cheg === p.presence.lob.j && euId < p.peer);
+                if ((dono || g[0])?.presence.lob.go) indo = tt;
+                sem = dono || criador || tt - indo < 25000 ? 0 : sem || tt;
+                /* sempre tem um criador só: quem criou; se ele sumiu, o primeiro que chegou assume */
+                const chefe = criador ? !dono || antesDe(dono) : !!sem && (g.length ? tt - sem > 5000 : viu && tt - sem > 20000) && g.every(antesDe),
                   lider = (dono || g[0])?.presence.lob,
                   falta = g.filter((p) => !p.presence.lob.k).map((p) => String(p.presence.lob.n).slice(0, 14)),
                   k = JSON.stringify([g.map((p) => [p.peer, p.presence.lob.r, p.presence.lob.p, p.presence.lob.n, p.presence.lob.k]), e.pronto, meuCaca.piloto, meuCaca.modelo, meuCaca.nome, meuCaca.cor1, meuCaca.cor2, meuCaca.pintura, meuCaca.roupa, meuCaca.rc1, meuCaca.rc2]);
                 if (dono) viu = true;
+                if (chefe && !chefeA) {
+                  avisoS = "O criador saiu. Agora tu é o criador!";
+                  setTimeout(() => (avisoS = ""), 5000);
+                }
+                chefeA = chefe;
+                $("escDono").hidden = !chefe;
                 conta1();
                 if (k !== chave) {
                   if (g.length > antes) beep(700, 0.1, 0.1);
@@ -3971,11 +4015,12 @@
                   }
                 } else {
                   if (MAPAS[lider?.m]) preCarrega(lider.m);
-                  if (lider?.go) {
+                  if (lider?.go || tt - indo < 25000) {
                     /* o criador começou: quem ainda tava escolhendo vai com o que marcou */
                     if (!e.pronto) $("escOk").click();
                     quadroE("Preparando", n, "O criador da sala tá decolando", true);
                   } else if (!viu && !g.length) quadroE("Procurando a sala", "", performance.now() - t0 > 12000 ? "Ninguém nessa sala ainda. Confere o código com teu amigo." : "Só um instante", false);
+                  else if (!dono && !(tt - sem > 5000 && g.length)) quadroE("Tu tá pronto", n, "O criador saiu um instante. Esperando ele voltar", false);
                   else quadroE("Tu tá pronto", n, "Esperando o criador começar" + (MAPAS[lider?.m] ? ". Mapa: " + MAPAS[lider.m] : ""), false);
                 }
                 await dorme(0.3);
@@ -4015,9 +4060,11 @@
             else if (tipoJogo === "solo") esperaSolo();
             else {
               /* sala nova: código só de número, fácil de falar */
-              if (salaPedida) $("sala").value = salaPedida;
+              const pedida = salaPedida;
+              if (pedida) $("sala").value = pedida;
               else $("sala").value = String(10000 + Math.floor(Math.random() * 90000));
-              esperaSala(!salaPedida);
+              salaPedida = "";
+              esperaSala(!pedida);
             }
           };
           $("entraB").onclick = () => {
@@ -4042,11 +4089,14 @@
             esperaSala();
           };
           $("esJa").onclick = () => espera && (espera.ja = true);
-          $("esC").onclick = () => abreSaguao();
+          $("esC").onclick = () => {
+            largaSala();
+            abreSaguao();
+          };
           addEventListener("keydown", (e) => {
             if ($("saguao").hidden || e.target.tagName === "INPUT" || e.repeat || document.querySelector(".painel:not([hidden])")) return;
             if (e.key === "Enter" && e.target.tagName !== "BUTTON") (!espera ? $("jogar") : e.key && !$("escolhe").hidden ? $("escOk") : $("esJa").hidden ? $("saguao") : $("esJa")).click();
-            if (e.key === "Escape" && !$("espera").hidden) abreSaguao();
+            if (e.key === "Escape" && !$("espera").hidden) $("esC").click();
           });
           $("treino").onclick = () => {
             audio();

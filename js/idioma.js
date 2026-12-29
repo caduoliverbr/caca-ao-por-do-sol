@@ -125,6 +125,8 @@ Escolhendo...|Choosing...|Eligiendo...
 Tu tá pronto|You're ready|Estás listo
 Esperando o criador começar|Waiting for the host to start|Esperando que el creador empiece
 Todo mundo pronto. Pode começar!|Everyone's ready. You can start!|Todos listos. ¡Puedes empezar!
+O criador saiu. Agora tu é o criador!|The host left. You're the host now!|El creador salió. ¡Ahora eres el creador!
+O criador saiu um instante. Esperando ele voltar|The host stepped out. Waiting for them to come back|El creador salió un momento. Esperando que vuelva
 O criador da sala tá decolando|The host is taking off|El creador está despegando
 Procurando a sala|Finding the room|Buscando la sala
 Só um instante|Just a moment|Un momento

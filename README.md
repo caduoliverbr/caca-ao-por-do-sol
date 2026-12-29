@@ -22,3 +22,5 @@ Como a ligação é direta, os aparelhos da mesma sala enxergam o endereço de i
 - Vozes geradas por computador com [Supertonic 3](https://github.com/supertone-inc/supertonic) (Supertone, OpenRAIL-M)
 - Fontes: Luckiest Guy (Apache 2.0) e Saira Condensed (OFL)
 - [fflate](https://github.com/101arrowz/fflate) (MIT)
+
+O multiplayer liga os celulares direto (WebRTC) e usa como reserva correios públicos gratuitos de MQTT (EMQX, HiveMQ e Mosquitto). Por eles passa só apelido, escolhas e posição do caça.
