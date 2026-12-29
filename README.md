@@ -19,6 +19,6 @@ Como a ligação é direta, os aparelhos da mesma sala enxergam o endereço de i
 - Texturas de rocha, neve, metal e tecido: [Poly Haven](https://polyhaven.com) e [ambientCG](https://ambientcg.com) (CC0)
 - Mapas das cidades: © colaboradores do [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL)
 - Pilotos: [MakeHuman](http://www.makehumancommunity.org) (CC0); macacão, gorro e penteado: Elvaerwyn (CC BY); botas e boné: Mindfront (CC BY 4.0); óculos: punkduck (CC BY 3.0)
-- Vozes geradas com [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (Apache 2.0)
+- Vozes geradas por computador com [Supertonic 3](https://github.com/supertone-inc/supertonic) (Supertone, OpenRAIL-M)
 - Fontes: Luckiest Guy (Apache 2.0) e Saira Condensed (OFL)
 - [fflate](https://github.com/101arrowz/fflate) (MIT)
