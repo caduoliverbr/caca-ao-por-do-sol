@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+<meta name="versao" content="1798510154">
     <meta charset="utf-8" />
     <title>Caça ao Pôr do Sol</title>
-    <meta name="description" content="Jogo de caça em 3D pro celular. Arena online pra até 5, sem conta e sem instalar.">
+<meta name="description" content="Jogo de caça em 3D pro celular. Arena online pra até 5, sem conta e sem instalar.">
 <meta property="og:title" content="Caça ao Pôr do Sol">
 <meta property="og:description" content="Entra na arena: até 5 caças, sem conta e sem instalar.">
 <meta property="og:image" content="capa.jpg">
@@ -927,24 +928,24 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="js/idioma.js?v=1798509730"></script>
-    <script src="js/boneco.js?v=1798509730"></script>
-    <script src="js/cacas.js?v=1798509730"></script>
-    <script src="js/mapa.js?v=1798509730"></script>
-    <script src="js/serra.js?v=1798509730"></script>
-    <script src="js/pontos.js?v=1798509730"></script>
-    <script src="js/cidades.js?v=1798509730"></script>
-    <script src="js/vozes.js?v=1798509730"></script>
-    <script src="js/trilha.js?v=1798509730"></script>
-    <script src="js/falas.js?v=1798509730"></script>
-    <script src="js/abertura.js?v=1798509730"></script>
-    <script src="js/porta.js?v=1798509730"></script>
-    <script src="js/maos.js?v=1798509730"></script>
-    <script src="js/cabine.js?v=1798509730"></script>
-    <script src="js/trystero.js?v=1798509730"></script>
-<script src="js/rede.js?v=1798509730"></script>
-<script src="js/voz.js?v=1798509730"></script>
-    <script src="js/arena.js?v=1798509730"></script>
+    <script src="js/idioma.js?v=1798510154"></script>
+    <script src="js/boneco.js?v=1798510154"></script>
+    <script src="js/cacas.js?v=1798510154"></script>
+    <script src="js/mapa.js?v=1798510154"></script>
+    <script src="js/serra.js?v=1798510154"></script>
+    <script src="js/pontos.js?v=1798510154"></script>
+    <script src="js/cidades.js?v=1798510154"></script>
+    <script src="js/vozes.js?v=1798510154"></script>
+    <script src="js/trilha.js?v=1798510154"></script>
+    <script src="js/falas.js?v=1798510154"></script>
+    <script src="js/abertura.js?v=1798510154"></script>
+    <script src="js/porta.js?v=1798510154"></script>
+    <script src="js/maos.js?v=1798510154"></script>
+    <script src="js/cabine.js?v=1798510154"></script>
+    <script src="js/trystero.js?v=1798510154"></script>
+<script src="js/rede.js?v=1798510154"></script>
+<script src="js/voz.js?v=1798510154"></script>
+    <script src="js/arena.js?v=1798510154"></script>
     <script>
       {
         const $ = (i) => document.getElementById(i),
@@ -3470,6 +3471,28 @@
               return null;
             }
           };
+          /* o navegador guarda a página velha: confere a versão antes de jogar junto e recarrega se mudou */
+          const VERSAO = document.querySelector('meta[name="versao"]')?.content || "";
+          async function atualiza() {
+            if (!VERSAO) return false;
+            try {
+              const c = new AbortController();
+              setTimeout(() => c.abort(), 2500);
+              const n = (await (await fetch("versao.txt?" + Date.now(), { cache: "no-store", signal: c.signal })).text()).trim();
+              if (!/^\d+$/.test(n) || +n <= +VERSAO || sessionStorage.getItem("caca-att") === n) return false;
+              sessionStorage.setItem("caca-att", n);
+              const u = new URL(location.href);
+              u.searchParams.set("v", n);
+              location.replace(u);
+              return true;
+            } catch {
+              return false;
+            }
+          }
+          if (VERSAO) {
+            atualiza();
+            document.addEventListener("visibilitychange", () => !document.hidden && !arena && !espera && atualiza());
+          }
           const largaSala = () => {
             store.set("caca-volta", "");
             salaPedida = "";
@@ -3922,6 +3945,8 @@
             store.set("caca-sala", nome);
             poeGente([euS()]);
             quadroE("Entrando na sala", "", "", false);
+            if (await atualiza()) return;
+            if (espera !== e) return;
             $("esJa").hidden = true;
             $("esJa").textContent = "Começar";
             $("saguao").classList.add("temCod");
@@ -3951,11 +3976,12 @@
                 antes = 0,
                 viu = false,
                 sem = 0,
+                prontos = 0,
                 indo = -1e9,
                 chefeA = criador;
               const conta1 = () =>
                 sala
-                  .presence({ v: 1, on: 0, lob: { j: cheg, c: criador ? 1 : 0, p: meuCaca.piloto, r: [meuCaca.roupa, meuCaca.rc1, meuCaca.rc2], n: meuCaca.nome || "Piloto", k: e.pronto ? 1 : 0, go: largada, m: regra.mapa, md: regra.modo } })
+                  .presence({ v: 1, on: 0, lob: { x: 2, j: cheg, c: criador ? 1 : 0, p: meuCaca.piloto, r: [meuCaca.roupa, meuCaca.rc1, meuCaca.rc2], n: meuCaca.nome || "Piloto", k: e.pronto ? 1 : 0, go: largada, m: regra.mapa, md: regra.modo } })
                   .catch(() => {});
               if (espera !== e) return larga();
               abreEscolha(e, () => {
@@ -4001,10 +4027,20 @@
                   poeGente([{ ...euS(), falta: !e.pronto }, ...g.map((p) => ({ ...(({ piloto, roupa, rc1, rc2 }) => ({ piloto, roupa, rc1, rc2 }))(window.Cacas.normalizar({ piloto: p.presence.lob.p, roupa: p.presence.lob.r?.[0], rc1: p.presence.lob.r?.[1], rc2: p.presence.lob.r?.[2] })), nome: String(p.presence.lob.n).slice(0, 14), falta: !p.presence.lob.k }))]);
                 }
                 antes = Math.max(g.length, viu ? 1 : 0);
-                $("esJa").hidden = !chefe || !e.pronto;
+                /* todo mundo pronto e o criador não começou: qualquer um pode começar */
+                prontos = e.pronto && g.length && !falta.length && !lider?.go ? prontos || tt : 0;
+                const libera = !!prontos && tt - prontos > 10000,
+                  velho = noSite && g.find((p) => !p.presence.lob.x);
+                $("esJa").hidden = !(chefe || libera) || !e.pronto;
                 $("esMu").hidden = !e.pronto || !!lider?.go;
                 const n = g.length + 1 + "/5";
-                if (chefe) {
+                if (velho) avisoS = String(velho.presence.lob.n).slice(0, 14) + " tá na versão antiga. Pede pra fechar e abrir o jogo";
+                else if (/versão antiga/.test(avisoS)) avisoS = "";
+                if (!chefe && libera && e.ja) {
+                  if (MAPAS[lider?.m]) regra.mapa = lider.m;
+                  if (["mata", "royale"].includes(lider?.md)) regra.modo = lider.md;
+                }
+                if (chefe || (libera && e.ja)) {
                   preCarrega(regra.mapa);
                   quadroE("Aguardando jogadores", n, avisoS || (!g.length ? "Manda o código pro teu amigo" : falta.length ? "Escolhendo: " + falta.join(", ") : "Todo mundo pronto. Pode começar!"), false);
                   if (e.ja && e.pronto) {
@@ -4021,6 +4057,7 @@
                     quadroE("Preparando", n, "O criador da sala tá decolando", true);
                   } else if (!viu && !g.length) quadroE("Procurando a sala", "", performance.now() - t0 > 12000 ? "Ninguém nessa sala ainda. Confere o código com teu amigo." : "Só um instante", false);
                   else if (!dono && !(tt - sem > 5000 && g.length)) quadroE("Tu tá pronto", n, "O criador saiu um instante. Esperando ele voltar", false);
+                  else if (avisoS || libera) quadroE("Tu tá pronto", n, avisoS || "Todo mundo pronto. Pode começar!", false);
                   else quadroE("Tu tá pronto", n, "Esperando o criador começar" + (MAPAS[lider?.m] ? ". Mapa: " + MAPAS[lider.m] : ""), false);
                 }
                 await dorme(0.3);

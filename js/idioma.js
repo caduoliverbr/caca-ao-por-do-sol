@@ -336,6 +336,7 @@ Alguém|Someone|Alguien`;
     [/^Fechando (\d+) s$/, "Closing $1 s", "Cerrando $1 s"],
     [/^Sala (.+) · começa em (\d+) s$/, "Room $1 · starts in $2 s", "Sala $1 · empieza en $2 s"],
     [/^Esperando o criador começar\. Mapa: (.+)$/, "Waiting for the host to start. Map: $1", "Esperando que el creador empiece. Mapa: $1"],
+    [/^(.+) tá na versão antiga\. Pede pra fechar e abrir o jogo$/, "$1 has the old version. Ask them to close and reopen the game", "$1 tiene la versión vieja. Pídele que cierre y abra el juego"],
     [/^Escolhendo: (.+)$/, "Choosing: $1", "Eligiendo: $1"],
     [/^Começa em (\d+) s$/, "Starts in $1 s", "Empieza en $1 s"],
     [/^Cerco (\d+) s$/, "Zone $1 s", "Zona $1 s"],
