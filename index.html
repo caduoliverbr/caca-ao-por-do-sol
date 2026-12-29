@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-<meta name="versao" content="1798510154">
+<meta name="versao" content="1798587712">
     <meta charset="utf-8" />
     <title>Caça ao Pôr do Sol</title>
 <meta name="description" content="Jogo de caça em 3D pro celular. Arena online pra até 5, sem conta e sem instalar.">
@@ -799,8 +799,19 @@
       @keyframes chama { to { transform: scale(1.05) } }
       #instala { position: fixed; inset: 0; z-index: 46; display: grid; place-items: end center; background: #070a2ab0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)) }
       #instala > div { width: 100%; max-width: 420px; box-sizing: border-box; background: linear-gradient(#2a2fae, #4a22b4); color: #fff; border-radius: 10px; padding: 22px 20px 20px; font-size: 18px; line-height: 1.35 }
-      #mmP { margin-top: 22px; max-width: 480px }
-      #mmP h3 { margin: 0 0 4px; font-size: 22px; font-weight: 800 }
+      .foco { outline: 4px solid #ffe32e !important; outline-offset: 2px !important }
+      .fileira .foco, #abasS .foco, #modosS .foco { outline-offset: -4px !important }
+      .ctl #stick { display: none }
+      .ctl kbd:empty { display: none !important }
+      .ctl.pc #tools button[data-k=""]::before { display: none }
+      #ctlP { max-width: 560px }
+      #ctlL { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; margin-bottom: 12px }
+      #ctlL[hidden] { display: none }
+      #ctlL button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; margin: 0 }
+      #ctlL button b { background: #fff; color: #17237f; border-radius: 6px; padding: 4px 9px; font-size: 16px }
+      #mmP, #ctlP { margin-top: 22px }
+      #mmP { max-width: 480px }
+      #ctlP h3, #mmP h3 { margin: 0 0 4px; font-size: 22px; font-weight: 800 }
       #mmN { font-weight: 700; overflow-wrap: anywhere }
       #mmL { display: grid; gap: 4px; margin-bottom: 12px }
       #mmL[hidden] { display: none }
@@ -896,6 +907,12 @@
         <div class="linha"><button id="mmB">Escolher arquivo</button><button id="mmO">Ouvir</button><button id="mmX" hidden>Tirar</button></div>
         <input type="file" id="mmF" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" hidden />
       </div>
+      <div id="ctlP">
+        <h3>Controle</h3>
+        <p id="ctlN"></p>
+        <div id="ctlL" hidden></div>
+        <div class="linha"><button id="ctlR" hidden>Voltar ao padrão</button></div>
+      </div>
       <div class="linha" style="margin-top: 20px"><button class="cta" id="ajusX">Pronto</button></div>
       <p translate="no" style="margin-top: 26px; font-size: 14px; line-height: 1.4; color: #ffffffa8">Mapas: © colaboradores do OpenStreetMap (ODbL). Pilotos: MakeHuman (CC0). Macacão, gorro e penteado: Elvaerwyn (CC BY). Botas e boné: Mindfront (CC BY 4.0). Óculos: punkduck (CC BY 3.0). Texturas: Poly Haven e ambientCG (CC0). Vozes feitas por computador com Supertonic 3 (Supertone, OpenRAIL-M).</p>
     </div>
@@ -928,24 +945,25 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="js/idioma.js?v=1798510154"></script>
-    <script src="js/boneco.js?v=1798510154"></script>
-    <script src="js/cacas.js?v=1798510154"></script>
-    <script src="js/mapa.js?v=1798510154"></script>
-    <script src="js/serra.js?v=1798510154"></script>
-    <script src="js/pontos.js?v=1798510154"></script>
-    <script src="js/cidades.js?v=1798510154"></script>
-    <script src="js/vozes.js?v=1798510154"></script>
-    <script src="js/trilha.js?v=1798510154"></script>
-    <script src="js/falas.js?v=1798510154"></script>
-    <script src="js/abertura.js?v=1798510154"></script>
-    <script src="js/porta.js?v=1798510154"></script>
-    <script src="js/maos.js?v=1798510154"></script>
-    <script src="js/cabine.js?v=1798510154"></script>
-    <script src="js/trystero.js?v=1798510154"></script>
-<script src="js/rede.js?v=1798510154"></script>
-<script src="js/voz.js?v=1798510154"></script>
-    <script src="js/arena.js?v=1798510154"></script>
+    <script src="js/idioma.js?v=1798587712"></script>
+    <script src="js/controle.js?v=1798587712"></script>
+    <script src="js/boneco.js?v=1798587712"></script>
+    <script src="js/cacas.js?v=1798587712"></script>
+    <script src="js/mapa.js?v=1798587712"></script>
+    <script src="js/serra.js?v=1798587712"></script>
+    <script src="js/pontos.js?v=1798587712"></script>
+    <script src="js/cidades.js?v=1798587712"></script>
+    <script src="js/vozes.js?v=1798587712"></script>
+    <script src="js/trilha.js?v=1798587712"></script>
+    <script src="js/falas.js?v=1798587712"></script>
+    <script src="js/abertura.js?v=1798587712"></script>
+    <script src="js/porta.js?v=1798587712"></script>
+    <script src="js/maos.js?v=1798587712"></script>
+    <script src="js/cabine.js?v=1798587712"></script>
+    <script src="js/trystero.js?v=1798587712"></script>
+<script src="js/rede.js?v=1798587712"></script>
+<script src="js/voz.js?v=1798587712"></script>
+    <script src="js/arena.js?v=1798587712"></script>
     <script>
       {
         const $ = (i) => document.getElementById(i),
@@ -4393,6 +4411,18 @@
           montaMenu("inicio");
           abertura();
           $("perfil").onclick = () => abreHangar();
+          window.Controle?.criar({
+            I,
+            jogando: () => mode === "play" && !$("ui").hidden && $("saguao").hidden && $("menu").hidden,
+            acao: {
+              missil: launch,
+              isca: () => arena?.isca(),
+              pausa: pause,
+              pula: () => arena?.pulaCine(),
+              vida: () => hp,
+              avisa: () => feed("Controle ligado"),
+            },
+          });
           window.__jogo = {
             step,
             render() {

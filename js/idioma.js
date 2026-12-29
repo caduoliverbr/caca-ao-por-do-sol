@@ -11,6 +11,15 @@ Solo|Solo|Un jugador
 Robôs ou ondas de inimigos|Bots or enemy waves|Robots u oleadas de enemigos
 Hangar|Hangar|Hangar
 Ajustes|Settings|Ajustes
+Controle|Controller|Mando
+Controle ligado|Controller connected|Mando conectado
+Controle ligado. Pra trocar um botão, toca na ação e aperta o botão novo.|Controller connected. To change a button, tap the action and press the new button.|Mando conectado. Para cambiar un botón, toca la acción y pulsa el botón nuevo.
+Liga o controle no celular ou no PC por Bluetooth ou cabo e aperta qualquer botão dele.|Connect the controller to your phone or PC by Bluetooth or cable and press any button on it.|Conecta el mando al móvil o al PC por Bluetooth o cable y pulsa cualquier botón.
+Voltar ao padrão|Reset buttons|Restablecer botones
+Aperta...|Press...|Pulsa...
+Trocar câmera|Change camera|Cambiar cámara
+Microfone|Microphone|Micrófono
+Pausa|Pause|Pausa
 Minha música|My music|Mi música
 Toca na câmera lenta quando tu derruba alguém com míssil. Fica só no teu aparelho.|Plays in slow motion when you take someone down with a missile. It stays on your device only.|Suena en cámara lenta cuando derribas a alguien con misil. Se queda solo en tu dispositivo.
 Começa em|Starts at|Empieza en
