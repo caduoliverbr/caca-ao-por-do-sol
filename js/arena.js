@@ -134,6 +134,7 @@ window.Arena = {
       dura = () => rd?.t || 300;
     let lugarA = null,
       com = null,
+      cenaP = false, // cena esperando a vez
       comR = -1;
     zeraNave();
     /* cerco do Battle Royale: espera, fecha, espera, fecha... igual pra todo mundo da sala, só depende da hora de início */
@@ -370,6 +371,8 @@ window.Arena = {
     const fila5 = (id) => (/^b\d$/.test(id) ? 4 - id[1] : [eu, ...[...todos.values()].filter((o) => !o.robo).map((o) => o.id)].sort().indexOf(id));
     function nascer(inicio) {
       X.bazuca?.limpa();
+      X.cena?.fim(true);
+      if (cargas > 3) cargas = 3;
       const s = mapa.porta ? mapa.porta.vaga(fila5(eu)) : lugar(eu);
       lanca = mapa.porta ? { s, t: 0, espera: inicio ? 1.4 + s.atraso : 0.7, v: 0 } : null;
       P.p.set(s.x, s.y, s.z);
@@ -549,7 +552,7 @@ window.Arena = {
     /* ---------- queda: destroços, fogo, piloto ejetando e a câmera do abate ---------- */
     function cai(o, quem, mis) {
       const longe = o.eu ? 0 : o.p.distanceTo(P.p),
-        filma = o.eu || (quem === euO && mis === 1 && !X.calmo && !cine && euO.vivo);
+        filma = o.eu || (quem === euO && mis === 1 && !X.calmo && !cine && !X.cena && euO.vivo);
       if (!filma && (longe > 1400 || quedas.length > 2)) {
         X.boom(o.p, 1.3);
         return;
@@ -750,8 +753,9 @@ window.Arena = {
       }
     }
     function isca() {
-      if (!euO.vivo || cargas < 1 || cine) return X.beep(220, 0.1);
+      if (!euO.vivo || cargas < 1 || cine || X.cena) return X.beep(220, 0.1);
       cargas--;
+      com?.cega();
       soltaIscas(euO);
       evento("f", eu, "", 0);
     }
@@ -1737,6 +1741,19 @@ window.Arena = {
           semente: rd.ini + 1,
           dif: D,
           alvo: () => euO,
+          cena: () => (cenaP = true),
+          comecou: () => (cargas = 50),
+          terminou: () => (cargas = Math.min(cargas, 3)),
+          escapou() {
+            moeda += 300;
+            window.Falas?.diz("despiste", cfg);
+          },
+          /* rente ao chão ou à água, dentro do estádio, ou com prédio e morro tapando a visão de todos */
+          escondido(l) {
+            if (P.baz || !euO.vivo) return false;
+            if (X.recinto || mapa.submerso?.(P.p) || P.p.y - Math.max(0, mapa.altura(P.p.x, P.p.z)) < 42) return true;
+            return l.length > 0 && l.every((e) => e.p.distanceTo(P.p) > 1500 || !visada(e.p, P.p));
+          },
           jato(i) {
             const cfg = window.Cacas.normalizar({ ...window.Cacas.padrao(1), nome: "Escolta", modelo: "gaviao", pintura: "lisa", cor1: "#59616b", cor2: "#e9b32a", cor3: "#2a2f37", emblema: "estrela" });
             return { cfg, c: window.Cacas.criar(cfg, { jogador: false }) };
@@ -1772,6 +1789,13 @@ window.Arena = {
       }
       const quem = [...todos.values()].find((o) => !o.robo && o.es);
       com.recebe(quem ? quem.es : null);
+      if (cenaP && !cine && euO.vivo && !lanca) {
+        cenaP = false;
+        X.comecaCena(com, () => (prot = 2.5));
+      } else if (cenaP && !euO.vivo) {
+        cenaP = false;
+        com.ataca();
+      }
       com.passo(dt, tempo() - rd.ini - dura() * (0.14 + ((Math.abs(rd.ini) * 10) % 100) / 1000));
       /* bater no gigante é o fim */
       if (euO.vivo && prot <= 0 && !lanca && !X.congela && !P.baz && com.noJumbo(P.p, 4)) {
@@ -1974,9 +1998,10 @@ window.Arena = {
       h.lineWidth = 5;
       h.strokeStyle = "#000a";
       const tx = dono ? "Míssil de " + dono + "!" : "Míssil!";
-      h.strokeText(tx, W / 2, H * 0.36);
+      const yM = H * (com?.modo === "caca" ? 0.315 : 0.36);
+      h.strokeText(tx, W / 2, yM);
       h.fillStyle = pisca ? "#ff5a3c" : "#fff";
-      h.fillText(tx, W / 2, H * 0.36);
+      h.fillText(tx, W / 2, yM);
     }
     function resumo() {
       const l = placar(),
@@ -2015,6 +2040,7 @@ window.Arena = {
     }
     function sair() {
       saiu = true;
+      X.cena?.fim(true);
       com?.liberar();
       com = null;
       X.bazuca?.zera();
@@ -2122,7 +2148,7 @@ window.Arena = {
       },
       dif: D,
       camera,
-      pulaCine: () => cine && cine.t > 0.6 && !cine.meu && fimCine(),
+      pulaCine: () => X.cena ? X.cena.pula() : cine && cine.t > 0.6 && !cine.meu && fimCine(),
       get capMissil() {
         return capDe(tipoM);
       },

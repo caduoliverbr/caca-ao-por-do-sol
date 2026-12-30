@@ -259,7 +259,10 @@ window.Controle = {
       cobra: (v) => v && ((I.cobra = 1), treme(0.5, 400)),
       missil: (v) => v && (acao.missil(), treme(0.7, 160)),
       poder: (v) => v && ((I.poder = 1), treme(0.6, 200)),
-      isca: (v) => v && acao.isca(),
+      isca(v) {
+        I.isca = v;
+        if (v) acao.isca();
+      },
       camera: (v) => v && $("cam").click(),
       radio: (v) => v && !$("rad").hidden && $("rad").click(),
       loja: (v) => v && !$("loja").hidden && $("loja").click(),
@@ -269,7 +272,7 @@ window.Controle = {
     let voando = false,
       vida = 100;
     function solta() {
-      I.x = I.y = I.fire = I.boost = I.lado = 0;
+      I.x = I.y = I.fire = I.boost = I.lado = I.isca = 0;
     }
     function passo() {
       requestAnimationFrame(passo);

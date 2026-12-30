@@ -153,8 +153,14 @@ window.Barao = {
       fogoT = 0,
       caindo = 0,
       acabou = false,
-      remoto = null;
-    const jumbo = { id: "xb", com: true, nome: "Barão Dourado", p: V(), d: new T.Vector3(dx, 0, dz), sp: VEL, hp: 420, max: 420, r: 30, vivo: false, dist: 1e4, ang: 9, yaw: ang, pitch: 0, roll: 0, k: 0, dm: 0 },
+      remoto = null,
+      viuCena = false,
+      sumico = 0, // 0 a 1: quanto falta pra eles te perderem
+      escondido = false,
+      olhaT = 0,
+      cego = 0;
+    const ultimo = V();
+    const jumbo = { id: "xb", com: true, g: null, nome: "Barão Dourado", p: V(), d: new T.Vector3(dx, 0, dz), sp: VEL, hp: 420, max: 420, r: 30, vivo: false, dist: 1e4, ang: 9, yaw: ang, pitch: 0, roll: 0, k: 0, dm: 0 },
       esc = [];
     const vaga = (i, v) => {
       const [x, y, z] = FORMA[i];
@@ -175,10 +181,31 @@ window.Barao = {
     }
     function provoca() {
       if (modo === "caca" || remoto || !esc.some((e) => e.vivo)) return;
+      if (modo === "cena") return;
+      /* na primeira vez da partida tem a cena de cinema; ela mesma solta a escolta */
+      if (!viuCena && o.cena) {
+        viuCena = true;
+        modo = "cena";
+        return o.cena();
+      }
+      ataca();
+    }
+    function ataca() {
+      if (modo === "caca") return;
       modo = "caca";
-      tc = 0;
-      X.feed("A escolta tá vindo atrás de ti!");
+      tc = sumico = 0;
+      fogoT = 2.5;
+      o.comecou?.();
+      if (!api.pausa) X.feed("A escolta tá vindo atrás de ti!");
       for (let i = 0; i < 4; i++) setTimeout(() => X.beep(i % 2 ? 620 : 880, 0.16, 0.2), i * 190);
+    }
+    /* a caçada só acaba de três jeitos: tu some da vista deles, derruba os cinco ou cai */
+    function acabaCaca(txt) {
+      modo = "volta";
+      escondido = false;
+      sumico = 0;
+      o.terminou?.();
+      if (txt) X.feed(txt);
     }
     function derruba(meu) {
       if (!jumbo.vivo) return;
@@ -198,7 +225,10 @@ window.Barao = {
       e.vivo = false;
       e.g.visible = false;
       o.caiu(e, mis);
-      if (!esc.some((q) => q.vivo)) o.escoltaCaiu?.();
+      if (!esc.some((q) => q.vivo)) {
+        if (modo === "caca") acabaCaca();
+        o.escoltaCaiu?.();
+      }
     }
     /* distância do ponto ao eixo do jumbo, contando asas: usada por tiro, míssil e trombada */
     function noJumbo(p, folga = 0) {
@@ -234,7 +264,9 @@ window.Barao = {
       const al = o.alvo(),
         D = o.dif;
       e.foge -= dt;
-      a.subVectors(al.p, e.p);
+      /* escondido: eles procuram por cima de onde te viram por último */
+      a.copy(escondido ? ultimo : al.p).sub(e.p);
+      if (escondido) a.y += 130;
       const l = a.length();
       if (l < 125 && e.foge <= 0) e.foge = rnd(2.8, 1.5);
       if (e.foge > 0) a.copy(e.d).add(b.set(0, 0.12, 0));
@@ -266,22 +298,23 @@ window.Barao = {
       /* atiram em revezamento, senão ninguém aguenta cinco de uma vez */
       e.gun -= dt;
       a.subVectors(al.p, e.p).normalize();
-      if (al.vivo && l < 640 && a.dot(e.d) > 0.96 && (Math.floor(tc / 1.4) + i * 2) % 5 < D.juntos && e.gun <= 0) {
+      const pode = al.vivo && !api.pausa && !escondido && cego <= 0;
+      if (pode && l < 640 && a.dot(e.d) > 0.96 && (Math.floor(tc / 1.4) + i * 2) % 5 < D.juntos && e.gun <= 0) {
         e.gun = 0.12;
         a.copy(al.d).multiplyScalar((al.sp * l) / 900).add(al.p).sub(e.p).normalize();
         const s = D.mira;
         a.set(a.x + rnd(s, -s), a.y + rnd(s, -s), a.z + rnd(s, -s)).normalize();
         o.tiro(e, a);
       }
-      if (al.vivo && (fogoT -= dt / 5) <= 0 && l > 220 && l < 900 && a.dot(e.d) > 0.9) {
-        fogoT = 9 * D.missil;
+      if (pode && fogoT <= 0 && l > 220 && l < 900 && a.dot(e.d) > 0.9) {
+        fogoT = 3.4 * D.missil;
         o.missil?.(e);
       }
     }
     /* t: segundos desde a hora de entrar em cena */
     function passo(dt, t) {
       if (acabou || t < -6) return;
-      if (t > dur + 60) {
+      if (t > dur + 60 && modo !== "caca" && modo !== "cena") {
         acabou = true;
         return liberar();
       }
@@ -289,6 +322,7 @@ window.Barao = {
       if (!m) {
         m = window.Barao.jumbo(T);
         S.add(m.g);
+        jumbo.g = m.g;
         m.g.visible = false;
         return;
       }
@@ -335,7 +369,7 @@ window.Barao = {
       } else if (jumbo.vivo) {
         jumbo.p.set(cx + dx * s, alt + Math.sin(t * 0.25) * 6, cz + dz * s);
         jumbo.roll = Math.sin(t * 0.2) * 0.03;
-        if (passou) jumbo.vivo = false;
+        if (passou && modo !== "cena") jumbo.vivo = false;
       }
       m.g.position.copy(jumbo.p);
       m.g.rotation.set(jumbo.pitch, jumbo.yaw, jumbo.roll);
@@ -348,9 +382,21 @@ window.Barao = {
         }
       if (modo === "caca") {
         tc += dt;
-        if ((!o.alvo().vivo && tc > 1) || tc > 55 * o.dif.vel) {
-          modo = "volta";
-          X.feed("A escolta desistiu");
+        fogoT -= dt;
+        cego -= dt;
+        const al = o.alvo();
+        if (!api.pausa) {
+          if ((olhaT -= dt) <= 0) {
+            olhaT = 0.2;
+            escondido = !!o.escondido?.(esc.filter((e) => e.vivo));
+            if (!escondido) ultimo.copy(al.p);
+          }
+          sumico = clamp(sumico + (escondido ? dt / (5.5 * Math.sqrt(o.dif.giro)) : -dt / 9), 0, 1);
+        }
+        if (!al.vivo && tc > 1) acabaCaca("A escolta desistiu");
+        else if (sumico >= 1) {
+          acabaCaca("Escapou! A escolta te perdeu");
+          o.escapou?.();
         }
       }
       esc.forEach((e, i) => {
@@ -370,7 +416,8 @@ window.Barao = {
           e.pitch = Math.asin(clamp(e.d.y, -1, 1));
           e.roll = lerp(e.roll, 0, dt * 2);
           e.p.addScaledVector(e.d, 270 * dt);
-        } else if (jumbo.vivo && !passou) {
+        } else if (modo === "cena" && !jumbo.vivo) e.p.addScaledVector(e.d, VEL * dt);
+        else if (jumbo.vivo) {
           e.p.copy(vaga(i, a));
           e.p.y += Math.sin(t * 0.9 + i * 2) * 1.6;
           e.yaw = ang;
@@ -404,7 +451,17 @@ window.Barao = {
         if (e.hp < 25 && Math.random() < 0.4) X.puff(e.p.x, e.p.y, e.p.z, 0, 5, 0, 1.2, 4, 13, 0.18, 0.14, 0.16, 0.5, 0);
       });
     }
-    return {
+    const api = {
+      pausa: false,
+      ataca,
+      /* soltou isca: por um instante ninguém consegue mirar */
+      cega: () => (cego = 1.3),
+      get sumico() {
+        return sumico;
+      },
+      get escondido() {
+        return escondido;
+      },
       passo,
       bala,
       leva,
@@ -435,5 +492,6 @@ window.Barao = {
       },
       dur,
     };
+    return api;
   },
 };

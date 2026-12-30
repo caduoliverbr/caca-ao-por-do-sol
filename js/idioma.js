@@ -246,6 +246,11 @@ Barão Dourado|The Golden Baron|El Barón Dorado
 Escolta|Escort|Escolta
 O jumbo do Barão Dourado entrou no mapa!|The Golden Baron's jumbo is on the map!|¡El jumbo del Barón Dorado entró al mapa!
 A escolta tá vindo atrás de ti!|The escort is coming after you!|¡La escolta viene por ti!
+Despista a escolta!|Lose the escort!|¡Despista a la escolta!
+Tu sumiu! Segura aí...|They lost sight! Hold on...|¡Te perdieron! Aguanta...
+Voa baixo ou te esconde atrás dos prédios e morros|Fly low or hide behind buildings and hills|Vuela bajo o escóndete tras edificios y cerros
+Foge! Tu ganhou 50 iscas!|Run! You got 50 flares!|¡Huye! ¡Ganaste 50 señuelos!
+Escapou! A escolta te perdeu|You escaped! The escort lost you|¡Escapaste! La escolta te perdió
 A escolta desistiu|The escort gave up|La escolta se rindió
 Tu derrubou um caça da escolta! +200|You shot down an escort jet! +200|¡Derribaste un caza de la escolta! +200
 Tu derrubou um caça da escolta! +400|You shot down an escort jet! +400|¡Derribaste un caza de la escolta! +400
