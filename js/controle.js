@@ -171,7 +171,7 @@ window.Controle = {
       else document.activeElement?.blur?.();
       e.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
-    const primeira = (l) => l.find((e) => e.matches("#jogar,#escOk,#esJa,.cta,#porta1")) || l[0];
+    const primeira = (l) => l.find((e) => e.matches("#jogar,#escOk,#esJa,#go,.cta,#porta1")) || l[0];
     function anda(d) {
       const raiz = camada(),
         l = opcoes(raiz);
@@ -330,7 +330,10 @@ window.Controle = {
         if (voando) {
           voando = false;
           solta();
+          if (visual) setTimeout(() => !jogando() && poeFoco(primeira(opcoes(camada()))), 60);
         }
+        /* na pausa, Start ou voltar continuam o jogo */
+        const segue = acao.pausado() && camada() === document.body && (desce(1) || desce(9) || desce(mapa.pausa));
         const d = on[12] || y > 0.55 ? "c" : on[13] || y < -0.55 ? "b" : on[14] || x < -0.55 ? "e" : on[15] || x > 0.55 ? "d" : "",
           t = performance.now();
         if (visual && d && (d !== dirA || t > rep)) {
@@ -338,7 +341,8 @@ window.Controle = {
           anda(d);
         }
         dirA = d;
-        if (desce(0)) aperta();
+        if (segue) $("go").click();
+        else if (desce(0)) aperta();
         else if (desce(1)) volta();
         else if (desce(4)) aba(-1);
         else if (desce(5)) aba(1);
