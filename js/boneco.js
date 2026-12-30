@@ -178,7 +178,7 @@ diffuseColor.rgb=c;`,
   const QUAL = { bia: "samba", tico: "disco", neide: "teto", capi: "balanco", parafuso: "robo", luna: "onda", beto: "passinho", nina: "floss" },
     BPM = { bia: 124, tico: 112, neide: 108, capi: 92, parafuso: 104, luna: 100, beto: 118, nina: 116 };
 
-  function criar(id, cores) {
+  function criar(id, cores, luz = 0) {
     const D = window.BonecoDados[id],
       g = new T.BufferGeometry(),
       p16 = buf(D.p, Int16Array),
@@ -213,6 +213,17 @@ diffuseColor.rgb=c;`,
       g.addGroup(a, n, i);
       mats.push(MATS[m]());
     });
+    /* no céu, contra o sol, a roupa ficava preta: luz de preenchimento na cor de cada material */
+    if (luz)
+      for (const m of mats) {
+        const antes = m.onBeforeCompile,
+          chave = antes.toString() + luz;
+        m.onBeforeCompile = (s, r) => {
+          antes.call(m, s, r);
+          s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*" + luz.toFixed(2) + ";");
+        };
+        m.customProgramCacheKey = () => chave;
+      }
     const ossos = {},
       rest = {},
       lista = D.o.map(([n, pai, q]) => {
@@ -312,8 +323,10 @@ diffuseColor.rgb=c;`,
       },
       g: G,
       H: H * ESC,
+      ossos,
       atualizar(dt, parado) {
         t += dt;
+        if (parado?.q) return pose(parado);
         const b = parado ? 0.25 : (t * bpm) / 60 / 2;
         pose(parado === "foto" ? { q: [0, -0.05, 0, 0, 0, 0], t: [0, 0, 0], c: [0, 0, 0], e: [[0.35, -0.93, 0.05], [0.2, -0.95, 0.2]], d: [[-0.35, -0.93, 0.05], [-0.2, -0.95, 0.2]], pe: [1, 0, 0, 0.15], pd: [-1, 0, 0, -0.15] } : danca(b));
       },

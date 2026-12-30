@@ -681,7 +681,7 @@ window.Arena = {
           }
         }
         if (!q.pil && q.t > 0.22) {
-          q.pil = window.Cacas.criarPiloto(q.c);
+          q.pil = window.Bazuca.modelo(T, q.c, true);
           q.pp = q.p.clone().add(a1.set(0, 3, -4).applyQuaternion(q.quat));
           q.pv = new T.Vector3(q.v.x * 0.5, 46, q.v.z * 0.5);
           q.pil.g.traverse((m) => m.isMesh && m.layers.enable(4));
@@ -695,7 +695,7 @@ window.Arena = {
           q.pp.addScaledVector(q.pv, dt);
           q.pil.g.position.copy(q.pp);
           q.pil.g.rotation.y += dt * 0.5;
-          q.pil.atualizar(dt, { paraquedas: pq, t: q.t });
+          q.pil.atualizar(dt, q.t, pq, null, 0);
           if (q.t < 0.8) X.puff(q.pp.x, q.pp.y - 2, q.pp.z, 0, -30, 0, 0.3, 4, 1, 1, 0.7, 0.3, 1, 1);
         }
         if (q.t > (q.longe > 700 ? 4 : 7)) {

@@ -2,7 +2,7 @@
    Enquanto isso o caça fica rodando sozinho por perto; depois vem buscar o dono. */
 window.Bazuca = {
   /* piloto pendurado no paraquedas com a bazuca no ombro (também usado pra desenhar os amigos) */
-  modelo(T, cfg) {
+  modelo(T, cfg, semArma = false) {
     const pil = window.Cacas.criarPiloto(cfg),
       tubo = new T.Group(),
       lixo = [],
@@ -48,22 +48,72 @@ window.Bazuca = {
     pano.emissive = new T.Color(c.cor2);
     pano.emissiveIntensity = 0.45;
     pil.velame.material = pano;
-    pil.g.traverse((m) => m.isMesh && m.layers.enable(4));
+    if (semArma) tubo.visible = false;
+    const nitido = (g) => g.traverse((m) => m.isMesh && m.layers.enable(4));
+    nitido(pil.g);
+    /* o corpo é o mesmo boneco do saguão, com a roupa escolhida */
+    let bon = null,
+      fim = false,
+      tt = Math.random() * 9;
+    const v = new T.Vector3(),
+      veste = () => {
+        if (fim || bon) return;
+        bon = window.Boneco.criar(c.piloto, window.Cacas.traje(c), 0.42);
+        tubo.scale.setScalar(0.66);
+        bon.g.rotation.y = Math.PI; // o boneco olha pra +z, o jogo voa pra -z
+        bon.g.scale.setScalar(1.18);
+        bon.g.position.set(0, -1.32, 0.04);
+        pil.g.add(bon.g);
+        nitido(bon.g);
+        for (const x of pil.corpo) x.visible = false;
+      };
+    if (window.BonecoDados?.[c.piloto]) veste();
+    else window.Boneco?.carrega(c.piloto).then(veste, () => {});
+    /* gira a direção do braço junto com a mira */
+    const inclina = (l, a) => l.map(([x, y, z]) => [x, y * Math.cos(a) + z * Math.sin(a), z * Math.cos(a) - y * Math.sin(a)]);
+    function pose(dt, pq, pitch) {
+      tt += dt;
+      const s = Math.sin(tt * 1.6),
+        k = Math.sin(tt * 1.1 + 1);
+      if (pq < 0.05) return bon.atualizar(dt, { q: [0, -1.2, -0.6, 0, 0, -0.1], t: [-0.1, 0, 0], c: [0.1, 0, 0], e: [[0.6, 0.75, 0.3], [0.2, 0.9, 0.2]], d: [[-0.6, 0.75, 0.3], [-0.2, 0.9, 0.2]], pe: [1, 3.4, 4.2, 0.1], pd: [-1, 3.6, 4, -0.1] });
+      const pes = { pe: [1 + 0.1 * k, 0.35 + 0.2 * s, -0.9 + 0.7 * s, 0.15], pd: [-1.05, 0.8 - 0.2 * s, 0.9 - 0.6 * s, -0.2] };
+      if (semArma) return bon.atualizar(dt, { q: [0.1 * s, 0, 0, 0, 0.04 * s, 0], t: [0.05 * s, 0.08 * k, 0], c: [0.15, 0.25 * k, 0], e: [[0.5, 0.85, 0.1], [0.05, 1, 0.12]], d: [[-0.5, 0.85, 0.1], [-0.05, 1, 0.12]], ...pes });
+      const T0 = pitch * 0.45,
+        r = pitch - T0;
+      bon.atualizar(dt, {
+        q: [0.1 * s, 0, 0, 0, 0.03 * s, 0],
+        t: [-T0, -0.22, 0],
+        c: [-r * 0.9, 0.2, -0.12],
+        e: inclina([[-0.3, -0.42, 0.86], [-0.62, 0.42, 0.66]], r),
+        d: inclina([[-0.42, -0.86, 0.3], [0.05, 0.72, 0.7]], r),
+        ...pes,
+      });
+      /* a bazuca descansa no ombro direito, onde quer que ele esteja */
+      pil.g.updateMatrixWorld(true);
+      pil.g.worldToLocal(bon.ossos.bracoD.getWorldPosition(v));
+      tubo.position.set(v.x + 0.03, v.y + 0.15, v.z - 0.1);
+    }
     return {
       g: pil.g,
       tubo,
       ogiva,
+      get boneco() {
+        return !!bon;
+      },
       atualizar(dt, t, pq, yaw, pitch) {
-        pil.atualizar(dt, { paraquedas: pq, t, alto: 2.4 });
-        pil.g.rotation.y = yaw;
-        const v = pq > 0.05;
+        pil.atualizar(dt, { paraquedas: pq, t, alto: semArma ? 0 : 2.4 });
+        if (yaw !== null) pil.g.rotation.y = yaw;
+        const v = pq > 0.05 && !semArma;
         tubo.visible = v;
+        if (v) tubo.rotation.x = pitch;
+        if (bon) return pose(dt, pq, pitch);
         if (!v) return;
-        tubo.rotation.x = pitch;
         pil.bD.rotation.set(1.75 + pitch * 0.8, 0, -0.25);
         pil.bE.rotation.set(1.85 + pitch * 0.8, 0, 0.62);
       },
       liberar() {
+        fim = true;
+        bon?.libera();
         pil.liberar();
         for (const x of lixo) x.dispose();
       },
@@ -236,7 +286,7 @@ window.Bazuca = {
       } else e.set(z.pitch, z.yaw, 0);
       const alvo = new T.Quaternion().setFromEuler(e);
       q.slerp(alvo, 1 - Math.exp(-dt * (z.volta ? 6 : 24)));
-      cam.position.set(cam.aspect < 1 ? 0.35 : 1.3, cam.aspect < 1 ? 2.3 : 1.9, (cam.aspect < 1 ? 6.6 : 5.4) + z.coice * 0.5).applyQuaternion(q).add(z.p);
+      cam.position.set(cam.aspect < 1 ? 0.3 : 0.95, cam.aspect < 1 ? 1.75 : 1.35, (cam.aspect < 1 ? 5 : 4) + z.coice * 0.5).applyQuaternion(q).add(z.p);
       cam.quaternion.copy(q);
       return true;
     }
