@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-<meta name="versao" content="1798596578">
+<meta name="versao" content="1798597639">
     <meta charset="utf-8" />
     <title>Caça ao Pôr do Sol</title>
 <meta name="description" content="Jogo de caça em 3D pro celular. Arena online pra até 5, sem conta e sem instalar.">
@@ -268,6 +268,7 @@
       <button class="act" id="msl" aria-label="Míssil"><b id="mn">4</b><svg viewBox="0 0 24 24"><path d="M12 2c2.5 2.5 3 5 3 8v7H9v-7c0-3 .5-5.500 3-8zM9 13l-4 4v2h4M15 13l4 4v2h-4M12 20v2" /></svg><span class="nm">Míssil</span><kbd>M</kbd></button>
       <button class="act" id="fire" aria-label="Fogo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><path d="M12 2v6M12 16v6M2 12h6M16 12h6" /></svg><span class="nm">Fogo</span><kbd>Espaço</kbd></button>
       <button class="act" id="lado" aria-label="Girar o avião"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7M17.4 2.6v4h-4M7.5 14.5L12 9.500l4.500 5M12 9.500v5.500" /></svg><span class="nm">Girar</span><kbd>Q</kbd></button>
+      <button class="act" id="poder" aria-label="Poder especial: bazuca"><b>0/2</b><svg viewBox="0 0 24 24"><path d="M3 14l13-7 2.500 4.500-13 7zM16 7l4-1 1 4-2.500 1.500M9 15.500l1.500 4M13 13.500l1 2.500" /></svg><span class="nm">Bazuca</span><kbd>B</kbd></button>
       <button class="act" id="cobra" aria-label="Manobra Cobra: freia, empina o bico e deixa quem te persegue passar"><svg viewBox="0 0 24 24"><path d="M3 19h7c4 0 5-3 5-7V4M11 8l4-4 4 4M3 19l3-3M3 19l3 3" /></svg><span class="nm">Cobra</span><kbd>X</kbd></button>
       <button class="act" id="isca" aria-label="Iscas" hidden><b>3</b><svg viewBox="0 0 24 24"><path d="M12 4v5M12 9l-6 9M12 9l6 9M12 9v11M6 18l-1 3M18 18l1 3M12 20v2" /></svg><span class="nm">Iscas</span><kbd>F</kbd></button>
       <div id="falas" hidden></div>
@@ -393,6 +394,13 @@
       #cobra.usa { background: #ffe62e; color: #1a1450; border-color: #fff }
       #cobra.usa::after { display: none }
       #cobra.usa .nm { text-shadow: none }
+      #poder { left: 26px; right: auto; bottom: 232px; width: 78px; height: 78px; font-size: 15px; opacity: 0.6 }
+      #poder b { width: auto; padding: 0 6px; right: -4px; top: -4px }
+      #poder.pronto { opacity: 1; background: #ffe32e; color: #1a1550; border-color: #fff; animation: pulsaP 0.9s infinite alternate }
+      #poder.pronto .nm { text-shadow: none }
+      @keyframes pulsaP { to { box-shadow: 0 0 0 9px #ffe32e55; } }
+      .bazuca #boost, .bazuca #msl, .bazuca #lado, .bazuca #cobra, .bazuca #isca { visibility: hidden }
+      @media (prefers-reduced-motion: reduce) { #poder.pronto { animation: none } }
       #isca { right: 40px; bottom: 236px; width: 66px; height: 66px; font-size: 14px }
       #isca b { display: block; font-size: 18px; line-height: 1 }
       #isca.usa { background: #ffd08a; color: var(--deep) }
@@ -421,6 +429,7 @@
       @media (max-height: 460px) {
         #lado { bottom: 98px }
         #isca { right: 222px; bottom: 20px }
+        #poder { left: 98px; bottom: 170px; width: 68px; height: 68px }
         #cobra { right: 206px; bottom: 98px }
         #missao { position: absolute; left: 176px; top: 4px; margin: 0; max-width: 200px }
       }
@@ -800,6 +809,16 @@
       #instala { position: fixed; inset: 0; z-index: 46; display: grid; place-items: end center; background: #070a2ab0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)) }
       #instala > div { width: 100%; max-width: 420px; box-sizing: border-box; background: linear-gradient(#2a2fae, #4a22b4); color: #fff; border-radius: 10px; padding: 22px 20px 20px; font-size: 18px; line-height: 1.35 }
       .foco { outline: 4px solid #ffe32e !important; outline-offset: 2px !important }
+      /* o escolhido fica todo amarelo; os outros botões amarelos apagam pra não confundir */
+      .ctl button.foco:not(#cartaoS, .cor button, #escM button, #oMapa button, #escC1 button, #escC2 button, #escR1 button, #escR2 button, #escF button, #escP button), .item:hover, .item:focus-visible { background: var(--am) !important; color: #1a1550 !important; border-color: var(--am) !important; box-shadow: inset 0 -5px 0 #f0a800 !important }
+      .ctl button.foco small, .item:hover small, .ctl button.foco b:not(#ctlL b), .ctl button.foco span { color: inherit !important }
+      .ctl:has(.foco) :is(#go, .cta, #jogar, #escOk, #esJa):not(.foco), #row:has(.item:not(#go):hover) #go:not(:hover) { background: #ffffff26 !important; color: #fff !important; box-shadow: none !important }
+      .ctl #cartaoS.foco { border-color: var(--am) !important }
+      #difS, #lobby #oDif { display: flex; gap: 5px }
+      #difS { margin-bottom: 10px }
+      #difS[hidden] { display: none }
+      #saguao #difS button { flex: 1 1 auto; min-height: 44px; padding: 0 4px; font: 800 15px/1 "Saira Condensed", sans-serif; text-transform: none; letter-spacing: 0; font-style: normal; background: #0d1250b0; border-radius: 4px }
+      #saguao #difS button[aria-pressed="true"] { background: #fff; color: var(--az) }
       .fileira .foco, #abasS .foco, #modosS .foco { outline-offset: -4px !important }
       .ctl #stick { display: none }
       .ctl kbd:empty { display: none !important }
@@ -830,6 +849,7 @@
       </header>
       <footer>
         <div id="modosS"><button data-v="multi">Multiplayer</button><button data-v="solo">Solo</button><button data-v="ondas">Ondas</button></div>
+        <div id="difS" role="group" aria-label="Dificuldade"></div>
         <div id="baixoS">
           <button id="cartaoS"><span><b></b><small></small></span><i>Mudar</i></button>
           <button id="jogar">Jogar</button>
@@ -936,6 +956,7 @@
       <fieldset><legend>Tempo</legend><div class="seg" id="oMin"><button data-v="3" aria-pressed="false">3 min</button><button data-v="5" aria-pressed="true">5 min</button><button data-v="10" aria-pressed="false">10 min</button></div></fieldset>
       <fieldset class="sala"><legend>Vagas livres</legend><div class="seg" id="oRob"><button data-v="1" aria-pressed="true">Completar com robôs</button><button data-v="0" aria-pressed="false">Só gente</button></div></fieldset>
       </div>
+      <fieldset><legend>Dificuldade das máquinas</legend><div class="seg" id="oDif"><button data-v="facil" aria-pressed="false">Fácil</button><button data-v="medio" aria-pressed="true">Médio</button><button data-v="dificil" aria-pressed="false">Difícil</button><button data-v="insano" aria-pressed="false">Muito difícil</button></div></fieldset>
       <div class="dupla">
         <div><label class="t" for="nomeP">Teu nome</label><input type="text" id="nomeP" maxlength="14" autocomplete="off" placeholder="Piloto" /></div>
         <div class="sala"><label class="t" for="sala">Nome da sala</label><input type="text" id="sala" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" /></div>
@@ -945,25 +966,27 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="js/idioma.js?v=1798596578"></script>
-    <script src="js/controle.js?v=1798596578"></script>
-    <script src="js/boneco.js?v=1798596578"></script>
-    <script src="js/cacas.js?v=1798596578"></script>
-    <script src="js/mapa.js?v=1798596578"></script>
-    <script src="js/serra.js?v=1798596578"></script>
-    <script src="js/pontos.js?v=1798596578"></script>
-    <script src="js/cidades.js?v=1798596578"></script>
-    <script src="js/vozes.js?v=1798596578"></script>
-    <script src="js/trilha.js?v=1798596578"></script>
-    <script src="js/falas.js?v=1798596578"></script>
-    <script src="js/abertura.js?v=1798596578"></script>
-    <script src="js/porta.js?v=1798596578"></script>
-    <script src="js/maos.js?v=1798596578"></script>
-    <script src="js/cabine.js?v=1798596578"></script>
-    <script src="js/trystero.js?v=1798596578"></script>
-<script src="js/rede.js?v=1798596578"></script>
-<script src="js/voz.js?v=1798596578"></script>
-    <script src="js/arena.js?v=1798596578"></script>
+    <script src="js/idioma.js?v=1798597639"></script>
+    <script src="js/controle.js?v=1798597639"></script>
+    <script src="js/bazuca.js?v=1798597639"></script>
+    <script src="js/barao.js?v=1798597639"></script>
+    <script src="js/boneco.js?v=1798597639"></script>
+    <script src="js/cacas.js?v=1798597639"></script>
+    <script src="js/mapa.js?v=1798597639"></script>
+    <script src="js/serra.js?v=1798597639"></script>
+    <script src="js/pontos.js?v=1798597639"></script>
+    <script src="js/cidades.js?v=1798597639"></script>
+    <script src="js/vozes.js?v=1798597639"></script>
+    <script src="js/trilha.js?v=1798597639"></script>
+    <script src="js/falas.js?v=1798597639"></script>
+    <script src="js/abertura.js?v=1798597639"></script>
+    <script src="js/porta.js?v=1798597639"></script>
+    <script src="js/maos.js?v=1798597639"></script>
+    <script src="js/cabine.js?v=1798597639"></script>
+    <script src="js/trystero.js?v=1798597639"></script>
+<script src="js/rede.js?v=1798597639"></script>
+<script src="js/voz.js?v=1798597639"></script>
+    <script src="js/arena.js?v=1798597639"></script>
     <script>
       {
         const $ = (i) => document.getElementById(i),
@@ -1555,6 +1578,10 @@
             best = +store.get("caca-recorde", 0) || 0,
             inv = store.get("caca-inv", "0") === "1",
             feedT = 0;
+          let com = null, // jumbo do Barão no modo ondas
+            comT = 0,
+            DO = null, // dificuldade no modo ondas
+            miraE = [];
           function feed(t) {
             $("feed").textContent = t;
             $("feed").style.opacity = 1;
@@ -1563,7 +1590,7 @@
           function nextWave() {
             wave++;
             const ace = wave % 3 === 0,
-              n = Math.min(1 + wave, 7);
+              n = Math.min(Math.max(1, Math.round((1 + wave) * (DO?.n || 1))), DO?.n > 1 ? 9 : 7);
             for (let i = 0; i < n; i++) spawn(ace && i === 0);
             $("wave").textContent = "Onda " + wave;
             feed(ace ? "Onda " + wave + ": tem um ás no grupo" : "Onda " + wave);
@@ -1585,7 +1612,7 @@
                 d: V(),
                 ace,
                 hp: ace ? 26 : 6 + wave * 0.5,
-                sp: ace ? 135 : rnd(118, 98),
+                sp: (ace ? 135 : rnd(118, 98)) * (DO?.vel || 1),
                 t: 0,
                 away: 0,
                 to: V(),
@@ -1600,6 +1627,9 @@
             E.push(e);
           }
           function clearAll() {
+            com?.liberar();
+            com = null;
+            X.bazuca?.zera();
             for (const e of E) S.remove(e.g);
             E = [];
             for (const m of missiles) S.remove(m.g);
@@ -1619,6 +1649,8 @@
             window.Falas?.zera(true);
             score = s?.score || 0;
             wave = s ? Math.max(0, s.wave - 1) : 0;
+            DO = window.Arena.DIF[regra.dif] || window.Arena.DIF.medio;
+            comT = 0;
             hp = 100;
             turbo = 1;
             ms = 4;
@@ -1657,7 +1689,7 @@
             release();
           }
           function damage(n) {
-            if (dead || mode !== "play") return;
+            if (dead || mode !== "play" || P.baz || P.salvo > 0) return;
             hp -= n;
             shake = Math.max(shake, n * 0.12);
             hurt = 1;
@@ -1687,6 +1719,7 @@
             comboT = 7;
             const pt = (e.ace ? 500 : 100) * combo;
             score += pt;
+            X.bazuca?.abate();
             $("score").textContent = score;
             window.Falas?.abateu(AC, master) || window.Falas?.diz("abate", meuCaca, 0.4);
             feed((e.ace ? "Ás abatido! +" : "Abatido! +") + pt + (combo > 1 ? "  (x" + combo + ")" : ""));
@@ -1696,6 +1729,7 @@
             }
           }
           function launch() {
+            if (P.baz) return X.bazuca.usa();
             if (arena) return arena.lancar();
             if (mode !== "play" || dead || ms < 1) return;
             if (!(lock && lockT >= trava())) {
@@ -1791,6 +1825,9 @@
             get lock() {
               return lock;
             },
+            get tempoJ() {
+              return time;
+            },
             get E() {
               return E;
             },
@@ -1822,6 +1859,70 @@
               sp = v;
             },
           };
+          X.bazuca = window.Bazuca?.criar(X, {
+            cfg: () => meuCaca,
+            chao: (x, z) => chao(x, z),
+            pode: () => (arena ? arena.podeBazuca() : mode === "play" && !dead),
+            dispara(p, d) {
+              if (arena) return arena.bazuca(p, d);
+              const g = new T.Mesh(mslG, mats.p[1]);
+              S.add(g);
+              missiles.push({ g, p, d, t: lock, l: 6, sp: 190, baz: true });
+            },
+            voltou() {
+              P.salvo = 2;
+              arena?.voltou();
+            },
+          });
+          /* jumbo do Barão no modo ondas: passa a cada dois minutos e meio, sempre perto do jogador */
+          function comboio(dt) {
+            if (arena || mode !== "play" || !window.Barao) return;
+            comT += dt;
+            const t = comT - 35;
+            if (com && t > com.dur + 62) {
+              com.liberar();
+              com = null;
+              comT = -60;
+            }
+            if (!com && t > -6 && comT > 0 && t < 5)
+              com = window.Barao.criar(X, {
+                altura: ground,
+                limite: 2300,
+                teto: 900,
+                centro: { x: P.p.x + P.d.x * 1500, z: P.p.z + P.d.z * 1500 },
+                semente: rnd(9e6, 1),
+                dif: DO || window.Arena.DIF.medio,
+                alvo: () => ({ p: P.p, d: P.d, sp, vivo: !dead }),
+                jato() {
+                  const cfg = window.Cacas.normalizar({ ...window.Cacas.padrao(1), nome: "Escolta", modelo: "gaviao", pintura: "lisa", cor1: "#59616b", cor2: "#e9b32a", cor3: "#2a2f37", emblema: "estrela" });
+                  return { cfg, c: window.Cacas.criar(cfg, { jogador: false }) };
+                },
+                tiro(e, d) {
+                  shot(v4.copy(e.p).addScaledVector(e.d, 11), d, 700, 0);
+                },
+                caiu(e) {
+                  boom(e.p, 1.6);
+                  shake = Math.max(shake, 1);
+                  score += 400;
+                  $("score").textContent = score;
+                  X.bazuca?.abate();
+                  feed("Tu derrubou um caça da escolta! +400");
+                },
+                escoltaCaiu() {
+                  score += 1000;
+                  $("score").textContent = score;
+                },
+                jumboCaiu() {
+                  score += 3000;
+                  $("score").textContent = score;
+                  X.bazuca?.abate(2);
+                  feed("Tu derrubou o jumbo do Barão! +3000");
+                },
+              });
+            if (!com) return;
+            com.passo(dt, t);
+            if (!dead && !P.baz && !(P.salvo > 0) && com.noJumbo(P.p, 4)) damage(200);
+          }
           function vesteCaca(c) {
             if (!window.Cacas) return;
             meuCaca = window.Cacas.normalizar(c);
@@ -2096,7 +2197,29 @@
                 0.6,
               );
             }
-            const off = dead || (arena && (X.congela || X.lancando || !P.g.visible)),
+            P.salvo = Math.max(0, (P.salvo || 0) - dt);
+            if (K.b && !P.kb) I.poder = 1;
+            P.kb = K.b;
+            if (I.poder) {
+              I.poder = 0;
+              if (play) X.bazuca?.usa();
+            }
+            if (P.baz && (!play || dead)) X.bazuca.limpa();
+            if (P.baz && !X.congela) X.bazuca.passo(dt, ix, iy, !!(I.fire || I.tiro || K[" "]));
+            I.tiro = 0;
+            if (play) {
+              const b = $("poder"),
+                z = P.baz,
+                q = X.bazuca,
+                tx = z ? (z.tiros ? "Atirar" : "Chamar avião") : "Bazuca",
+                nb = z ? (z.tiros ? String(z.tiros) : "") : q?.pronto ? "!" : q?.conta + "/" + q?.PRECISA;
+              escreve(b.querySelector(".nm"), window.Idioma.t(tx));
+              escreve(b.firstChild, nb);
+              b.firstChild.hidden = !nb;
+              b.classList.toggle("pronto", !!(q?.pronto || (z && !z.volta)));
+              $("ui").classList.toggle("bazuca", !!z);
+            }
+            const off = dead || P.baz || (arena && (X.congela || X.lancando || !P.g.visible)),
               nv = arena ? X.nave : UM,
               calma = arena && X.recinto;
             /* Cobra: freia, empina o bico, quase para no ar e volta atrás de quem passou direto */
@@ -2271,6 +2394,7 @@
               P.g.updateMatrixWorld();
               quadro.turbo = 0.8;
             }
+            if (arena || mode === "play") comboio(dt);
             if (P.c) {
               quadro.turbo = lerp(quadro.turbo, boosting ? 1 : 0.25, Math.min(1, dt * 5));
               quadro.vel = sp;
@@ -2285,16 +2409,19 @@
               P.g.glow.scale.setScalar(fl * 3.6 + rnd(0.8));
             }
             X.turbinando = boosting;
-            X.atirando = P.nariz < 0.4 && !!(I.fire || K[" "]);
+            X.atirando = !P.baz && P.nariz < 0.4 && !!(I.fire || K[" "]);
             if (arena) arena.passo(dt);
 
             /* mira e trava */
             let tgt = null,
               bA = 0.34;
-            for (const e of E) {
-              v1.subVectors(e.p, P.p);
+            const oP = P.baz?.p || P.p,
+              oD = P.baz?.d || P.d;
+            miraE = com ? [...E, ...com.alvos()] : E;
+            for (const e of miraE) {
+              v1.subVectors(e.p, oP);
               const d = v1.length(),
-                a = Math.acos(clamp(v1.dot(P.d) / d, -1, 1));
+                a = Math.acos(clamp(v1.dot(oD) / d, -1, 1));
               e.dist = d;
               e.ang = a;
               if (d < 1500 && a < bA) {
@@ -2356,7 +2483,7 @@
               let pit = Math.asin(clamp(v2.y, -1, 1));
               const gh = Math.max(0, ground(e.p.x + e.d.x * 160, e.p.z + e.d.z * 160));
               if (e.p.y < gh + 70) pit = 0.6;
-              steer(e, Math.atan2(-v2.x, -v2.z), clamp(pit, -0.7, 0.7), e.ace ? 0.85 : 0.6, dt);
+              steer(e, Math.atan2(-v2.x, -v2.z), clamp(pit, -0.7, 0.7), (e.ace ? 0.85 : 0.6) * (DO?.giro || 1), dt);
               e.p.addScaledVector(e.d, (d > 1500 ? 1.9 : 1) * e.sp * dt);
               e.p.y = Math.max(e.p.y, gh + 16);
               pose(e);
@@ -2364,13 +2491,13 @@
               e.gun -= dt;
               if (play && !dead && e.away <= 0 && d < 900 && e.gun <= 0 && v1.dot(e.d) / d > 0.975) {
                 e.n = (e.n || 0) + 1;
-                e.gun = e.n % (e.ace ? 7 : 4) ? 0.13 : rnd(2.6, 1.3);
+                e.gun = e.n % (e.ace ? 7 : 4) ? 0.13 : rnd(2.6, 1.3) * Math.min(1.8, DO?.missil || 1);
                 v3.copy(P.d)
                   .multiplyScalar(((sp * d) / 560) * 0.85)
                   .add(P.p)
                   .sub(e.p)
                   .normalize();
-                const q = e.ace ? 0.02 : 0.034;
+                const q = (e.ace ? 0.02 : 0.034) * clamp((DO?.mira || 0.03) / 0.03, 0.4, 2.2);
                 v3.x += rnd(q, -q);
                 v3.y += rnd(q, -q);
                 v3.z += rnd(q, -q);
@@ -2418,9 +2545,10 @@
                       if (e.hp <= 0) kill(e);
                       break;
                     }
+                  if (b.l > 0 && com?.bala(b.o, b.p, 4)) b.l = 0;
                 } else if (!dead && hit(P.p, 7)) {
                   b.l = 0;
-                  damage(5);
+                  damage((5 * (DO?.dano || 3)) / 3);
                 }
                 O.position.copy(b.p);
                 O.lookAt(v1.copy(b.p).add(b.v));
@@ -2438,7 +2566,8 @@
               const m = missiles[i];
               m.l -= dt;
               m.sp = Math.min(m.sp + 320 * dt, 620);
-              if (E.includes(m.t)) {
+              const viva = E.includes(m.t) || (m.t?.com && m.t.vivo);
+              if (viva && !(m.baz && m.l > 5.8)) {
                 v1.subVectors(m.t.p, m.p).normalize();
                 m.d.lerp(v1, Math.min(1, dt * 5.5)).normalize();
               }
@@ -2448,13 +2577,18 @@
               puff(m.p.x, m.p.y, m.p.z, 0, 0, 0, 1.2, 3, 10, 1, 0.93, 0.9, 0.6, 0);
               puff(m.p.x, m.p.y, m.p.z, 0, 0, 0, 0.1, 10, 4, 1, 0.7, 0.3, 1, 1);
               let end = m.l <= 0 || m.p.y < Math.max(0, ground(m.p.x, m.p.z));
-              if (E.includes(m.t) && m.p.distanceTo(m.t.p) < 24) {
-                m.t.hp -= 14;
+              const bateu = (e) => (e.id === "xb" ? com.noJumbo(m.p, 5) : m.p.distanceTo(e.p) < 24),
+                q = m.baz ? miraE.find((e) => (e.com ? e.vivo : E.includes(e)) && bateu(e)) : viva && bateu(m.t) ? m.t : null;
+              if (q) {
                 end = true;
-                if (m.t.hp <= 0) kill(m.t);
+                if (q.com) com.leva(q, m.baz ? 135 : 45, 1);
+                else {
+                  q.hp -= m.baz ? 80 : 14;
+                  if (q.hp <= 0) kill(q);
+                }
               }
               if (end) {
-                boom(m.p, 0.5);
+                boom(m.p, m.baz ? 1.5 : 0.5);
                 S.remove(m.g);
                 missiles.splice(i, 1);
               }
@@ -2502,6 +2636,8 @@
             const F = X.foco || P;
             if (arena?.camera(cam, dt)) {
               X.semEu = true;
+            } else if (mode === "play" && P.baz && !X.foco) {
+              X.bazuca.camera(cam, dt);
             } else if (mode === "play" && X.vista && !X.foco && P.g.visible) {
               X.semEu = false;
               tq.setFromEuler(ce.set(P.pitch + P.nariz * 0.75, P.yaw, P.roll));
@@ -2777,7 +2913,7 @@
               R.setClearColor(0, 1);
             }
             bu.F.value = fz;
-            const df = dof ? (foto && !X.semEu && mode === "play" ? 0.0014 : foto ? 0.008 : 0.013) : 0;
+            const df = dof && !P.baz ? (foto && !X.semEu && mode === "play" ? 0.0014 : foto ? 0.008 : 0.013) : 0;
             bu.r.value.set(df / cam.aspect, df);
             cam.layers.set(0);
             R.autoClear = true;
@@ -2839,7 +2975,7 @@
               arena.desenha(h2, W, Hh, W / 2, Hh / 2);
               return;
             }
-            v1.copy(P.d).multiplyScalar(600).add(P.p).project(cam);
+            v1.copy(P.baz?.d || P.d).multiplyScalar(600).add(P.baz?.p || P.p).project(cam);
             let x = ((v1.x + 1) * W) / 2,
               y = ((1 - v1.y) * Hh) / 2;
             const mx = x,
@@ -2862,7 +2998,8 @@
             h2.fill();
             h2.font = '700 15px "Saira Condensed",sans-serif';
             h2.textAlign = "center";
-            for (const e of E) {
+            for (const e of miraE) {
+              if (e.com ? !e.vivo : !E.includes(e)) continue;
               v2.copy(e.p).applyMatrix4(cam.matrixWorldInverse);
               const behind = v2.z > 0;
               v1.copy(e.p).project(cam);
@@ -3139,7 +3276,7 @@
           }
           hold(
             "fire",
-            () => (I.fire = 1),
+            () => (I.fire = I.tiro = 1),
             () => (I.fire = 0),
           );
           hold(
@@ -3157,6 +3294,7 @@
             () => (I.lado = 0),
           );
           hold("cobra", () => (I.cobra = 1));
+          hold("poder", () => (I.poder = 1));
           hold("isca", () => arena?.isca());
           addEventListener("pointerdown", () => arena?.pulaCine());
           addEventListener("keydown", (e) => {
@@ -3448,7 +3586,7 @@
             if (c) e.className = c;
             return e;
           };
-          const regra = { modo: "mata", min: 5, robos: true, mapa: "tarde" };
+          const regra = { modo: "mata", min: 5, robos: true, mapa: "tarde", dif: "medio" };
           const TXT = {
             mata: "Caiu, volta em 3 segundos. Ganha quem derrubar mais até o tempo acabar.",
             royale: "Uma vida só. O cerco vai fechando e o último no ar ganha.",
@@ -3465,6 +3603,7 @@
           escolhe("oModo", "modo", String);
           escolhe("oMapa", "mapa", String);
           escolhe("oMin", "min", Number);
+          escolhe("oDif", "dif", String);
           escolhe("oRob", "robos", (v) => v === "1");
           $("txtModo").textContent = TXT.mata;
           let ns, entrando = false,
@@ -3584,7 +3723,7 @@
           try {
             Object.assign(regra, JSON.parse(store.get("caca-regra", "{}")));
           } catch {}
-          for (const [id, k] of [["oModo", "modo"], ["oMapa", "mapa"], ["oMin", "min"], ["oRob", "robos"]])
+          for (const [id, k] of [["oModo", "modo"], ["oMapa", "mapa"], ["oMin", "min"], ["oDif", "dif"], ["oRob", "robos"]])
             for (const b of $(id).children) b.setAttribute("aria-pressed", b.dataset.v === (k === "robos" ? (regra.robos ? "1" : "0") : String(regra[k])));
           $("txtModo").textContent = TXT[regra.modo];
           const euS = () => ({ piloto: meuCaca.piloto, roupa: meuCaca.roupa, rc1: meuCaca.rc1, rc2: meuCaca.rc2, nome: meuCaca.nome || "Piloto", eu: true });
@@ -3634,6 +3773,22 @@
             $("cartaoS").querySelector("b").textContent = o ? "Ondas" : regra.modo === "royale" ? "Battle Royale" : "Mata-mata";
             $("cartaoS").querySelector("small").textContent = o ? (best ? "Recorde: " + best : "Aguenta o máximo que der") : MAPAS[regra.mapa];
             $("cartaoS").querySelector("i").hidden = o;
+            /* solo e ondas: o quanto a máquina joga bem */
+            if (!window.Arena.DIF[regra.dif]) regra.dif = "medio";
+            $("difS").hidden = mu;
+            $("difS").replaceChildren(
+              ...Object.entries(window.Arena.DIF).map(([k, v]) => {
+                const b = el("button", v.nome);
+                b.dataset.v = k;
+                b.setAttribute("aria-pressed", k === regra.dif);
+                b.onclick = () => {
+                  regra.dif = k;
+                  store.set("caca-regra", JSON.stringify(regra));
+                  for (const i of ["difS", "oDif"]) for (const q of $(i).children) q.setAttribute("aria-pressed", q.dataset.v === k);
+                };
+                return b;
+              }),
+            );
             poeGente([euS()]);
           }
           function fechaSaguao() {
@@ -4425,6 +4580,9 @@
             },
           });
           window.__jogo = {
+            get com() {
+              return com;
+            },
             step,
             render() {
               render();

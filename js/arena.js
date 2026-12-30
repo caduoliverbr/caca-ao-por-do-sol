@@ -10,6 +10,14 @@ window.Arena = {
     { nome: "Duplo", preco: 600, vel: 540, giro: 3.6, dano: 45, cap: 4, n: 2, txt: "Dois de cada vez" },
     { nome: "Devastador", preco: 1000, vel: 520, giro: 4, dano: 120, cap: 3, n: 1, area: 75, txt: "Um acerto derruba" },
   ],
+  /* contra a máquina. giro: curva; mira: erro do tiro; dano: por bala; missil: espera entre mísseis; juntos: quantos da escolta atiram de uma vez */
+  DIF: {
+    facil: { nome: "Fácil", giro: 0.72, vel: 0.88, mira: 0.07, dano: 1.6, missil: 2.2, rajada: 0.4, ve: 620, isca: 0.25, juntos: 1, n: 0.7 },
+    medio: { nome: "Médio", giro: 1, vel: 1, mira: 0.03, dano: 3, missil: 1, rajada: 0.8, ve: 850, isca: 0.45, juntos: 2, n: 1 },
+    dificil: { nome: "Difícil", giro: 1.3, vel: 1.1, mira: 0.016, dano: 4, missil: 0.65, rajada: 1.1, ve: 1150, isca: 0.65, juntos: 3, n: 1.3 },
+    insano: { nome: "Muito difícil", giro: 1.6, vel: 1.2, mira: 0.007, dano: 5, missil: 0.42, rajada: 1.45, ve: 1500, isca: 0.88, juntos: 4, n: 1.6 },
+  },
+  BAZUCA: { nome: "Bazuca", vel: 470, giro: 3.4, dano: 135, area: 70, cap: 0, n: 1 },
   /* atributos de 0 a 1; na loja cada um sobe até 1 (100%) */
   ATRIB: { vel: "Velocidade", giro: "Curva", vida: "Blindagem", canhao: "Canhão", misseis: "Mísseis" },
   NAVES: {
@@ -44,6 +52,7 @@ window.Arena = {
   criar(X, { sala, cfg, regra, mapa }) {
     const { T, S, P, clamp, lerp, rnd, wrapA, dirOf } = X;
     const V = () => new T.Vector3(),
+      D = window.Arena.DIF[regra.dif] || window.Arena.DIF.medio,
       a1 = V(),
       a2 = V(),
       a3 = V(),
@@ -123,7 +132,9 @@ window.Arena = {
       ordem = window.Arena.MISSOES.filter((m) => (m.c !== "tunel" || mapa.submerso) && (m.c !== "brecha" || mapa.brechas?.length) && (m.c !== "ponte" || mapa.passagens?.some((p) => p.tipo === "ponte")) && (m.c !== "estadio" || mapa.passagens?.some((p) => p.tipo === "dentro"))).map((m) => [Math.random(), m]).sort((a, b) => a[0] - b[0]).map((m) => m[1]);
     const royale = () => rd?.m === "royale",
       dura = () => rd?.t || 300;
-    let lugarA = null;
+    let lugarA = null,
+      com = null,
+      comR = -1;
     zeraNave();
     /* cerco do Battle Royale: espera, fecha, espera, fecha... igual pra todo mundo da sala, só depende da hora de início */
     const cerco = { x: 0, z: 0, r: 0, px: 0, pz: 0, pr: 0, fase: 0, fecha: false, resta: 0, dano: 6 };
@@ -304,9 +315,10 @@ window.Arena = {
     function tira(o) {
       S.remove(o.g);
       o.c.liberar();
+      o.bzM?.liberar();
       todos.delete(o.id);
     }
-    const acha = (id) => (id === eu ? euO : todos.get(id));
+    const acha = (id) => (id === eu ? euO : todos.get(id) || com?.acha(id));
     const euO = {
       id: eu,
       get p() {
@@ -357,6 +369,7 @@ window.Arena = {
     /* gente nas vagas da frente, robô nas de trás */
     const fila5 = (id) => (/^b\d$/.test(id) ? 4 - id[1] : [eu, ...[...todos.values()].filter((o) => !o.robo).map((o) => o.id)].sort().indexOf(id));
     function nascer(inicio) {
+      X.bazuca?.limpa();
       const s = mapa.porta ? mapa.porta.vaga(fila5(eu)) : lugar(eu);
       lanca = mapa.porta ? { s, t: 0, espera: inicio ? 1.4 + s.atraso : 0.7, v: 0 } : null;
       P.p.set(s.x, s.y, s.z);
@@ -453,6 +466,7 @@ window.Arena = {
     };
     function dano(de, para, v, mis = 0) {
       if (rd?.v) return;
+      if (/^x[0-4b]$/.test(para)) return void (de === eu && com?.acha(para) && com.leva(com.acha(para), v, mis));
       if (para === eu) return levar(de, v, mis);
       const o = todos.get(para);
       if (!o || !o.vivo) return;
@@ -505,6 +519,7 @@ window.Arena = {
       cai(o, m, mis);
       if (m === euO) {
         k++;
+        X.bazuca?.abate();
         moeda += mis === 1 ? 200 : 150;
         marca("abates");
         if (mis === 1) marca("missil");
@@ -769,30 +784,38 @@ window.Arena = {
         return;
       }
       if (!b.real) return;
+      if (b.dono === eu && com?.bala(b.o, b.p, 4 * X.nave.canhao)) return void (b.l = 0);
       for (const o of vivos()) {
         if (o.id === b.dono || !perto(o.p, b.o, b.p, b.dono === eu ? 14 : 8)) continue;
         b.l = 0;
         X.puff(o.p.x + rnd(5, -5), o.p.y + rnd(4, -4), o.p.z + rnd(5, -5), 0, 0, 0, 0.16, 15, 5, 1, 0.7, 0.35, 0.9, 1);
-        dano(b.dono, o.id, b.dono === eu ? 4 * X.nave.canhao : 3);
+        dano(b.dono, o.id, b.dono === eu ? 4 * X.nave.canhao : D.dano);
         return;
       }
     }
-    function missil(de, para, real, tipo = 0, lado = 0) {
+    function missil(de, para, real, tipo = 0, lado = 0, orig = null) {
       const o = acha(de),
-        M = LOJA[tipo] || LOJA[0],
+        M = tipo === 9 ? window.Arena.BAZUCA : LOJA[tipo] || LOJA[0],
         c = o === euO ? cfg : o?.cfg;
       if (!o || !c || misseis.length > 14) return;
       const g = window.Cacas.criarMissil(c);
       S.add(g);
       if (tipo === 4) g.scale.setScalar(1.5);
-      const J = window.Arena.TIPOS[c.missil] || window.Arena.TIPOS.dardo,
+      if (tipo === 9) g.scale.setScalar(0.8);
+      const J = tipo === 9 ? { v: 1, g: 1, d: 1 } : window.Arena.TIPOS[c.missil] || window.Arena.TIPOS.dardo,
         MM = { ...M, vel: M.vel * J.v, giro: M.giro * J.g, dano: M.dano * J.d, area: Math.max(M.area || 0, J.a || 0) };
       const m = { g, de, para, real, tipo, M: MM, p: o.p.clone().addScaledVector(o.d, 6), d: o.d.clone(), o: V(), l: 5.5, sp: o.sp + 70 };
+      if (orig) {
+        m.p.copy(orig.p);
+        m.d.copy(orig.d).normalize();
+        m.sp = 210;
+      }
       if (lado) m.d.add(a1.set(-o.d.z, 0.1, o.d.x).multiplyScalar(lado * 0.35)).normalize();
       misseis.push(m);
       X.sfx(2600, 0.9, clamp(0.7 - o.p.distanceTo(P.p) / 1200, 0.05, 0.6), "bandpass");
     }
     function lancar() {
+      if (P.baz) return X.bazuca.usa();
       if (!euO.vivo || X.ms < 1 || rd?.v || cine || lanca) return;
       if (!X.travado) return X.beep(220, 0.12);
       X.ms--;
@@ -813,7 +836,7 @@ window.Arena = {
           a1.subVectors(m.isca.p, m.p);
           if (a1.length() < 14 || m.isca.l <= 0) m.l = 0;
           m.d.lerp(a1.normalize(), Math.min(1, dt * 6)).normalize();
-        } else if (alvo?.vivo) {
+        } else if (alvo?.vivo && !(m.tipo === 9 && m.l > 5.3)) {
           a1.subVectors(alvo.p, m.p);
           const dist = a1.length();
           a1.divideScalar(dist || 1);
@@ -825,13 +848,23 @@ window.Arena = {
         m.g.quaternion.setFromRotationMatrix(MT.lookAt(ZERO, m.d, CIMA));
         X.puff(m.p.x, m.p.y, m.p.z, 0, 0, 0, 0.9, 3, 9, 1, 0.93, 0.9, 0.55, 0);
         let fim = m.l <= 0 || mapa.bloqueia(m.o, m.p);
-        if (!fim && !m.isca && alvo?.vivo && perto(alvo.p, m.o, m.p, 16)) {
+        /* a bazuca sem mira travada explode em quem estiver no caminho */
+        if (m.tipo === 9 && !fim) {
+          const q = [...vivos(), ...(com?.alvos() || [])].find((o) => o.id !== m.de && (o.id === "xb" ? com.noJumbo(m.p, 4) : perto(o.p, m.o, m.p, 18)));
+          if (q) {
+            fim = m.bateu = true;
+            if (m.real) dano(m.de, q.id, m.M.dano, 1);
+          }
+        }
+        if (m.bateu) {
+          /* já contou */
+        } else if (!fim && !m.isca && alvo?.vivo && (alvo.id === "xb" ? com.noJumbo(m.p, 5) : perto(alvo.p, m.o, m.p, 16))) {
           fim = true;
           if (m.real) dano(m.de, m.para, m.M.dano, 1);
         } else if (fim && m.real && m.M.area)
           for (const o of vivos()) if (o.id !== m.de && o.p.distanceTo(m.p) < m.M.area) dano(m.de, o.id, 40, 1);
         if (fim) {
-          X.boom(m.p, m.tipo === 4 ? 1.1 : 0.5);
+          X.boom(m.p, m.tipo === 9 ? 1.5 : m.tipo === 4 ? 1.1 : 0.5);
           S.remove(m.g);
           misseis.splice(i, 1);
         }
@@ -857,7 +890,7 @@ window.Arena = {
       if (alvo?.vivo) {
         const l = alvo.p.distanceTo(o.p);
         a1.copy(alvo.d).multiplyScalar((alvo.sp * l) / 900).add(alvo.p).sub(o.p).normalize();
-        const q = o.robo ? 0.03 : 0.006;
+        const q = o.robo ? D.mira : 0.006;
         a1.x += rnd(q, -q);
         a1.y += rnd(q, -q);
         a1.z += rnd(q, -q);
@@ -919,7 +952,7 @@ window.Arena = {
       o.yaw = s.yaw;
       o.pitch = o.roll = 0;
       dirOf(o.yaw, 0, o.d);
-      Object.assign(o, { asa: 0, hp: 100, vivo: true, prot: 2.5, wp: -1, foge: 0, pensa: 0, fogo: 0, ms: rnd(12, 6), batida: 0 });
+      Object.assign(o, { asa: 0, hp: 100, vivo: true, prot: 2.5, wp: -1, foge: 0, pensa: 0, fogo: 0, ms: rnd(12, 6) * D.missil, batida: 0 });
     }
     function robo(o, dt) {
       if (!o.vivo) {
@@ -945,7 +978,7 @@ window.Arena = {
         for (const m of misseis)
           if (m.para === o.id && !m.isca && m.p.distanceTo(o.p) < 320) {
             o.isca = 13;
-            if (Math.random() < 0.45) {
+            if (Math.random() < D.isca) {
               soltaIscas(o);
               evento("f", o.id, "", 0);
             }
@@ -965,7 +998,7 @@ window.Arena = {
             }
           }
         o.alvo = al?.id || "";
-        o.ve = !!al && m < 850 && visada(o.p, al.p);
+        o.ve = !!al && m < D.ve && visada(o.p, al.p);
       }
       const al = acha(o.alvo),
         l = al ? al.p.distanceTo(o.p) : 1e9;
@@ -1023,11 +1056,11 @@ window.Arena = {
       }
       const dy = wrapA(Math.atan2(-a1.x, -a1.z) - o.yaw),
         pi = clamp(Math.asin(clamp(a1.y, -1, 1)), -0.95, 0.95);
-      o.yaw += clamp(dy, -1.35 * dt, 1.35 * dt);
-      o.pitch += clamp(pi - o.pitch, -1.3 * dt, 1.3 * dt);
+      o.yaw += clamp(dy, -1.35 * D.giro * dt, 1.35 * D.giro * dt);
+      o.pitch += clamp(pi - o.pitch, -1.3 * D.giro * dt, 1.3 * D.giro * dt);
       o.roll = lerp(o.roll, clamp(dy * 2.2, -1.25, 1.25), Math.min(1, dt * 4));
       dirOf(o.yaw, o.pitch, o.d);
-      const quer = (passou ? 215 : Math.abs(dy) > 0.7 ? 115 : caca ? 165 : 185) * (0.85 + 0.22 * (window.Arena.NAVES[o.cfg.modelo]?.vel ?? 0.7));
+      const quer = (passou ? 215 : Math.abs(dy) > 0.7 ? 115 : caca ? 165 : 185) * (0.85 + 0.22 * (window.Arena.NAVES[o.cfg.modelo]?.vel ?? 0.7)) * D.vel;
       o.sp = lerp(o.sp, quer, Math.min(1, dt * 1.6));
       o.turbo = o.sp > 175 ? 0.6 : 0.2;
       o.p.addScaledVector(o.d, o.sp * dt);
@@ -1059,9 +1092,9 @@ window.Arena = {
       a1.copy(al ? al.p : o.p).sub(o.p).normalize();
       const mira = caca && l < 620 && a1.dot(o.d) > 0.965;
       o.rajada = mira ? (o.rajada || 0) + dt : 0;
-      o.fogo = mira && o.rajada % 1.9 < 0.8 ? 1 : 0;
+      o.fogo = mira && o.rajada % 1.9 < D.rajada ? 1 : 0;
       if (mira && o.ms <= 0 && l > 180) {
-        o.ms = rnd(18, 10);
+        o.ms = rnd(18, 10) * D.missil;
         const tp = Math.min(3, Math.floor(o.k / 2));
         missil(o.id, o.alvo, true, tp);
         evento("m", o.id, o.alvo, tp);
@@ -1116,6 +1149,8 @@ window.Arena = {
           o.vivo = !!q.w;
           o.asa = num(q.as, 0, 2);
           o.prot = q.pt ? 1 : 0;
+          o.bz = Array.isArray(q.bz) && q.bz.length === 6 ? q.bz.map((x, i) => num(x, i < 3 ? -9000 : -1e4, i < 3 ? 9000 : 1e4)) : null;
+          o.es = Array.isArray(q.es) && q.es.length === 5 && q.es.every((r) => Array.isArray(r) && r.length === 7) ? q.es.map((r) => r.map((x, i) => num(x, i < 3 ? -9000 : -1e4, i < 3 ? 9000 : 1e4))) : null;
         }
         if (mudou && Array.isArray(q.ev)) {
           let maior = v.seq;
@@ -1157,7 +1192,16 @@ window.Arena = {
               const tp = Math.floor(num(val, 0, 4));
               for (let i = 0; i < LOJA[tp].n; i++) missil(de, String(para), false, tp, LOJA[tp].n > 1 ? (i ? 1 : -1) : 0);
             }
-            else if (tipo === "i") itensFora.set(num(para, 0, 99), tempo() + 15);
+            else if (tipo === "z") {
+              /* bazuca de um amigo: aqui é só visual, o acerto chega por "h" */
+              if (Array.isArray(val) && val.length === 5) {
+                const n = val.map((x, i) => num(x, i < 3 ? -9000 : -1e4, i < 3 ? 9000 : 1e4));
+                missil(de, String(para), false, 9, 0, { p: new T.Vector3(n[0], n[1], n[2]), d: dirOf(n[3], n[4], new T.Vector3()) });
+              }
+            } else if (tipo === "b") {
+              X.feed((todos.get(de)?.nome || "Alguém") + " derrubou o jumbo do Barão!");
+              com?.jumboCai();
+            } else if (tipo === "i") itensFora.set(num(para, 0, 99), tempo() + 15);
           }
           v.seq = Math.max(maior, 0);
         }
@@ -1275,7 +1319,9 @@ window.Arena = {
         hp: Math.round(X.hp),
         k,
         d,
-        f: X.atirando && euO.vivo ? 1 : 0,
+        f: X.atirando && euO.vivo && !P.baz ? 1 : 0,
+        bz: P.baz ? [n1(P.baz.p.x), n1(P.baz.p.y), n1(P.baz.p.z), n3(P.baz.yaw), n3(P.baz.pitch), n1(P.baz.t)] : null,
+        es: com?.publica() || null,
         a: X.lock?.id || "",
         w: euO.vivo ? 1 : 0,
         as: asa,
@@ -1296,6 +1342,9 @@ window.Arena = {
 
     /* ---------- rodada ---------- */
     function novaRodada() {
+      com?.liberar();
+      com = null;
+      X.bazuca?.zera();
       k = d = 0;
       moeda = tipoM = missao = feito = 0;
       tem = new Set([0]);
@@ -1369,6 +1418,10 @@ window.Arena = {
         return;
       }
       if (X.congela) return;
+      if (P.baz) {
+        prot = Math.max(prot, 0.4); // pendurado no paraquedas ninguém te acerta
+        return;
+      }
       if (lanca) {
         const antes = lanca.v;
         if (corre(lanca, euCat, dt)) {
@@ -1586,7 +1639,8 @@ window.Arena = {
       for (const o of todos.values()) {
         if (o.robo && host) robo(o, dt);
         else segue(o, dt);
-        o.g.visible = o.vivo && !(o.prot > 0 && Math.floor(performance.now() / 90) % 2);
+        o.g.visible = o.vivo && !(o.prot > 0 && !o.bz && Math.floor(performance.now() / 90) % 2);
+        penduraAmigo(o, dt);
         if (o.vivo) {
           o.g.position.copy(o.p);
           o.g.rotation.set(o.pitch, o.yaw, o.roll);
@@ -1612,7 +1666,8 @@ window.Arena = {
       meuMundo(dt);
       passoPedacos(dt);
       trombadas(dt);
-      X.E = [...todos.values()].filter((o) => o.vivo);
+      passoComboio(dt);
+      X.E = [...todos.values()].filter((o) => o.vivo).concat(com?.alvos() || []);
       passoMisseis(dt);
       passoIscas(dt);
       passoQuedas(dt);
@@ -1647,6 +1702,83 @@ window.Arena = {
         [euO, ...todos.values()].map((o) => ({ id: o.id, pE: o.pE, pD: o.pD, cor: X.foto ? "#dfe6ea" : (o.eu ? P.c : o.c)?.corTurbina || o.cor, ativo: o.vivo })),
       );
       publica(dt);
+    }
+
+    /* amigo que ejetou: paraquedas e bazuca no lugar certo */
+    function penduraAmigo(o, dt) {
+      if (!o.bz || !o.vivo) {
+        if (o.bzM) {
+          o.bzM.liberar();
+          o.bzM = null;
+        }
+        return;
+      }
+      if (!o.bzM) {
+        o.bzM = window.Bazuca.modelo(T, o.cfg);
+        o.bzM.g.position.set(o.bz[0], o.bz[1], o.bz[2]);
+        S.add(o.bzM.g);
+      }
+      o.bzM.g.position.lerp(a1.set(o.bz[0], o.bz[1], o.bz[2]), 1 - Math.exp(-dt * 9));
+      o.bzM.atualizar(dt, o.bz[5], clamp((o.bz[5] - 0.45) / 0.6, 0, 1), o.bz[3], o.bz[4]);
+    }
+    /* o jumbo do Barão e a escolta: um passeio por rodada, na mesma hora pra todo mundo */
+    function passoComboio(dt) {
+      if (!rd || rd.v || !window.Barao) return;
+      if (!com || comR !== rd.n) {
+        com?.liberar();
+        comR = rd.n;
+        const n = mapa.partidas.length || 1;
+        com = window.Barao.criar(X, {
+          altura: mapa.altura,
+          colide: mapa.colide,
+          limite: mapa.limites.r,
+          teto: mapa.limites.teto,
+          centro: { x: mapa.partidas.reduce((q, p) => q + p.x, 0) / n, z: mapa.partidas.reduce((q, p) => q + p.z, 0) / n },
+          semente: rd.ini + 1,
+          dif: D,
+          alvo: () => euO,
+          jato(i) {
+            const cfg = window.Cacas.normalizar({ ...window.Cacas.padrao(1), nome: "Escolta", modelo: "gaviao", pintura: "lisa", cor1: "#59616b", cor2: "#e9b32a", cor3: "#2a2f37", emblema: "estrela" });
+            return { cfg, c: window.Cacas.criar(cfg, { jogador: false }) };
+          },
+          tiro(e, dir) {
+            const b = X.shot(a2.copy(e.p).addScaledVector(e.d, 11), dir, 900, false);
+            b.dono = e.id;
+            b.real = true;
+            const l = e.p.distanceTo(P.p);
+            if (l < 500) X.sfx(2000, 0.08, 0.12 * (1 - l / 500), "bandpass");
+          },
+          missil: (e) => missil(e.id, eu, true, 1),
+          caiu(e, mis) {
+            cai(e, euO, mis);
+            k++;
+            X.bazuca?.abate();
+            moeda += 200;
+            marca("abates");
+            X.feed("Tu derrubou um caça da escolta! +200");
+          },
+          escoltaCaiu() {
+            moeda += 500;
+            setTimeout(() => !saiu && X.feed("Escolta inteira no chão! +500 moedas"), 1500);
+          },
+          jumboCaiu(meu) {
+            if (!meu) return;
+            evento("b", eu, "", 0);
+            moeda += 1000;
+            X.bazuca?.abate(2);
+            X.feed("Tu derrubou o jumbo do Barão! +1000 moedas");
+          },
+        });
+      }
+      const quem = [...todos.values()].find((o) => !o.robo && o.es);
+      com.recebe(quem ? quem.es : null);
+      com.passo(dt, tempo() - rd.ini - dura() * (0.14 + ((Math.abs(rd.ini) * 10) % 100) / 1000));
+      /* bater no gigante é o fim */
+      if (euO.vivo && prot <= 0 && !lanca && !X.congela && !P.baz && com.noJumbo(P.p, 4)) {
+        ultimo = null;
+        X.feed("Tu bateu no jumbo!");
+        derruba("", 0);
+      }
     }
 
     /* ---------- dois caças se topam: os dois explodem ---------- */
@@ -1702,7 +1834,7 @@ window.Arena = {
         alc = 950,
         e = R / alc,
         pisca = Math.floor(performance.now() / 130) % 2;
-      const F = X.foco || P,
+      const F = X.foco || P.baz || P,
         cos = Math.cos(F.yaw),
         sen = Math.sin(F.yaw);
       const ponto = (p) => {
@@ -1760,6 +1892,7 @@ window.Arena = {
         h.fill();
       };
       for (const o of todos.values()) if (o.vivo && o !== F) borda(o.p, o.robo ? "#ffd08a" : "#fff", 3.6);
+      for (const o of com?.alvos() || []) borda(o.p, o.id === "xb" ? "#ffd21f" : "#ff5a3c", o.id === "xb" ? 6 : 3.4);
       for (const q of misseis) if (q.para === eu && !q.isca) borda(q.p, pisca ? "#fff" : "#ff2a1c", 4.6);
       h.fillStyle = VD;
       seta(h, x0, y0, -Math.PI / 2, 7);
@@ -1882,6 +2015,9 @@ window.Arena = {
     }
     function sair() {
       saiu = true;
+      com?.liberar();
+      com = null;
+      X.bazuca?.zera();
       document.getElementById("roxo")?.classList.remove("on");
       window.Falas?.cala();
       for (const o of [...todos.values()]) tira(o);
@@ -1916,7 +2052,7 @@ window.Arena = {
       X.E = [];
       if (sala) {
         const limpa = {};
-        for (const c of ["v", "j", "as", "c", "s", "hp", "k", "d", "f", "a", "w", "pt", "ev", "ck", "rd", "bt"]) limpa[c] = null;
+        for (const c of ["v", "j", "as", "c", "s", "hp", "k", "d", "f", "a", "w", "pt", "ev", "ck", "rd", "bt", "bz", "es"]) limpa[c] = null;
         sala.presence({ ...limpa, on: 0 }).catch(() => {});
         sala.leave?.().catch?.(() => {});
       }
@@ -1973,6 +2109,18 @@ window.Arena = {
       get cargas() {
         return cargas;
       },
+      /* a bazuca saiu do ombro: míssil de verdade aqui, visual nos outros */
+      bazuca(p, dir) {
+        const id = X.lock?.id || "";
+        missil(eu, id, true, 9, 0, { p, d: dir });
+        evento("z", eu, id, [n1(p.x), n1(p.y), n1(p.z), n3(Math.atan2(-dir.x, -dir.z)), n3(Math.asin(clamp(dir.y, -1, 1)))]);
+      },
+      podeBazuca: () => euO.vivo && !lanca && !cine && !rd?.v && !mapa.submerso?.(P.p) && !X.recinto,
+      voltou: () => (prot = 2),
+      get com() {
+        return com;
+      },
+      dif: D,
       camera,
       pulaCine: () => cine && cine.t > 0.6 && !cine.meu && fimCine(),
       get capMissil() {

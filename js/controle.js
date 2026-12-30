@@ -21,14 +21,15 @@ window.Controle = {
       ["isca", "Iscas"],
       ["girar", "Girar"],
       ["cobra", "Cobra"],
+      ["poder", "Bazuca"],
       ["camera", "Trocar câmera"],
       ["radio", "Rádio"],
       ["loja", "Loja"],
       ["mic", "Microfone"],
       ["pausa", "Pausa"],
     ];
-    const PADRAO = { fogo: 7, turbo: 6, missil: 5, isca: 4, girar: 2, cobra: 3, camera: 11, radio: 12, loja: 13, mic: 14, pausa: 9 },
-      MANCHE = { fogo: 0, missil: 1, turbo: 2, isca: 3, girar: 4, cobra: 5, camera: 6, radio: 7, loja: 8, mic: 9, pausa: 10 };
+    const PADRAO = { fogo: 7, turbo: 6, missil: 5, isca: 4, girar: 2, cobra: 3, poder: 0, camera: 11, radio: 12, loja: 13, mic: 14, pausa: 9 },
+      MANCHE = { fogo: 0, missil: 1, turbo: 2, isca: 3, girar: 4, cobra: 5, poder: 11, camera: 6, radio: 7, loja: 8, mic: 9, pausa: 10 };
     const XB = ["A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "L3", "R3", "▲", "▼", "◀", "▶"],
       US = ["3", "2", "4", "1", "L1", "R1", "L2", "R2", "Select", "Start", "L3", "R3", "▲", "▼", "◀", "▶"],
       PS = ["✕", "○", "□", "△", "L1", "R1", "L2", "R2", "Share", "Options", "L3", "R3", "▲", "▼", "◀", "▶"];
@@ -80,7 +81,7 @@ window.Controle = {
     }
 
     /* na tela, troca o nome das teclas pelo nome dos botões do controle */
-    const TELA = { boost: "turbo", msl: "missil", fire: "fogo", lado: "girar", cobra: "cobra", isca: "isca", loja: "loja", lojaX: 1 },
+    const TELA = { boost: "turbo", msl: "missil", fire: "fogo", lado: "girar", cobra: "cobra", poder: "poder", isca: "isca", loja: "loja", lojaX: 1 },
       FERR = { cam: "camera", rad: "radio", mic: "mic", mute: "", pause: "pausa" };
     function mostra(v) {
       if (visual === v) return v && pinta();
@@ -249,7 +250,7 @@ window.Controle = {
       vib.playEffect("dual-rumble", { duration: ms, strongMagnitude: f, weakMagnitude: Math.min(1, f * 1.3) }).catch(() => {});
     }
     const FAZ = {
-      fogo: (v) => (I.fire = v),
+      fogo: (v) => ((I.fire = v), v && (I.tiro = 1)),
       turbo: (v) => (I.boost = v),
       girar(v) {
         I.lado = v;
@@ -257,6 +258,7 @@ window.Controle = {
       },
       cobra: (v) => v && ((I.cobra = 1), treme(0.5, 400)),
       missil: (v) => v && (acao.missil(), treme(0.7, 160)),
+      poder: (v) => v && ((I.poder = 1), treme(0.6, 200)),
       isca: (v) => v && acao.isca(),
       camera: (v) => v && $("cam").click(),
       radio: (v) => v && !$("rad").hidden && $("rad").click(),

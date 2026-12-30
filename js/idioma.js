@@ -233,6 +233,31 @@ Iscas|Flares|Bengalas
 Câmera|Camera|Cámara
 Girar|Roll|Girar
 Cobra|Cobra|Cobra
+Bazuca|Bazooka|Bazuca
+Atirar|Shoot|Disparar
+Chamar avião|Call jet|Llamar avión
+Bazuca liberada!|Bazooka unlocked!|¡Bazuca lista!
+Sobe mais pra usar a bazuca|Climb higher to use the bazooka|Sube más para usar la bazuca
+Ejetou! Mira e atira: 2 tiros|Ejected! Aim and fire: 2 shots|¡Eyectado! Apunta y dispara: 2 tiros
+Acabou! Chama teu avião|Empty! Call your jet|¡Se acabó! Llama a tu avión
+Teu avião tá vindo!|Your jet is coming!|¡Tu avión ya viene!
+De volta no caça!|Back in the jet!|¡De vuelta en el caza!
+Barão Dourado|The Golden Baron|El Barón Dorado
+Escolta|Escort|Escolta
+O jumbo do Barão Dourado entrou no mapa!|The Golden Baron's jumbo is on the map!|¡El jumbo del Barón Dorado entró al mapa!
+A escolta tá vindo atrás de ti!|The escort is coming after you!|¡La escolta viene por ti!
+A escolta desistiu|The escort gave up|La escolta se rindió
+Tu derrubou um caça da escolta! +200|You shot down an escort jet! +200|¡Derribaste un caza de la escolta! +200
+Tu derrubou um caça da escolta! +400|You shot down an escort jet! +400|¡Derribaste un caza de la escolta! +400
+Escolta inteira no chão! +500 moedas|The whole escort is down! +500 coins|¡Toda la escolta cayó! +500 monedas
+Tu derrubou o jumbo do Barão! +1000 moedas|You shot down the Baron's jumbo! +1000 coins|¡Derribaste el jumbo del Barón! +1000 monedas
+Tu derrubou o jumbo do Barão! +3000|You shot down the Baron's jumbo! +3000|¡Derribaste el jumbo del Barón! +3000
+Tu bateu no jumbo!|You crashed into the jumbo!|¡Chocaste con el jumbo!
+Dificuldade das máquinas|Machine difficulty|Dificultad de las máquinas
+Fácil|Easy|Fácil
+Médio|Medium|Medio
+Difícil|Hard|Difícil
+Muito difícil|Very hard|Muy difícil
 Passou direto! Agora é tu atrás dele!|He flew past! Now you're on his tail!|¡Pasó de largo! ¡Ahora vas tú detrás!
 Loja|Shop|Tienda
 Voz|Voice|Voz

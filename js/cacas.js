@@ -1876,7 +1876,7 @@ void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 d=(modelViewMatrix*vec
         const sobe = lim(p * 2.2, 0, 1),
           enche = lim((p - 0.25) / 0.75, 0, 1),
           r = mix(0.07, 1, enche * enche * (3 - 2 * enche)) + 0.12 * Math.sin(enche * PI) + 0.012 * Math.sin(tt * 3),
-          alt = mix(0.8, 4.4, sobe),
+          alt = mix(0.8, 4.4 + (e?.alto || 0), sobe),
           h = mix(1.7, 1, enche);
         velame.position.set(0, alt, 0);
         velame.scale.set(r, h, r);
@@ -1899,6 +1899,9 @@ void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 d=(modelViewMatrix*vec
     atualizar(0, { paraquedas: 0, t: 0 });
     return {
       g,
+      bE,
+      bD,
+      velame,
       atualizar,
       liberar() {
         g.removeFromParent();
