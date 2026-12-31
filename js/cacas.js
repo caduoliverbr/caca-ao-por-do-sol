@@ -420,8 +420,10 @@
     M.tag = "f";
     M.bicos.push({ x, y, z: z + L * 0.92, r: r * 0.8 });
   }
+  let semTampa = null; /* montando a versão do filme: vidro e arcos ficam numa peça solta */
   function cabine(M, V, z, y, w, h, c) {
     M.tag = "n";
+    M.cab = { z, y, w, h, c };
     /* c = meio comprimento. Piloto entra depois, em M.posto */
     const casca = (k, a, b, n, A) => {
       const an = [];
@@ -439,13 +441,14 @@
     };
     V.grade(casca(1, 0.001, 0.999, 12, 8), K.escuro, { fecha: false });
     /* assoalho escuro, aro da base e arcos da moldura */
-    M.grade(casca(1, 0.02, 0.98, 8, 6).map((l) => l.map((q) => [q[0] * 0.97, y + (q[1] - y) * 0.24, q[2]])), K.escuro, { fecha: false });
-    const arco = (u, t) => M.grade(casca(1.03, u - t, u + t, 1, 8), K.cor3, { fecha: false });
+    M.grade(casca(1, 0.02, 0.98, 8, 6).map((l) => l.map((q) => [q[0] * 0.97, y + (q[1] - y) * (semTampa ? 0.27 : 0.24), q[2]])), K.escuro, { fecha: false });
+    const arco = (u, t) => (semTampa || M).grade(casca(1.03, u - t, u + t, 1, 8), K.cor3, { fecha: false });
     arco(0.3, 0.016);
     arco(0.72, 0.02);
     const aro = casca(1.02, 0.015, 0.985, 10, 8);
     M.par((l) => {
       const j = l > 0 ? 0 : 8;
+      semTampa?.grade(aro.map((a) => [[a[j][0] * 1.02, y + 0.04, a[j][2]], [a[j][0] * 1.0, y + 0.17, a[j][2]], [a[j][0] * 0.93, y + 0.16, a[j][2]]]), K.cor3, { fecha: false });
       M.grade(aro.map((a) => [[a[j][0] * 1.03, y - 0.16, a[j][2]], [a[j][0] * 1.02, y + 0.07, a[j][2]], [a[j][0] * 0.94, y + 0.09, a[j][2]]]), K.cor3, { fecha: false });
     });
     M.posto = [0, y + h * 0.56, z - c * 0.05];
@@ -722,6 +725,23 @@
     esfera(M, -p[0], p[1], p[2] - 0.8, 0.13, 0.13, 0.34, K.luzE, 6, 4);
     esfera(M, p[0], p[1], p[2] - 0.8, 0.13, 0.13, 0.34, K.luzD, 6, 4);
     return (bases[id] = { M, vidro: V.geometria(), chama: geoChama(M.bicos) });
+  }
+  /* caça de capota aberta, só pro filme */
+  const abertas = {};
+  function baseAberta(id) {
+    if (abertas[id]) return abertas[id];
+    const M = new Malha(),
+      V = new Malha();
+    M.bicos = [];
+    semTampa = new Malha();
+    semTampa.tag = "n";
+    MODELOS[id](M, V);
+    M.cab.posto = M.posto;
+    /* gira na dobradiça da frente */
+    const f = new T.Matrix4().makeTranslation(0, -M.cab.y, -(M.cab.z - M.cab.c)),
+      r = (abertas[id] = { M, tampa: semTampa.geometria().applyMatrix4(f), vidro: V.geometria().applyMatrix4(f), chama: geoChama(M.bicos) });
+    semTampa = null;
+    return r;
   }
   function montaMalha(c, comPiloto = true) {
     const b = base(c.modelo).M,
@@ -1312,14 +1332,22 @@ void main(){vec3 c;float a;
       u = uniformes(c, 0.3),
       mc = materialCorpo(u),
       mf = materialChama(),
-      corpo = new T.Mesh(montaCorpo(c), mc),
-      vidro = new T.Mesh(base(c.modelo).vidro, matVidro),
+      ab = op?.aberta ? baseAberta(c.modelo) : null,
+      corpo = new T.Mesh(ab ? new Malha().junta(ab.M, new T.Matrix4()).geometria() : montaCorpo(c), mc),
+      vidro = new T.Mesh((ab || base(c.modelo)).vidro, matVidro),
       chama = new T.Mesh(base(c.modelo).chama, mf);
     g.rotation.order = "YXZ";
     corpo.castShadow = corpo.receiveShadow = true;
     vidro.renderOrder = 1;
     chama.renderOrder = 2;
     g.add(corpo, vidro, chama);
+    let tampa = null;
+    if (ab) {
+      tampa = new T.Group();
+      tampa.position.set(0, ab.M.cab.y, ab.M.cab.z - ab.M.cab.c);
+      tampa.add(new T.Mesh(ab.tampa, mc), vidro);
+      g.add(tampa);
+    }
     pintaChama(mf, c.turbina);
     let turbo = 0,
       t = Math.random() * 50;
@@ -1329,6 +1357,10 @@ void main(){vec3 c;float a;
       vidro,
       chama,
       jogador: !!op?.jogador,
+      cab: ab?.M.cab,
+      capota(a) {
+        tampa.rotation.x = -a;
+      },
       /* pontas das asas e bicos, em coordenadas do caça */
       pontas: [new T.Vector3(), new T.Vector3()],
       bicos: null,

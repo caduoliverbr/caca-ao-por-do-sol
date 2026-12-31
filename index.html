@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-<meta name="versao" content="1798739223">
+<meta name="versao" content="1798748759">
     <meta charset="utf-8" />
     <title>Caça ao Pôr do Sol</title>
 <meta name="description" content="Jogo de caça em 3D pro celular. Arena online pra até 5, sem conta e sem instalar.">
@@ -276,6 +276,8 @@
       <div id="dizendo" translate="no" hidden><img alt="" /><div><b></b><span></span></div></div>
       <div id="fala" aria-live="polite"></div>
       <div id="faixas" hidden><i></i><i></i><p id="legE" translate="no" aria-live="polite"></p></div>
+      <div id="lenda" translate="no" hidden></div>
+      <div id="prazo" hidden><b>10</b><span>Turbo e sobe! Eles vão atacar</span></div>
       <div id="fuga" hidden><b>Despista a escolta!</b><span>Voa baixo ou te esconde atrás dos prédios e morros</span><i><u></u></i></div>
     </div>
 
@@ -408,6 +410,17 @@
       #faixas i { position: absolute; left: 0; right: 0; height: 9%; background: #061c25; pointer-events: none }
       #legE { position: absolute; left: 16px; right: 16px; bottom: calc(9% + 14px); margin: 0; text-align: center; font: 700 clamp(19px, 2.6vw, 30px)/1.15 "Saira Condensed", sans-serif; color: #fff; text-shadow: 0 2px 6px #000, 0 0 2px #000; pointer-events: none }
       #legE b { display: block; color: #ffd21f; font-size: 0.72em; letter-spacing: 0.04em }
+      #prazo { position: absolute; left: 50%; top: 33%; transform: translateX(-50%); text-align: center; pointer-events: none; text-shadow: 0 2px 8px #000a }
+      #prazo[hidden] { display: none }
+      #prazo b { display: block; font: 400 italic clamp(84px, 15vh, 150px)/0.95 "Titulo", "Saira Condensed", sans-serif; color: #ffe32e }
+      #prazo.ja b { color: #ff5a3c }
+      #prazo span { display: block; font-weight: 700; font-size: 19px; line-height: 1.15 }
+      #poder.premium.pronto { background: #ff5a1a; color: #fff }
+      #lenda { position: absolute; left: 6%; top: calc(9% + 18px); padding: 3px 14px 4px; background: #fff; color: #111; border-left: 9px solid #ff7a1a; font: 800 clamp(22px, 3.4vw, 40px)/1.1 "Saira Condensed", sans-serif; text-transform: uppercase; letter-spacing: 0.01em; pointer-events: none }
+      #lenda[hidden] { display: none }
+      #lenda.vai { animation: lendaV 0.55s 0.35s cubic-bezier(0.2, 0.9, 0.2, 1) both }
+      @keyframes lendaV { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+      @media (orientation: portrait) { .lenda #faixas i { height: 21% } #lenda { top: calc(21% + 14px) } }
       #fuga { position: absolute; left: 50%; top: 35%; transform: translateX(-50%); width: min(300px, 74vw); text-align: center; pointer-events: none; text-shadow: 0 1px 4px #000c }
       #fuga[hidden] { display: none }
       #fuga b { display: block; font: 400 italic 21px/1.1 "Titulo", "Saira Condensed", sans-serif; color: #ff6a4d }
@@ -418,7 +431,7 @@
       #ui.filme > #feed, #ui.filme > #dizendo, #ui.filme > #anuncio { visibility: hidden !important }
       #faixas i:first-child { top: 0 }
       #faixas i:nth-child(2) { bottom: 0 }
-      #ui.cine > :not(#faixas):not(#feed) { visibility: hidden }
+      #ui.cine > :not(#faixas):not(#feed):not(#lenda) { visibility: hidden }
       .painel { position: fixed; inset: 0; background: #0a0e13f7; overflow: auto; animation: sobe 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); padding: 20px max(20px, calc(50% - 300px)) 28px; touch-action: pan-y }
       .painel h2 { font-size: 38px; line-height: 1; margin: 0 0 14px; font-weight: 800 }
       .painel p { margin: 0 0 12px; max-width: 34em }
@@ -559,6 +572,7 @@
       @keyframes pancada { 0% { opacity: 0; transform: scale(2.6) } 9% { opacity: 1; transform: scale(0.94) } 14% { transform: scale(1.03) } 20%, 82% { opacity: 1; transform: none } 100% { opacity: 0; transform: translateY(-20px) } }
       @media (max-height: 460px) { #anuncio { top: 26% } }
       #ui.cine > #anuncio { visibility: visible !important }
+      #ui.lenda > #dizendo, #ui.lenda > #anuncio, #ui.lenda > #feed, #ui.lenda > #falas { visibility: hidden !important }
       /* abertura */
       #filme { position: fixed; inset: 0; z-index: 30; color: #fff; touch-action: none; overflow: hidden }
       #filme::before, #filme::after { content: ""; position: absolute; left: 0; right: 0; height: 9%; background: #000 }
@@ -977,28 +991,29 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="js/idioma.js?v=1798739223"></script>
-    <script src="js/controle.js?v=1798739223"></script>
-    <script src="js/bazuca.js?v=1798739223"></script>
-    <script src="js/barao.js?v=1798739223"></script>
-    <script src="js/cena.js?v=1798739223"></script>
-    <script src="js/boneco.js?v=1798739223"></script>
-    <script src="js/cacas.js?v=1798739223"></script>
-    <script src="js/mapa.js?v=1798739223"></script>
-    <script src="js/serra.js?v=1798739223"></script>
-    <script src="js/pontos.js?v=1798739223"></script>
-    <script src="js/cidades.js?v=1798739223"></script>
-    <script src="js/vozes.js?v=1798739223"></script>
-    <script src="js/trilha.js?v=1798739223"></script>
-    <script src="js/falas.js?v=1798739223"></script>
-    <script src="js/abertura.js?v=1798739223"></script>
-    <script src="js/porta.js?v=1798739223"></script>
-    <script src="js/maos.js?v=1798739223"></script>
-    <script src="js/cabine.js?v=1798739223"></script>
-    <script src="js/trystero.js?v=1798739223"></script>
-<script src="js/rede.js?v=1798739223"></script>
-<script src="js/voz.js?v=1798739223"></script>
-    <script src="js/arena.js?v=1798739223"></script>
+    <script src="js/idioma.js?v=1798748759"></script>
+    <script src="js/controle.js?v=1798748759"></script>
+    <script src="js/lenda.js?v=1798748759"></script>
+    <script src="js/bazuca.js?v=1798748759"></script>
+    <script src="js/barao.js?v=1798748759"></script>
+    <script src="js/cena.js?v=1798748759"></script>
+    <script src="js/boneco.js?v=1798748759"></script>
+    <script src="js/cacas.js?v=1798748759"></script>
+    <script src="js/mapa.js?v=1798748759"></script>
+    <script src="js/serra.js?v=1798748759"></script>
+    <script src="js/pontos.js?v=1798748759"></script>
+    <script src="js/cidades.js?v=1798748759"></script>
+    <script src="js/vozes.js?v=1798748759"></script>
+    <script src="js/trilha.js?v=1798748759"></script>
+    <script src="js/falas.js?v=1798748759"></script>
+    <script src="js/abertura.js?v=1798748759"></script>
+    <script src="js/porta.js?v=1798748759"></script>
+    <script src="js/maos.js?v=1798748759"></script>
+    <script src="js/cabine.js?v=1798748759"></script>
+    <script src="js/trystero.js?v=1798748759"></script>
+<script src="js/rede.js?v=1798748759"></script>
+<script src="js/voz.js?v=1798748759"></script>
+    <script src="js/arena.js?v=1798748759"></script>
     <script>
       {
         const $ = (i) => document.getElementById(i),
@@ -1885,7 +1900,7 @@
               if (arena) return arena.bazuca(p, d);
               const g = new T.Mesh(mslG, mats.p[1]);
               S.add(g);
-              missiles.push({ g, p, d, t: lock, l: 6, sp: 190, baz: true });
+              missiles.push({ g, p, d, t: P.baz?.premium ? P.baz.mirado : lock, l: 6, sp: 190, baz: true });
             },
             voltou() {
               P.salvo = 2;
@@ -1893,6 +1908,7 @@
             },
           });
           X.cena = null;
+          X.luzes = { dl, hemi, SUN };
           /* saída e volta da bazuca são cinema: some com os botões e entra a faixa preta */
           const filmeB = () => !!P.baz && P.baz.fase !== 1;
           let filmeA = false;
@@ -1936,14 +1952,24 @@
             sfx(3200, 0.5, 0.5, "highpass");
           };
           /* barra de fuga e iscas em rajada enquanto a escolta caça */
+          let prazoN = 0;
           function fuga(dt) {
             const c = arena ? arena.com : com,
-              v = !!c && c.modo === "caca" && !X.cena && mode === "play" && !dead && (!arena || P.g.visible);
+              v = !!c && c.modo === "caca" && !X.cena && !P.baz && mode === "play" && !dead && (!arena || P.g.visible);
             if ($("fuga").hidden === v) $("fuga").hidden = !v;
             if (!arena) {
               if ($("isca").hidden !== !v) $("isca").hidden = !v;
               if (v) escreve($("isca").firstChild, String(nIsca));
             }
+            const pz = v && !P.baz ? Math.ceil(c.prazo) : 0;
+            if ($("prazo").hidden === !!pz) $("prazo").hidden = !pz;
+            if (pz && pz !== prazoN) {
+              escreve($("prazo").firstElementChild, String(pz));
+              $("prazo").classList.toggle("ja", pz < 4);
+              $("prazo").firstElementChild.animate?.([{ transform: "scale(1.45)", opacity: 0.4 }, { transform: "scale(1)", opacity: 1 }], { duration: 260, easing: "ease-out" });
+            }
+            prazoN = pz;
+            if (pz) $("fuga").hidden = true;
             if (!v) return;
             $("fuga").classList.toggle("some", c.escondido);
             escreve($("fuga").firstElementChild, window.Idioma.t(c.escondido ? "Tu sumiu! Segura aí..." : "Despista a escolta!"));
@@ -2312,12 +2338,13 @@
               const b = $("poder"),
                 z = P.baz,
                 q = X.bazuca,
-                tx = z ? (z.fase < 2 && z.tiros ? "Atirar" : "Voltando") : "Bazuca",
+                tx = z ? (z.fase < 2 && z.tiros ? "Atirar" : "Voltando") : q?.ehPremium ? "Premium" : "Bazuca",
                 nb = z ? (z.fase < 2 && z.tiros ? String(z.tiros) : "") : q?.pronto ? "!" : q?.conta + "/" + q?.PRECISA;
               escreve(b.querySelector(".nm"), window.Idioma.t(tx));
               escreve(b.firstChild, nb);
               b.firstChild.hidden = !nb;
               b.classList.toggle("pronto", !!(q?.pronto || (z && z.fase < 2 && z.tiros)));
+              b.classList.toggle("premium", !!q?.ehPremium);
               $("ui").classList.toggle("bazuca", !!z);
             }
             const off = dead || P.baz || X.cena || (arena && (X.congela || X.lancando || !P.g.visible)),
@@ -2786,12 +2813,12 @@
             else if (ini) cam.setViewOffset(W, Hh, cam.aspect < 1 ? -W * 0.06 : -W * 0.2, cam.aspect < 1 ? Hh * 0.17 : 0, W, Hh);
             else if (cam.view?.enabled) cam.clearViewOffset();
             shake = Math.max(0, shake - dt * 3);
-            if (shake && !calm) {
+            if (shake && !calm && !P.baz?.lenda) {
               cam.position.x += rnd(shake, -shake);
               cam.position.y += rnd(shake, -shake);
             }
             const f = (cam.aspect < 1 ? (X.vista ? 78 : foto ? 68 : 76) : X.vista ? 66 : 58) + clamp((sp - 165) / 125, 0, 1) * 15;
-            if (Math.abs(cam.fov - f) > 0.05) {
+            if (!P.baz?.lenda && Math.abs(cam.fov - f) > 0.05) {
               cam.fov = lerp(cam.fov, f, Math.min(1, dt * 6));
               cam.updateProjectionMatrix();
             }
@@ -2963,6 +2990,33 @@
             pass(gAdd, ga.texture, null, 0, 0);
             R.autoClear = true;
           }
+          /* cor de cinema: tira a saturação, esfria a sombra, segura o laranja do fogo, vinheta e grão */
+          const uc = { m: { value: null }, v: { value: 0 }, p: { value: 0 }, t: { value: 0 } },
+            gCor = new T.ShaderMaterial({
+              uniforms: uc,
+              depthTest: false,
+              depthWrite: false,
+              vertexShader: "varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}",
+              fragmentShader: `varying vec2 u;uniform sampler2D m;uniform float v,p,t;void main(){vec3 c=texture2D(m,u).rgb;
+float l=dot(c,vec3(.3,.59,.11));float q=smoothstep(.25,.55,c.r-c.b)*smoothstep(.72,.95,c.r);c=mix(mix(vec3(l),c,.36),c,q);
+c=mix(c*vec3(.80,.98,1.05),c*vec3(1.03,1.,.95),smoothstep(.15,.75,l));c=mix(c,c*c*(3.-2.*c),.55);
+vec2 d=(u-.5)*vec2(1.05,1.);c*=1.-dot(d,d)*1.15;
+c+=(fract(sin(dot(floor(gl_FragCoord.xy*.7)+fract(t)*91.,vec2(12.9898,78.233)))*43758.5453)-.5)*.035;
+c=mix(c,vec3(1.,.72,.42)+l*.3,clamp(v,0.,1.));gl_FragColor=vec4(c*(1.-p),1.);}`,
+            });
+          function corDeCinema() {
+            ensure();
+            R.state.activeTexture(33984);
+            R.copyFramebufferToTexture(v0.set(0, 0), fb);
+            uc.m.value = fb;
+            uc.v.value = X.grade.v;
+            uc.p.value = X.grade.p;
+            uc.t.value = X.grade.t;
+            gq.material = gCor;
+            R.autoClear = false;
+            R.render(gs, bc);
+            R.autoClear = true;
+          }
           function render() {
             const dentro = X.vista && mode === "play" && !X.semEu && P.g.visible;
             if (X.vista === 1 && dentro) {
@@ -2991,6 +3045,7 @@
             scenePass();
             if (dentro) P.g.visible = true;
             if (bloom && !slow) glow();
+            if (X.grade) corDeCinema();
           }
           function scenePass() {
             const mb = blur && mode === "play" && !X.semEu;

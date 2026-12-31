@@ -2139,7 +2139,7 @@ window.Arena = {
       },
       /* a bazuca saiu do ombro: míssil de verdade aqui, visual nos outros */
       bazuca(p, dir) {
-        const id = X.lock?.id || "";
+        const id = (P.baz?.premium ? P.baz.mirado?.id : X.lock?.id) || "";
         missil(eu, id, true, 9, 0, { p, d: dir });
         evento("z", eu, id, [n1(p.x), n1(p.y), n1(p.z), n3(Math.atan2(-dir.x, -dir.z)), n3(Math.asin(clamp(dir.y, -1, 1)))]);
       },

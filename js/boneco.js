@@ -224,6 +224,21 @@ diffuseColor.rgb=c;`,
         };
         m.customProgramCacheKey = () => chave;
       }
+    /* tamanho e centro da cabeça, pro capacete */
+    const iC = D.o.findIndex((x) => x[0] === "cabeca"),
+      J8 = g.attributes.skinIndex,
+      W8 = g.attributes.skinWeight,
+      cx = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9],
+      gp = D.g.find((x) => x[0] === "pele"),
+      ix = g.index.array;
+    for (let i = gp[1]; i < gp[1] + gp[2]; i++) {
+      const v = ix[i];
+      if (J8.getX(v) !== iC || W8.getX(v) < 0.8) continue;
+      for (let e = 0; e < 3; e++) {
+        cx[e] = Math.min(cx[e], pos[v * 3 + e]);
+        cx[e + 3] = Math.max(cx[e + 3], pos[v * 3 + e]);
+      }
+    }
     const ossos = {},
       rest = {},
       lista = D.o.map(([n, pai, q]) => {
@@ -311,7 +326,70 @@ diffuseColor.rgb=c;`,
         ossos["ponta" + l].rotation.x = -lim(A[1] * 0.9, 0, 0.5);
       }
     }
+    let elmo = null;
+    const centro = new T.Vector3((cx[0] + cx[3]) / 2, (cx[1] + cx[4]) / 2, (cx[2] + cx[5]) / 2).sub(rest.cabeca),
+      raio = (cx[4] - cx[1]) / 2;
     return {
+      centro,
+      /* capacete de piloto com visor espelhado e máscara, no lugar do cabelo e do chapéu */
+      capacete(liga) {
+        D.g.forEach(([m], i) => (m === "cabelo" || m === "extra" || m === "sobr" || m === "cilio") && (mats[i].visible = !liga));
+        if (elmo) return void (elmo.visible = liga);
+        if (!liga) return;
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 128;
+        const k = cv.getContext("2d"),
+          gr = k.createLinearGradient(0, 0, 0, 128);
+        for (const [p, c] of [[0, "#a9bcc1"], [0.14, "#566a71"], [0.3, "#1b272c"], [0.46, "#070a0c"], [0.7, "#0b1013"], [0.86, "#39433f"], [1, "#20282a"]]) gr.addColorStop(p, c);
+        k.fillStyle = gr;
+        k.fillRect(0, 0, 128, 128);
+        k.fillStyle = "#f4fbfb";
+        k.filter = "blur(3px)";
+        k.beginPath();
+        k.ellipse(40, 26, 13, 4.5, -0.55, 0, 7);
+        k.fill();
+        const tx = new T.CanvasTexture(cv);
+        tx.colorSpace = T.SRGBColorSpace;
+        const st = (color, roughness, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness }),
+          mv = new T.MeshMatcapMaterial({ matcap: tx }),
+          mc = st(0x8d979b, 0.42, 0.1),
+          mt = st(cores.traje, 0.45),
+          mp = st(0x16191b, 0.6),
+          r = raio * 1.17,
+          poe = (geo, m, x, y, z, sx = 1, sy = 1, sz = 1) => {
+            const o = new T.Mesh(geo, m);
+            o.position.set(x, y, z);
+            o.scale.set(sx, sy, sz);
+            o.layers.enable(4);
+            o.castShadow = true;
+            elmo.add(o);
+            mats.push(m);
+            return o;
+          },
+          PI = Math.PI;
+        elmo = new T.Group();
+        elmo.position.copy(centro);
+        /* casco: aberto na cara */
+        poe(new T.SphereGeometry(r, 36, 26, PI * 0.5 + 1.02, PI * 2 - 2.04, 0, PI * 0.8), mc, 0, r * 0.1, -r * 0.05, 0.95, 1.04, 1.1);
+        poe(new T.SphereGeometry(r, 36, 14, 0, PI * 2, 0, PI * 0.34), mc, 0, r * 0.1, -r * 0.05, 0.952, 1.042, 1.102);
+        for (const x of [-0.09, 0.09]) poe(new T.TorusGeometry(r * 1.06, r * 0.035, 6, 40, PI * 1.02), mt, x * r, r * 0.1, -r * 0.05, 1, 1, 1).rotation.set(0, PI / 2, 0);
+        /* visor */
+        poe(new T.SphereGeometry(r * 1.06, 36, 20, PI * 0.5 - 1.12, 2.24, PI * 0.27, PI * 0.36), mv, 0, r * 0.1, -r * 0.03, 0.95, 1.02, 1.1);
+        poe(new T.TorusGeometry(r * 0.72, r * 0.05, 6, 30, 2.3), mp, 0, r * 0.73, r * 0.03, 1, 1.12, 1).rotation.set(PI / 2, 0, PI / 2 - 1.15 - PI / 2 + 0);
+        /* máscara, mangueira e fones */
+        poe(new T.SphereGeometry(r * 0.42, 20, 14), mp, 0, -r * 0.52, r * 0.78, 1, 0.95, 0.95);
+        poe(new T.CylinderGeometry(r * 0.17, r * 0.2, r * 0.3, 14), mp, 0, -r * 0.62, r * 1.16).rotation.x = PI / 2 - 0.35;
+        poe(new T.CylinderGeometry(r * 0.11, r * 0.11, r * 0.05, 14), st(0x9aa3a6, 0.3, 0.6), 0, -r * 0.57, r * 1.32).rotation.x = PI / 2 - 0.35;
+        const tu = new T.TubeGeometry(new T.CatmullRomCurve3([[0, -0.72, 1.12], [0.15, -1.15, 1.2], [0.45, -1.6, 0.95], [0.6, -2.1, 0.6]].map((p) => new T.Vector3(...p).multiplyScalar(r))), 26, r * 0.12, 10);
+        poe(tu, mp, 0, 0, 0);
+        for (const l of [-1, 1]) {
+          poe(new T.CylinderGeometry(r * 0.34, r * 0.38, r * 0.16, 18), mp, l * r * 0.93, -r * 0.05, 0).rotation.z = PI / 2;
+          const al = poe(new T.BoxGeometry(r * 0.06, r * 0.13, r * 0.95), mp, l * r * 0.7, -r * 0.4, r * 0.42);
+          al.rotation.y = l * 0.55;
+        }
+        poe(new T.BoxGeometry(r * 0.4, r * 0.2, r * 0.16), mp, 0, r * 1.0, r * 0.62).rotation.x = -0.65;
+        ossos.cabeca.add(elmo);
+      },
       veste(c) {
         for (const m of mats) {
           const u = m.userData.u;

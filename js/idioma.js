@@ -235,6 +235,12 @@ Girar|Roll|Girar
 Cobra|Cobra|Cobra
 Bazuca|Bazooka|Bazuca
 Atirar|Shoot|Disparar
+Jogada lendária|Legendary play|Jugada legendaria
+Liga o turbo e sobe! A escolta vem atrás!|Hit the turbo and climb! The escort is after you!|¡Mete turbo y sube! ¡La escolta te sigue!
+Turbo e sobe! Eles vão atacar|Turbo and climb! They will attack|¡Turbo y sube! Van a atacar
+Lá vêm eles! Bazuca Premium neles!|Here they come! Premium Bazooka time!|¡Ahí vienen! ¡Dales con la Bazuca Premium!
+Bazuca Premium! Derruba os 5!|Premium Bazooka! Take down all 5!|¡Bazuca Premium! ¡Derriba a los 5!
+Premium|Premium|Premium
 Jogada lendária!|Legendary play!|¡Jugada legendaria!
 Voltando|Returning|Volviendo
 Mira e atira! 2 tiros|Aim and fire! 2 shots|¡Apunta y dispara! 2 tiros

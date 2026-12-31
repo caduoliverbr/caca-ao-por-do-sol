@@ -158,7 +158,10 @@ window.Barao = {
       sumico = 0, // 0 a 1: quanto falta pra eles te perderem
       escondido = false,
       olhaT = 0,
-      cego = 0;
+      cego = 0,
+      prazo = 0, // contagem até a escolta abrir fogo
+      filaT = -1;
+    const PRAZO = 10;
     const ultimo = V();
     const jumbo = { id: "xb", com: true, g: null, nome: "Barão Dourado", p: V(), d: new T.Vector3(dx, 0, dz), sp: VEL, hp: 420, max: 420, r: 30, vivo: false, dist: 1e4, ang: 9, yaw: ang, pitch: 0, roll: 0, k: 0, dm: 0 },
       esc = [];
@@ -194,16 +197,19 @@ window.Barao = {
       if (modo === "caca") return;
       modo = "caca";
       tc = sumico = 0;
-      fogoT = 2.5;
+      prazo = PRAZO;
+      X.bazuca?.premium?.(true);
+      fogoT = PRAZO + 1;
       o.comecou?.();
-      if (!api.pausa) X.feed("A escolta tá vindo atrás de ti!");
+      if (!api.pausa) X.feed("Liga o turbo e sobe! A escolta vem atrás!");
       for (let i = 0; i < 4; i++) setTimeout(() => X.beep(i % 2 ? 620 : 880, 0.16, 0.2), i * 190);
     }
     /* a caçada só acaba de três jeitos: tu some da vista deles, derruba os cinco ou cai */
     function acabaCaca(txt) {
       modo = "volta";
       escondido = false;
-      sumico = 0;
+      sumico = prazo = 0;
+      X.bazuca?.premium?.(false);
       o.terminou?.();
       if (txt) X.feed(txt);
     }
@@ -260,17 +266,43 @@ window.Barao = {
       }
       return false;
     }
+    /* Bazuca Premium: os cinco chegam em formação, em cima do piloto pendurado no ar */
+    const FILA = [[0, 0], [-30, 9], [30, 7], [-58, 20], [58, 18]];
+    function fila(e, i, dt) {
+      const z = X.P.baz,
+        d = Math.max(80, 215 - filaT * 30) + (i > 2 ? 45 : i ? 22 : 0);
+      a.copy(z.p).addScaledVector(z.f, -d).addScaledVector(z.l, FILA[i][0] * (1 + d / 900));
+      a.y += FILA[i][1] - 6 + Math.sin(filaT * 2 + i * 2) * 2.5;
+      a.y = Math.max(a.y, Math.max(0, o.altura(a.x, a.z)) + 20);
+      e.p.lerp(a, filaT < 0.05 ? 1 : 1 - Math.exp(-dt * 9));
+      e.yaw = Math.atan2(-z.f.x, -z.f.z);
+      e.pitch = 0;
+      e.roll = Math.sin(filaT * 1.7 + i * 1.9) * 0.3;
+      dirOf(e.yaw, 0, e.d);
+      e.sp = 60;
+      /* balas passando raspando no piloto, sem acertar */
+      if ((e.gun -= dt) <= 0) {
+        e.gun = rnd(0.5, 0.18);
+        c.copy(e.p).addScaledVector(e.d, 11);
+        for (let k = 0; k < 4; k++) X.puff(c.x, c.y, c.z, e.d.x * (260 + k * 9) + rnd(16, -16), rnd(22, 6), e.d.z * (260 + k * 9) + rnd(16, -16), 1, 1.2, 0.8, 1, 0.55, 0.15, 1, 1);
+      }
+    }
     function persegue(e, i, dt) {
       const al = o.alvo(),
         D = o.dif;
+      if (filaT >= 0) return fila(e, i, dt);
       e.foge -= dt;
       /* escondido: eles procuram por cima de onde te viram por último */
       a.copy(escondido ? ultimo : al.p).sub(e.p);
       if (escondido) a.y += 130;
       const l = a.length();
-      if (l < 125 && e.foge <= 0) e.foge = rnd(2.8, 1.5);
+      if (prazo > 0) {
+        /* na contagem eles só colam atrás, em formação */
+        a.addScaledVector(al.d, -190 - Math.abs(FILA[i][0])).add(b.set(-al.d.z * FILA[i][0] * 1.3, FILA[i][1], al.d.x * FILA[i][0] * 1.3));
+        e.foge = 0;
+      } else if (l < 125 && e.foge <= 0) e.foge = rnd(2.8, 1.5);
       if (e.foge > 0) a.copy(e.d).add(b.set(0, 0.12, 0));
-      else a.addScaledVector(al.d, (al.sp * l) / 900).add(b.set(Math.sin(i * 1.26) * l * 0.05, 0, Math.cos(i * 1.26) * l * 0.05));
+      else if (prazo <= 0) a.addScaledVector(al.d, (al.sp * l) / 900).add(b.set(Math.sin(i * 1.26) * l * 0.05, 0, Math.cos(i * 1.26) * l * 0.05));
       a.normalize();
       for (const q of esc)
         if (q !== e && q.vivo) {
@@ -290,7 +322,7 @@ window.Barao = {
       e.pitch += clamp(clamp(Math.asin(clamp(a.y, -1, 1)), -0.95, 0.95) - e.pitch, -giro * dt, giro * dt);
       e.roll = lerp(e.roll, clamp(dy * 2.2, -1.25, 1.25), Math.min(1, dt * 4));
       dirOf(e.yaw, e.pitch, e.d);
-      e.sp = lerp(e.sp, l > 800 ? 300 : l > 400 ? 220 * D.vel : 172 * D.vel, Math.min(1, dt * 1.8));
+      e.sp = lerp(e.sp, prazo > 0 ? clamp(al.sp + (l - 200) * 0.45, 120, 420) : l > 800 ? 320 : l > 400 ? 240 * D.vel : 185 * D.vel, Math.min(1, dt * 1.8));
       e.p.addScaledVector(e.d, e.sp * dt);
       const g = o.colide?.(e.p, 7);
       if (g) e.p.set(e.p.x + g.nx * g.prof, e.p.y + g.ny * g.prof, e.p.z + g.nz * g.prof);
@@ -298,7 +330,7 @@ window.Barao = {
       /* atiram em revezamento, senão ninguém aguenta cinco de uma vez */
       e.gun -= dt;
       a.subVectors(al.p, e.p).normalize();
-      const pode = al.vivo && !api.pausa && !escondido && cego <= 0;
+      const pode = al.vivo && !api.pausa && !escondido && cego <= 0 && prazo <= 0;
       if (pode && l < 640 && a.dot(e.d) > 0.96 && (Math.floor(tc / 1.4) + i * 2) % 5 < D.juntos && e.gun <= 0) {
         e.gun = 0.12;
         a.copy(al.d).multiplyScalar((al.sp * l) / 900).add(al.p).sub(e.p).normalize();
@@ -384,8 +416,19 @@ window.Barao = {
         tc += dt;
         fogoT -= dt;
         cego -= dt;
+        const z = X.P.baz;
+        filaT = z?.premium && z.fase < 2 ? Math.max(0, filaT) + dt : -1;
+        if (prazo > 0 && !api.pausa && !z) {
+          const antes = Math.ceil(prazo);
+          prazo = Math.max(0, prazo - dt);
+          if (Math.ceil(prazo) !== antes) X.beep(prazo ? (prazo < 3 ? 1250 : 820) : 420, prazo ? 0.09 : 0.5, 0.25);
+          if (!prazo) {
+            X.feed("Lá vêm eles! Bazuca Premium neles!");
+            X.sfx(300, 1.4, 0.9);
+          }
+        }
         const al = o.alvo();
-        if (!api.pausa) {
+        if (!api.pausa && prazo <= 0) {
           if ((olhaT -= dt) <= 0) {
             olhaT = 0.2;
             escondido = !!o.escondido?.(esc.filter((e) => e.vivo));
@@ -458,6 +501,9 @@ window.Barao = {
       cega: () => (cego = 1.3),
       get sumico() {
         return sumico;
+      },
+      get prazo() {
+        return prazo;
       },
       get escondido() {
         return escondido;

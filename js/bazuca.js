@@ -100,6 +100,19 @@ window.Bazuca = {
       get boneco() {
         return !!bon;
       },
+      /* ---- usados pelo filme ---- */
+      capacete: (l) => bon?.capacete(l),
+      arma: (l) => (tubo.visible = l),
+      cabeca: (v) => (bon ? bon.ossos.cabeca.localToWorld(v.copy(bon.centro)) : pil.g.localToWorld(v.set(0, 0.98, 0))),
+      posa(dt, p) {
+        pil.velame.visible = pil.cordas.visible = pil.assento.visible = tubo.visible = false;
+        bon?.atualizar(dt, p);
+      },
+      solta(dt, fase, pitch = 0) {
+        this.voa(dt, fase, 0, pitch);
+      },
+      /* ponta da bazuca (z -1.5) ou a traseira (z +1.4) */
+      boca: (v, z = -1.6) => tubo.localToWorld(v.set(0, 0, z)),
       atualizar(dt, t, pq, yaw, pitch) {
         pil.atualizar(dt, { paraquedas: pq, t, alto: semArma ? 0 : 2.4 });
         if (yaw !== null) pil.g.rotation.y = yaw;
@@ -164,6 +177,7 @@ window.Bazuca = {
       PRECISA = 2;
     let conta = 0,
       pronto = false,
+      premium = false,
       apertou = false,
       mod = null;
     const camadas = (dentro) =>
@@ -177,20 +191,16 @@ window.Bazuca = {
       });
     function abate(n = 1, vitima = null) {
       window.Boneco?.carrega(o.cfg().piloto).catch(() => {});
-      if (P.baz && P.baz.tiros < 2 && !P.baz.matou) {
-        P.baz.matou = true;
-        /* o caça derrubado volta como ator no filme da jogada */
-        const c = vitima?.cfg,
-          m = c ? window.Cacas.criar(c, { jogador: false }) : null,
-          g = m ? m.g : vitima?.g?.clone?.();
-        if (g) {
-          g.visible = false;
-          g.traverse((q) => q.isMesh && (q.layers.set(0), q.layers.enable(4)));
-          S.add(g);
-          P.baz.ini = { g, m, q: { turbo: 1, vel: 200, pitch: 0, roll: 0, cam: X.cam } };
+      if (P.baz) {
+        if (P.baz.fase === 1 && vitima) {
+          /* cada caça derrubado volta como ator no filme da jogada */
+          P.baz.matou = true;
+          P.baz.vit.push(vitima.cfg || window.Cacas.normalizar({ ...window.Cacas.padrao(1), modelo: "gaviao", cor1: "#4b3150", cor2: "#d9f05a", cor3: "#1d1420" }));
+          if (P.baz.alvo === vitima) P.baz.alvo = null;
         }
+        return;
       }
-      if (pronto || P.baz) return;
+      if (pronto) return;
       conta += n;
       if (conta < PRECISA) return;
       conta = 0;
@@ -214,6 +224,13 @@ window.Bazuca = {
       }
       return bom;
     }
+    /* Premium: o próximo da escolta que ainda não levou tiro; se todos levaram, começa de novo */
+    function proximo(z) {
+      const l = o.alvos().filter((e) => e.com && e.id !== "xb");
+      const f = l.filter((e) => !z.marc.has(e));
+      if (!f.length) z.marc.clear();
+      return f[0] || l[0] || perseguidor(z.p);
+    }
     function salta() {
       if (!pronto || P.baz || !o.pode()) return X.beep(220, 0.1);
       if (P.p.y - Math.max(0, o.chao(P.p.x, P.p.z)) < 80) return X.feed("Sobe mais pra usar a bazuca");
@@ -234,7 +251,10 @@ window.Bazuca = {
         pitch: 0,
         giro: P.pitch,
         p0: P.pitch,
-        tiros: 2,
+        premium,
+        tiros: premium ? 9 : 2,
+        vit: [],
+        marc: new Set(),
         rec: 0,
         coice: 0,
         alvo: perseguidor(P.p),
@@ -255,7 +275,8 @@ window.Bazuca = {
       const z = P.baz;
       if (!z || z.fase !== 1 || z.tiros < 1 || z.rec > 0 || z.t < 0.3) return;
       z.tiros--;
-      z.rec = 0.75;
+      z.mirado = z.alvo;
+      z.rec = z.premium ? 0.42 : 0.75;
       z.coice = 1;
       mod.g.updateMatrixWorld();
       a.set(0, 0, -1.5).applyMatrix4(mod.tubo.matrixWorld);
@@ -270,20 +291,20 @@ window.Bazuca = {
       X.sfx(2400, 0.7, 0.7, "bandpass");
       X.treme(0.8);
       if (!z.tiros) z.fim = 1.5;
+      /* na Premium cada tiro vai num caça: a mira pula pro próximo */
+      if (z.premium && z.alvo) {
+        z.marc.add(z.alvo);
+        z.alvo = null;
+      }
     }
     function limpa() {
       if (!P.baz) return;
-      const i = P.baz.ini;
-      if (i) {
-        S.remove(i.g);
-        i.m?.liberar?.();
-      }
+      P.baz.lenda?.liberar();
       if (P.baz.filme) {
         window.Falas?.trilhaFim();
         X.congela = false;
-        const l = document.getElementById("legE");
-        if (l) l.textContent = "";
       }
+      if (P.baz.premium) premium = false;
       P.baz = null;
       mod?.liberar();
       mod = null;
@@ -307,181 +328,29 @@ window.Bazuca = {
       z.de = z.p.clone();
       X.sfx(1500, 1, 0.6, "bandpass");
     };
-    /* ---------- o filme da jogada: o jogo para e mostra tudo de novo, do cerco à explosão ---------- */
-    const CORTE = [1.7, 3, 4.6, 5.65, 7.2];
+    /* ---------- o filme da jogada (js/lenda.js): o jogo para e passa tudo de novo ---------- */
     function comecaFilme(z, piso) {
       muda(z, 5);
       z.filme = true;
-      z.b = z.p.clone(); // onde o piloto fica pendurado no ar
-      z.b.y = Math.max(z.b.y, piso + 75);
-      z.pc = 0;
-      /* vira o palco de lado: os destroços de verdade ficam fora do quadro */
-      const f0 = z.f.clone();
-      z.f.copy(z.l);
-      z.l.copy(f0).negate();
-      z.bum = 0;
-      z.tiro = 0;
+      z.b = z.p.clone();
+      /* o estúdio fica longe dos destroços de verdade, na direção do meio do mapa */
+      const r = Math.hypot(z.b.x, z.b.z) || 1,
+        s = r > 900 ? -850 / r : 850 / r;
+      a.set(z.b.x * (1 + s) + (r < 2 ? 850 : 0), 0, z.b.z * (1 + s));
+      a.y = Math.max(z.b.y, piso + 380, o.chao(a.x, a.z) + 380);
       X.congela = true;
+      mod.g.scale.setScalar(1);
+      z.lenda = window.Lenda.criar(X, { cfg: o.cfg(), vitimas: z.vit.slice(0, 5), modelo: mod, base: a, yaw: Math.atan2(-z.f.x, -z.f.z) });
       window.Falas?.trilha();
-      const l = document.getElementById("legE");
-      if (l) l.replaceChildren(Object.assign(document.createElement("b"), { textContent: window.Idioma?.t("Jogada lendária!") || "Jogada lendária!" }));
-      X.sfx(300, 1, 0.8);
     }
-    const frente = (v, z, f, y, l) => v.copy(z.b).addScaledVector(z.f, f).addScaledVector(z.l, l).setY(z.b.y + y);
-    function filme(z, dt, u) {
-      const I = z.ini,
-        yf = Math.atan2(-z.f.x, -z.f.z),
-        yt = yf + Math.PI,
-        sv = (x, m, n) => {
-          const k = clamp((x - m) / (n - m), 0, 1);
-          return k * k * (3 - 2 * k);
-        };
-      P.yaw = yf;
-      if (u < CORTE[0]) {
-        /* perseguido: o inimigo colado, atirando */
-        frente(P.p, z, (u - CORTE[0]) * 75 - 8, 4 + Math.sin(u * 2.2) * 1.5, Math.sin(u * 2.6) * 4);
-        P.pitch = Math.cos(u * 2.2) * 0.05;
-        P.roll = -Math.cos(u * 2.6) * 0.55;
-        I.g.visible = true;
-        I.g.position.copy(P.p).addScaledVector(z.f, -50 + u * 5).addScaledVector(z.l, -9 + Math.sin(u * 2.6 - 0.6) * 5);
-        I.g.position.y += 7;
-        I.g.rotation.set(-0.06, yf - 0.1, -Math.cos(u * 2.6 - 0.6) * 0.5);
-        if ((z.tiro -= dt) <= 0) {
-          z.tiro = 0.075;
-          a.copy(I.g.position).addScaledVector(z.f, 9);
-          for (let k = 0; k < 5; k++) X.puff(a.x + rnd(0.4, -0.4), a.y, a.z, z.f.x * (210 + k * 9), -14, z.f.z * (210 + k * 9), 0.2, 1.3, 0.9, 1, 0.55, 0.15, 1, 1);
-          X.sfx(2000, 0.07, 0.35, "bandpass");
-        }
-        mod.voa(dt, 4, yf, 0);
-        z.motor = true;
-      } else if (u < CORTE[1]) {
-        /* empina e pula fora */
-        const k = u - CORTE[0];
-        if (z.pc < 1) (z.pc = 1), X.sfx(900, 1.2, 0.9, "bandpass");
-        I.g.visible = false;
-        z.motor = k < 0.5;
-        P.pitch = 1.3 * sv(k, 0, 0.55);
-        P.roll = 0;
-        frente(P.p, z, -8 + 15 * sv(k, 0, 0.8), 4 + 17 * sv(k, 0.05, 1.2), 0);
-        pousa();
-        if (k < 0.45) {
-          noCaca(BANCO[0], BANCO[1] + 0.6, BANCO[2], z.p);
-          z.v.set(0, 0, 0).addScaledVector(z.f, -7).setY(5);
-          z.giro = P.pitch;
-          mod.voa(dt, 4, yf, 0);
-        } else {
-          z.v.y -= 17 * dt;
-          z.p.addScaledVector(z.v, dt);
-          z.giro += 5.4 * dt;
-          mod.voa(dt, 0, yf, 0, z.giro);
-        }
-      } else {
-        /* dali pra frente ele flutua, com o caça vazio por cima */
-        z.motor = false;
-        const k = u - CORTE[1];
-        z.p.copy(z.b).setY(z.b.y + 1.5 - k * 0.9);
-        frente(P.p, z, 6 + k * 0.8, 8 - k * 0.6, -6.5);
-        P.pitch = 0.5 - k * 0.07;
-        P.roll = 0.22 + Math.sin(k * 0.9) * 0.1;
-        if (u < CORTE[4]) {
-          const vira = sv(k, 0.15, 1.15),
-            solta = u > CORTE[3] ? sv(u, CORTE[3], CORTE[3] + 0.5) : 0;
-          mod.ogiva.visible = u < CORTE[2] + 0.35;
-          mod.voa(dt, 1, yf + Math.PI * vira, 0.08 + z.coice * 0.16 + solta * 0.25);
-          mod.g.rotation.z += solta * 0.5 * Math.sin((u - CORTE[3]) * 1.6);
-        }
-        if (u > CORTE[2] - 0.05 && !z.bum) {
-          /* o inimigo vem de frente pra bazuca */
-          const m = u - CORTE[2];
-          I.g.visible = true;
-          I.g.position.copy(z.b).addScaledVector(z.f, -118 + m * 76);
-          I.g.position.y += 5 - m * 2.5;
-          I.g.rotation.set(-0.05, yf, 0.35 - m * 0.3);
-          if (m > 0.35 && z.pc < 2) {
-            z.pc = 2;
-            z.coice = 1;
-            mod.g.updateMatrixWorld();
-            a.set(0, 0, -1.5).applyMatrix4(mod.tubo.matrixWorld);
-            b.set(0, 0, 1.4).applyMatrix4(mod.tubo.matrixWorld);
-            for (const v of [a, b]) for (let i = 0; i < 3; i++) X.puff(v.x, v.y, v.z, 0, 0, 0, 0.11, 0.9, 1.6, 1, 0.66, 0.28, 1, 1);
-            for (let i = 0; i < 10; i++) X.puff(b.x, b.y, b.z, z.f.x * rnd(20, 6) + rnd(3, -3), rnd(3, -3), z.f.z * rnd(20, 6) + rnd(3, -3), rnd(0.8, 0.4), 0.5, 2.6, 0.8, 0.77, 0.73, 0.4, 0);
-            z.fog = a.clone();
-            X.sfx(420, 0.9, 1);
-            X.sfx(2400, 0.7, 0.8, "bandpass");
-            X.treme(0.8);
-          }
-          if (z.fog) {
-            /* o foguete, com rastro de fumaça */
-            const f = clamp((m - 0.35) / (CORTE[3] - CORTE[2] - 0.35), 0, 1);
-            a.lerpVectors(z.fog, I.g.position, f);
-            X.puff(a.x, a.y, a.z, 0, 0, 0, 0.09, 1.6, 0.6, 1, 0.75, 0.35, 1, 1);
-            X.puff(a.x, a.y, a.z, rnd(1, -1), rnd(1, -1), rnd(1, -1), 1.6, 0.5, 2.2, 0.85, 0.85, 0.85, 0.5, 0);
-          }
-        }
-        if (u >= CORTE[3] && !z.bum) {
-          z.bum = u;
-          I.g.visible = false;
-          a.copy(I.g.position);
-          z.onde = a.clone();
-          X.boom(a, 2.1);
-          X.sfx(120, 2.4, 1);
-          X.sfx(500, 1.6, 1);
-          X.treme(1.6);
-          /* pedaços voando na direção da câmera */
-          for (let i = 0; i < 46; i++) {
-            const s = rnd(75, 20);
-            X.puff(a.x, a.y, a.z, z.f.x * s + rnd(32, -32), rnd(30, -18), z.f.z * s + rnd(32, -32), rnd(1.5, 0.7), rnd(1.1, 0.4), 0.2, i % 3 ? 1 : 0.1, i % 3 ? 0.55 : 0.09, i % 3 ? 0.18 : 0.1, 1, i % 3 ? 1 : 0);
-          }
-        }
-        if (z.bum && u - z.bum > 0.28 * z.pc - 0.3 && z.pc < 6) {
-          z.pc++;
-          X.boom(b.copy(z.onde).add(a.set(rnd(13, -13), rnd(9, -9), rnd(13, -13))).addScaledVector(z.f, (u - z.bum) * 22), rnd(1.5, 0.8));
-          X.sfx(400, 1, 0.6);
-          X.treme(0.6);
-        }
-        if (u > CORTE[4]) {
-          pousa();
-          return mergulha(z);
-        }
-      }
-      if (I.m && I.g.visible) I.m.atualizar(dt, I.q);
-      mod.g.position.copy(z.p);
-      pousa();
-    }
-    function camFilme(cam, z, u) {
-      const pe = cam.aspect < 1;
-      if (u < CORTE[0]) {
-        /* de frente: tu na ponta, ele na tua cola */
-        b.copy(P.p).addScaledVector(z.f, (pe ? 34 : 25) + u * 2).addScaledVector(z.l, 9 - u * 5);
-        b.y += 1.5 + u * 1.5;
-        olha(cam, b, a.copy(P.p).addScaledVector(z.f, -16).addScaledVector(z.l, -3).setY(P.p.y + 2.5));
-      } else if (u < CORTE[1]) {
-        const k = u - CORTE[0];
-        a.copy(z.p).lerp(P.p, 0.45);
-        b.copy(a).addScaledVector(z.l, (pe ? 34 : 24) - k * 4).addScaledVector(z.f, 5);
-        b.y -= 4;
-        olha(cam, b, a);
-      } else if (u < CORTE[2]) {
-        /* os dois flutuando, vistos de cima, o chão lá embaixo */
-        const k = u - CORTE[1];
-        b.copy(z.p).addScaledVector(z.l, (pe ? 14 : 9.5) - k * 1.3).addScaledVector(z.f, 4 - k * 2);
-        b.y += 5;
-        olha(cam, b, a.copy(z.p).lerp(P.p, 0.3));
-      } else if (u < CORTE[3]) {
-        /* no ombro dele, o inimigo crescendo no fundo */
-        const k = u - CORTE[2];
-        b.copy(z.p).addScaledVector(z.f, (pe ? 3.6 : 2.7) - k * 0.3).addScaledVector(z.l, 1.9);
-        b.y += 0.95;
-        olha(cam, b, a.copy(z.p).addScaledVector(z.f, -9).addScaledVector(z.l, pe ? -1.8 : -0.6).setY(z.p.y + 1));
-      } else {
-        /* a explosão atrás, ele na frente */
-        const k = u - CORTE[3];
-        b.copy(z.p).addScaledVector(z.f, (pe ? 7.5 : 5.6) + k * 1.2).addScaledVector(z.l, 2.6 - k * 1.9);
-        b.y += 0.2 + k * 0.25;
-        olha(cam, b, a.copy(z.p).addScaledVector(z.f, -14).addScaledVector(z.l, -1.5).setY(z.p.y + 1.6));
-      }
-      const s = z.bum && u - z.bum < 1 ? 0.22 * (1 - (u - z.bum)) : 0.025;
-      cam.position.add(a.set(Math.sin(u * 47) * s, Math.sin(u * 53 + 1) * s, Math.sin(u * 43 + 2) * s));
+    /* acabou ou pulou: volta voando de onde saltou */
+    function fimFilme(z) {
+      z.lenda.liberar();
+      z.lenda = null;
+      P.yaw = Math.atan2(-z.f.x, -z.f.z);
+      P.pitch = P.roll = 0;
+      P.p.copy(z.b);
+      embarca();
     }
     const muda = (z, f) => {
       z.fase = f;
@@ -521,6 +390,7 @@ window.Bazuca = {
         mod.voa(dt, u < 0.42 ? 4 : 0, P.yaw, 0, z.giro);
         if (u > 1.15) {
           muda(z, 1);
+          if (z.premium) z.alvo = proximo(z);
           if (z.alvo) {
             a.subVectors(z.alvo.p, z.p).normalize();
             z.yaw = Math.atan2(-a.x, -a.z);
@@ -533,7 +403,7 @@ window.Bazuca = {
           z.yaw += rnd(0.2, -0.2);
           dirOf(z.yaw, z.pitch, z.d);
           q.setFromEuler(e.set(z.pitch, z.yaw, 0));
-          X.feed(z.alvo ? "Mira e atira! 2 tiros" : "Ninguém por perto! 2 tiros");
+          X.feed(z.premium ? "Bazuca Premium! Derruba os 5!" : z.alvo ? "Mira e atira! 2 tiros" : "Ninguém por perto! 2 tiros");
           X.sfx(140, 1.4, 0.8);
         }
       } else if (z.fase === 1) {
@@ -545,12 +415,13 @@ window.Bazuca = {
         z.yaw -= cur(ix) * 2.2 * dt;
         z.pitch = clamp(z.pitch + cur(iy) * 1.45 * dt, -1.3, 1.3);
         /* ajuda de mira: a bazuca acompanha quem já tá perto do centro */
-        const t = X.lock || (z.alvo?.vivo !== false ? z.alvo : null);
+        if (z.premium && z.rec < 0.2 && !z.alvo?.vivo) z.alvo = proximo(z);
+        const t = z.premium ? z.alvo : X.lock || (z.alvo?.vivo !== false ? z.alvo : null);
         if (t && z.tiros) {
           a.subVectors(t.p, z.p).normalize();
           dirOf(z.yaw, z.pitch, z.d);
-          if (a.dot(z.d) > 0.86) {
-            const k = (1 - Math.exp(-dt * 2.6)) * (Math.abs(ix) + Math.abs(iy) > 0.25 ? 0.35 : 1);
+          if (a.dot(z.d) > (z.premium ? -1 : 0.86)) {
+            const k = (1 - Math.exp(-dt * (z.premium ? 5 : 2.6))) * (Math.abs(ix) + Math.abs(iy) > 0.25 ? 0.35 : 1);
             z.yaw += wrapA(Math.atan2(-a.x, -a.z) - z.yaw) * k;
             z.pitch += (Math.asin(clamp(a.y, -1, 1)) - z.pitch) * k;
           }
@@ -569,14 +440,14 @@ window.Bazuca = {
         mod.ogiva.visible = z.tiros > 0 && z.rec < 0.4;
         mod.voa(dt, 1, z.yaw, z.pitch + z.coice * 0.14);
         if (Math.floor(u / 0.95) !== Math.floor((u - dt) / 0.95)) X.sfx(60, 0.4, 0.9);
-        if (z.matou && !z.fim) z.fim = 0.55;
-        if (u > 6.5 && !z.fim) z.fim = 0.01;
+        if (z.matou && !z.fim && (!z.premium || !o.alvos().some((e) => e.com && e.id !== "xb"))) z.fim = 0.7;
+        if (u > (z.premium ? 15 : 6.5) && !z.fim) z.fim = 0.01;
         if (z.fim && (z.fim -= dt) <= 0) {
-          if (z.matou && z.ini && !X.calmo) comecaFilme(z, piso);
+          if (z.vit.length && window.Lenda && mod.boneco) comecaFilme(z, piso);
           else mergulha(z);
         }
       } else if (z.fase === 5) {
-        filme(z, dt, u);
+        if (z.lenda.fim) return fimFilme(z);
       } else if (z.fase === 2) {
         /* 3. mergulha de volta pro cockpit */
         const k = sv(u, 0, 1.25);
@@ -648,7 +519,7 @@ window.Bazuca = {
       X.semEu = true;
       const u = z.t,
         pe = cam.aspect < 1;
-      if (z.fase === 5) camFilme(cam, z, u);
+      if (z.fase === 5) z.lenda?.quadro(cam, dt);
       else if (z.fase === 0) {
         /* de lado, os dois no quadro */
         a.copy(z.p).lerp(P.p, 0.5);
@@ -682,7 +553,16 @@ window.Bazuca = {
       zera() {
         limpa();
         conta = 0;
-        pronto = false;
+        pronto = premium = false;
+      },
+      /* atacou o Barão: a bazuca carrega na hora, com tiro pra escolta inteira */
+      premium(liga) {
+        if (P.baz) return;
+        if (liga) pronto = true;
+        premium = liga;
+      },
+      get ehPremium() {
+        return premium;
       },
       /* o mesmo botão salta e atira */
       usa: () => (P.baz ? atira() : salta()),
@@ -690,16 +570,15 @@ window.Bazuca = {
       pula() {
         const z = P.baz;
         if (!z?.filme || (z.fase === 5 && z.t < 0.6)) return;
-        P.yaw = Math.atan2(-z.f.x, -z.f.z);
-        P.pitch = P.roll = 0;
-        embarca();
+        if (z.lenda) fimFilme(z);
+        else embarca();
       },
       /* câmera lenta só quando não tem outra pessoa jogando junto */
       tempo() {
         const z = P.baz;
         if (!z || !z.solo) return 1;
-        if (z.filme) return z.fase === 5 && z.bum ? 0.7 : 1;
-        return z.fase === 0 ? 0.45 : z.fase === 1 ? (z.tiros < 2 && z.rec > -0.8 ? 0.65 : 0.28) : 0.6;
+        if (z.filme) return 1;
+        return z.fase === 0 ? 0.45 : z.fase === 1 ? (z.premium ? 0.34 : z.tiros < 2 && z.rec > -0.8 ? 0.65 : 0.28) : 0.6;
       },
       get pronto() {
         return pronto;
