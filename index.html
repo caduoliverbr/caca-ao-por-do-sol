@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-<meta name="versao" content="1798600184">
+<meta name="versao" content="1798739223">
     <meta charset="utf-8" />
     <title>Caça ao Pôr do Sol</title>
 <meta name="description" content="Jogo de caça em 3D pro celular. Arena online pra até 5, sem conta e sem instalar.">
@@ -977,28 +977,28 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-    <script src="js/idioma.js?v=1798600184"></script>
-    <script src="js/controle.js?v=1798600184"></script>
-    <script src="js/bazuca.js?v=1798600184"></script>
-    <script src="js/barao.js?v=1798600184"></script>
-    <script src="js/cena.js?v=1798600184"></script>
-    <script src="js/boneco.js?v=1798600184"></script>
-    <script src="js/cacas.js?v=1798600184"></script>
-    <script src="js/mapa.js?v=1798600184"></script>
-    <script src="js/serra.js?v=1798600184"></script>
-    <script src="js/pontos.js?v=1798600184"></script>
-    <script src="js/cidades.js?v=1798600184"></script>
-    <script src="js/vozes.js?v=1798600184"></script>
-    <script src="js/trilha.js?v=1798600184"></script>
-    <script src="js/falas.js?v=1798600184"></script>
-    <script src="js/abertura.js?v=1798600184"></script>
-    <script src="js/porta.js?v=1798600184"></script>
-    <script src="js/maos.js?v=1798600184"></script>
-    <script src="js/cabine.js?v=1798600184"></script>
-    <script src="js/trystero.js?v=1798600184"></script>
-<script src="js/rede.js?v=1798600184"></script>
-<script src="js/voz.js?v=1798600184"></script>
-    <script src="js/arena.js?v=1798600184"></script>
+    <script src="js/idioma.js?v=1798739223"></script>
+    <script src="js/controle.js?v=1798739223"></script>
+    <script src="js/bazuca.js?v=1798739223"></script>
+    <script src="js/barao.js?v=1798739223"></script>
+    <script src="js/cena.js?v=1798739223"></script>
+    <script src="js/boneco.js?v=1798739223"></script>
+    <script src="js/cacas.js?v=1798739223"></script>
+    <script src="js/mapa.js?v=1798739223"></script>
+    <script src="js/serra.js?v=1798739223"></script>
+    <script src="js/pontos.js?v=1798739223"></script>
+    <script src="js/cidades.js?v=1798739223"></script>
+    <script src="js/vozes.js?v=1798739223"></script>
+    <script src="js/trilha.js?v=1798739223"></script>
+    <script src="js/falas.js?v=1798739223"></script>
+    <script src="js/abertura.js?v=1798739223"></script>
+    <script src="js/porta.js?v=1798739223"></script>
+    <script src="js/maos.js?v=1798739223"></script>
+    <script src="js/cabine.js?v=1798739223"></script>
+    <script src="js/trystero.js?v=1798739223"></script>
+<script src="js/rede.js?v=1798739223"></script>
+<script src="js/voz.js?v=1798739223"></script>
+    <script src="js/arena.js?v=1798739223"></script>
     <script>
       {
         const $ = (i) => document.getElementById(i),
@@ -1735,7 +1735,7 @@
             comboT = 7;
             const pt = (e.ace ? 500 : 100) * combo;
             score += pt;
-            X.bazuca?.abate();
+            X.bazuca?.abate(1, e);
             $("score").textContent = score;
             window.Falas?.abateu(AC, master) || window.Falas?.diz("abate", meuCaca, 0.4);
             feed((e.ace ? "Ás abatido! +" : "Abatido! +") + pt + (combo > 1 ? "  (x" + combo + ")" : ""));
@@ -1877,6 +1877,8 @@
           };
           X.bazuca = window.Bazuca?.criar(X, {
             cfg: () => meuCaca,
+            alvos: () => miraE.filter((e) => (e.com ? e.vivo : E.includes(e))),
+            solo: () => !arena || ![...arena.todos.values()].some((o) => !o.robo),
             chao: (x, z) => chao(x, z),
             pode: () => (arena ? arena.podeBazuca() : mode === "play" && !dead),
             dispara(p, d) {
@@ -1891,6 +1893,18 @@
             },
           });
           X.cena = null;
+          /* saída e volta da bazuca são cinema: some com os botões e entra a faixa preta */
+          const filmeB = () => !!P.baz && P.baz.fase !== 1;
+          let filmeA = false;
+          function faixaB() {
+            const v = filmeB() && (!X.congela || P.baz.filme);
+            if (v === filmeA) return;
+            filmeA = v;
+            if (X.cena) return;
+            $("ui").classList.toggle("cine", v);
+            $("ui").classList.toggle("filme", v);
+            $("faixas").hidden = !v;
+          }
           X.comecaCena = (com, depois) => {
             if (X.cena || !window.Cena) return com.ataca();
             X.cena = window.Cena.criar(X, {
@@ -1989,7 +2003,7 @@
                   shake = Math.max(shake, 1);
                   score += 400;
                   $("score").textContent = score;
-                  X.bazuca?.abate();
+                  X.bazuca?.abate(1, e);
                   feed("Tu derrubou um caça da escolta! +400");
                 },
                 escoltaCaiu() {
@@ -2246,8 +2260,8 @@
             }
             if (voz) $("mic").classList.toggle("fala", voz.ligado && voz.euFalo);
             $("isca").classList.toggle("usa", arena.misseis.some((m) => m.para === arena.meu && !m.isca) && r.cargas > 0);
-            $("ui").classList.toggle("cine", r.cine || !!X.cena);
-            $("faixas").hidden = !(r.cine || X.cena);
+            $("ui").classList.toggle("cine", r.cine || !!X.cena || filmeB());
+            $("faixas").hidden = !(r.cine || X.cena || filmeB());
             if (!$("lojaP").hidden) escreve($("grana"), String(r.moeda));
           }
 
@@ -2265,6 +2279,8 @@
             o.g.rotation.set(o.pitch, o.yaw, o.roll);
           };
           function step(dt) {
+            const dtR = dt;
+            if (P.baz && (!X.congela || P.baz.filme)) dt *= X.bazuca.tempo();
             time += dt;
             const play = mode === "play";
             let ix = I.x,
@@ -2290,18 +2306,18 @@
               if (play) X.bazuca?.usa();
             }
             if (P.baz && (!play || dead)) X.bazuca.limpa();
-            if (P.baz && !X.congela) X.bazuca.passo(dt, ix, iy, !!(I.fire || I.tiro || K[" "]));
+            if (P.baz && (!X.congela || P.baz.filme)) X.bazuca.passo(dtR, ix, iy, !!(I.fire || I.tiro || K[" "]));
             I.tiro = 0;
             if (play) {
               const b = $("poder"),
                 z = P.baz,
                 q = X.bazuca,
-                tx = z ? (z.tiros ? "Atirar" : "Chamar avião") : "Bazuca",
-                nb = z ? (z.tiros ? String(z.tiros) : "") : q?.pronto ? "!" : q?.conta + "/" + q?.PRECISA;
+                tx = z ? (z.fase < 2 && z.tiros ? "Atirar" : "Voltando") : "Bazuca",
+                nb = z ? (z.fase < 2 && z.tiros ? String(z.tiros) : "") : q?.pronto ? "!" : q?.conta + "/" + q?.PRECISA;
               escreve(b.querySelector(".nm"), window.Idioma.t(tx));
               escreve(b.firstChild, nb);
               b.firstChild.hidden = !nb;
-              b.classList.toggle("pronto", !!(q?.pronto || (z && !z.volta)));
+              b.classList.toggle("pronto", !!(q?.pronto || (z && z.fase < 2 && z.tiros)));
               $("ui").classList.toggle("bazuca", !!z);
             }
             const off = dead || P.baz || X.cena || (arena && (X.congela || X.lancando || !P.g.visible)),
@@ -2481,9 +2497,10 @@
             }
             if (arena || mode === "play") comboio(dt);
             X.cena?.passo(dt);
+            faixaB();
             fuga(dt);
             if (P.c) {
-              quadro.turbo = lerp(quadro.turbo, boosting ? 1 : 0.25, Math.min(1, dt * 5));
+              quadro.turbo = lerp(quadro.turbo, boosting || P.baz?.motor ? 1 : P.baz?.fase > 0 ? 0 : 0.25, Math.min(1, dt * (P.baz ? 14 : 5)));
               quadro.vel = sp;
               quadro.pitch = P.pitch;
               quadro.roll = P.roll;
@@ -2551,7 +2568,7 @@
             }
 
             /* inimigos */
-            for (const e of arena || X.cena ? NADA : E) {
+            for (const e of arena || X.cena || P.baz?.filme ? NADA : E) {
               e.t -= dt;
               v1.subVectors(P.p, e.p);
               const d = v1.length();
@@ -3057,6 +3074,7 @@
             if (mode !== "play" || dead) return;
             const res = arena?.resumo();
             if (X.cena) return X.cena.mira ? miraCena() : 0;
+            if (P.baz && P.baz.fase !== 1) return;
             if (res?.cine) return;
             h2.lineJoin = "round";
             if (hurt > 0) {
@@ -3411,7 +3429,7 @@
             },
             () => (I.isca = 0),
           );
-          addEventListener("pointerdown", () => (X.cena ? X.cena.pula() : arena?.pulaCine()));
+          addEventListener("pointerdown", () => (X.cena ? X.cena.pula() : P.baz ? X.bazuca.pula() : arena?.pulaCine()));
           addEventListener("keydown", (e) => {
             const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
             if (e.target.tagName === "INPUT") return;
@@ -4691,7 +4709,7 @@
               missil: launch,
               isca: soltaIsca,
               pausa: pause,
-              pula: () => (X.cena ? X.cena.pula() : arena?.pulaCine()),
+              pula: () => (X.cena ? X.cena.pula() : P.baz ? X.bazuca.pula() : arena?.pulaCine()),
               vida: () => hp,
               pausado: () => mode === "pause",
               avisa: () => feed("Controle ligado"),

@@ -235,7 +235,10 @@ Girar|Roll|Girar
 Cobra|Cobra|Cobra
 Bazuca|Bazooka|Bazuca
 Atirar|Shoot|Disparar
-Chamar avião|Call jet|Llamar avión
+Jogada lendária!|Legendary play!|¡Jugada legendaria!
+Voltando|Returning|Volviendo
+Mira e atira! 2 tiros|Aim and fire! 2 shots|¡Apunta y dispara! 2 tiros
+Ninguém por perto! 2 tiros|Nobody nearby! 2 shots|¡Nadie cerca! 2 tiros
 Bazuca liberada!|Bazooka unlocked!|¡Bazuca lista!
 Sobe mais pra usar a bazuca|Climb higher to use the bazooka|Sube más para usar la bazuca
 Ejetou! Mira e atira: 2 tiros|Ejected! Aim and fire: 2 shots|¡Eyectado! Apunta y dispara: 2 tiros

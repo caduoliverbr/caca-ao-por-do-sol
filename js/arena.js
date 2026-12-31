@@ -522,7 +522,7 @@ window.Arena = {
       cai(o, m, mis);
       if (m === euO) {
         k++;
-        X.bazuca?.abate();
+        X.bazuca?.abate(1, o);
         moeda += mis === 1 ? 200 : 150;
         marca("abates");
         if (mis === 1) marca("missil");
@@ -552,7 +552,7 @@ window.Arena = {
     /* ---------- queda: destroços, fogo, piloto ejetando e a câmera do abate ---------- */
     function cai(o, quem, mis) {
       const longe = o.eu ? 0 : o.p.distanceTo(P.p),
-        filma = o.eu || (quem === euO && mis === 1 && !X.calmo && !cine && !X.cena && euO.vivo);
+        filma = o.eu || (quem === euO && mis === 1 && !X.calmo && !cine && !X.cena && !P.baz && euO.vivo);
       if (!filma && (longe > 1400 || quedas.length > 2)) {
         X.boom(o.p, 1.3);
         return;
@@ -1324,7 +1324,7 @@ window.Arena = {
         k,
         d,
         f: X.atirando && euO.vivo && !P.baz ? 1 : 0,
-        bz: P.baz ? [n1(P.baz.p.x), n1(P.baz.p.y), n1(P.baz.p.z), n3(P.baz.yaw), n3(P.baz.pitch), n1(P.baz.t)] : null,
+        bz: P.baz ? [n1(P.baz.p.x), n1(P.baz.p.y), n1(P.baz.p.z), n3(P.baz.yaw), n3(P.baz.pitch), P.baz.fase === 0 && P.baz.t < 0.42 ? 4 : P.baz.fase] : null,
         es: com?.publica() || null,
         a: X.lock?.id || "",
         w: euO.vivo ? 1 : 0,
@@ -1703,7 +1703,7 @@ window.Arena = {
       pontas(P.c, euO.pE, euO.pD, P.g);
       rastros.atualizar(
         dt,
-        [euO, ...todos.values()].map((o) => ({ id: o.id, pE: o.pE, pD: o.pD, cor: X.foto ? "#dfe6ea" : (o.eu ? P.c : o.c)?.corTurbina || o.cor, ativo: o.vivo })),
+        [euO, ...todos.values()].map((o) => ({ id: o.id, pE: o.pE, pD: o.pD, cor: X.foto ? "#dfe6ea" : (o.eu ? P.c : o.c)?.corTurbina || o.cor, ativo: o.vivo && !(o.eu ? P.baz && (!P.baz.motor || P.baz.fase === 5) : o.bz) })),
       );
       publica(dt);
     }
@@ -1723,7 +1723,9 @@ window.Arena = {
         S.add(o.bzM.g);
       }
       o.bzM.g.position.lerp(a1.set(o.bz[0], o.bz[1], o.bz[2]), 1 - Math.exp(-dt * 9));
-      o.bzM.atualizar(dt, o.bz[5], clamp((o.bz[5] - 0.45) / 0.6, 0, 1), o.bz[3], o.bz[4]);
+      const f = clamp(Math.round(o.bz[5]), 0, 4);
+      o.bzG = f === 0 ? (o.bzG || 1.2) + dt * 5.2 : 0;
+      o.bzM.voa(dt, f, o.bz[3], o.bz[4], o.bzG);
     }
     /* o jumbo do Barão e a escolta: um passeio por rodada, na mesma hora pra todo mundo */
     function passoComboio(dt) {
@@ -1769,7 +1771,7 @@ window.Arena = {
           caiu(e, mis) {
             cai(e, euO, mis);
             k++;
-            X.bazuca?.abate();
+            X.bazuca?.abate(1, e);
             moeda += 200;
             marca("abates");
             X.feed("Tu derrubou um caça da escolta! +200");
@@ -2148,7 +2150,7 @@ window.Arena = {
       },
       dif: D,
       camera,
-      pulaCine: () => X.cena ? X.cena.pula() : cine && cine.t > 0.6 && !cine.meu && fimCine(),
+      pulaCine: () => X.cena ? X.cena.pula() : P.baz ? X.bazuca.pula() : cine && cine.t > 0.6 && !cine.meu && fimCine(),
       get capMissil() {
         return capDe(tipoM);
       },

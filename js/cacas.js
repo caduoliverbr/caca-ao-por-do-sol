@@ -1902,6 +1902,8 @@ void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 d=(modelViewMatrix*vec
       bE,
       bD,
       velame,
+      cordas,
+      assento,
       corpo: [tronco, bE, bD, cE, cD],
       atualizar,
       liberar() {
