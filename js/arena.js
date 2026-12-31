@@ -1237,7 +1237,7 @@ window.Arena = {
             temHora = true;
           }
           if (q.rd && typeof q.rd === "object") {
-            const r = { n: num(q.rd.n, 0, 1e6), ini: num(q.rd.ini, -4e4, 8e4), v: String(q.rd.v || ""), f: num(q.rd.f, -4e4, 8e4), m: q.rd.m === "royale" ? "royale" : "mata", t: num(q.rd.t, 60, 1200, 300), b: q.rd.b ? 1 : 0, mp: ["cidade", "tarde", "serra", "rio", "sp", "paris"].includes(q.rd.mp) ? q.rd.mp : "tarde" };
+            const r = { n: num(q.rd.n, 0, 1e6), ini: num(q.rd.ini, -4e4, 8e4), v: String(q.rd.v || ""), f: num(q.rd.f, -4e4, 8e4), m: q.rd.m === "royale" ? "royale" : "mata", t: num(q.rd.t, 60, 1200, 300), b: q.rd.b ? 1 : 0, mp: ["cidade", "tarde", "serra", "rio", "sp", "paris", "imp"].includes(q.rd.mp) ? q.rd.mp : "tarde" };
             const antes = rd;
             rd = r;
             if (antes && r.n !== antes.n) novaRodada();

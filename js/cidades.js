@@ -1,4 +1,4 @@
-/* Cidades de verdade: São Paulo, Paris e Rio.
+/* Cidades de verdade: São Paulo, Paris, Rio e Imperatriz.
    Ruas, água, parques (e os prédios de Paris) vêm do OpenStreetMap, já assados em js/cid_*.js e img/cid_*.jpg.
    Aqui a gente levanta tudo em 3D: relevo, prédios, ruas, árvores, água, céu e os pontos turísticos (js/pontos.js).
    Mesma interface de js/serra.js. */
@@ -8,7 +8,7 @@ const PONTES = {
   sp: [["Ponte Cidade Jardim", -23.5925, -46.6972], ["Ponte Eusébio Matoso", -23.5737, -46.703], ["Ponte do Morumbi", -23.6205, -46.701]],
 };
 window.Cidades = {
-  NOMES: ["paris", "sp", "rio"],
+  NOMES: ["paris", "sp", "rio", "imp"],
   /* cada cidade só é baixada quando alguém escolhe */
   carrega(nome) {
     if (window.CidadesDados?.[nome]) return Promise.resolve();
@@ -32,10 +32,12 @@ window.Cidades = {
       TEMA = {
         paris: { raio: 4300, teto: 1150, luz: [-0.93, 0.3, 0.2], foto: "ceu_tarde", sol0: [0.1, -1], por: 1, sol: "vec3(3.9,2.15,1.05)", amb: "vec3(.50,.47,.56)", h0: "vec3(.70,.55,.48)", h1: "vec3(.95,.82,.60)", agua: "vec3(.10,.115,.09)", acesa: 0.1, bruma: 0.00009, n: 3 },
         sp: { raio: 4500, teto: 1150, luz: [-0.9, 0.34, -0.38], foto: "ceu_tarde", sol0: [0.1, -1], por: 1, sol: "vec3(3.6,2.1,1.15)", amb: "vec3(.48,.48,.58)", h0: "vec3(.66,.54,.50)", h1: "vec3(.95,.80,.60)", agua: "vec3(.10,.10,.085)", acesa: 0.1, bruma: 0.0001, n: 6 },
+        imp: { raio: 4500, teto: 1150, luz: [-0.93, 0.34, -0.12], foto: "ceu_tarde", sol0: [0.1, -1], por: 1, sol: "vec3(3.9,2.35,1.25)", amb: "vec3(.48,.50,.58)", h0: "vec3(.70,.56,.50)", h1: "vec3(1.0,.80,.54)", agua: "vec3(.055,.085,.075)", acesa: 0.05, bruma: 0.000085, n: 14 },
         rio: { raio: 5900, teto: 1300, luz: [0.72, 0.62, -0.5], foto: "ceu_azul", sol0: [0.52, -0.78], por: 0, sol: "vec3(3.55,2.9,2.0)", amb: "vec3(.44,.57,.82)", h0: "vec3(.47,.68,.90)", h1: "vec3(.74,.85,.94)", agua: "vec3(.010,.095,.25)", acesa: 0, bruma: 0.000045, n: 14 },
       }[nome],
       LUZ = new T.Vector3(...TEMA.luz).normalize(),
-      RAIO = TEMA.raio;
+      RAIO = TEMA.raio,
+      VIVO = nome === "rio" || nome === "imp"; // mata tropical e areia clara
     const clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
       lerp = (a, b, t) => a + (b - a) * t;
     let sem = 4711;
@@ -81,7 +83,7 @@ window.Cidades = {
     }
     /* terreno aplainado embaixo de cada ponto turístico, com rampa suave em volta */
     for (const d of window.PontosDados[nome]) {
-      if (!d.r || /^(cristo|pao|urca|prn|ponte|mac|sdu|amanha)$/.test(d.id)) continue;
+      if (!d.r || /^(cristo|pao|urca|prn|ponte|mac|sdu|amanha|beira|cacau|meio|bela)$/.test(d.id)) continue;
       const [x, z] = geo(d.la, d.lo),
         R = d.r * 0.95 * d.esc * 0.95,
         F = R * 1.7,
@@ -185,16 +187,16 @@ float perto=smoothstep(1300.,100.,D);vec3 a=texture2D(tR,w.xz/70.).rgb,b=texture
 float ve=smoothstep(.62,.82,m.g+(a.b-.5)*.12),praia=smoothstep(.06,.14,m.g)*smoothstep(.46,.30,m.g);
 vec3 cid=mix(vec3(.10,.098,.094),vec3(.22,.21,.195),a.b*.6+b.b*.4*perto+g.b*.2)*(.72+.4*g.b);
 /* copa das árvores: bolinhas claras e escuras */
-float cp=texture2D(tP,w.xz/52.).b*.55+texture2D(tP,w.zx/23.).b*.45;vec3 mata=mix(${nome === "rio" ? "vec3(.010,.030,.006),vec3(.085,.150,.022)" : "vec3(.006,.016,.006),vec3(.048,.082,.024)"},smoothstep(.25,.8,cp)*(.6+.55*g.b));
+float cp=texture2D(tP,w.xz/52.).b*.55+texture2D(tP,w.zx/23.).b*.45;vec3 mata=mix(${VIVO ? "vec3(.010,.030,.006),vec3(.085,.150,.022)" : "vec3(.006,.016,.006),vec3(.048,.082,.024)"},smoothstep(.25,.8,cp)*(.6+.55*g.b));
 vec3 grama=mix(vec3(.060,.090,.028),vec3(.135,.165,.060),a.b*.5+g.b*.5);
-vec3 verde=mix(grama,mata,smoothstep(.42,.55,g.b+${nome === "rio" ? ".35" : ".04"}));
+vec3 verde=mix(grama,mata,smoothstep(.42,.55,g.b+${VIVO ? ".35" : ".04"}));
 vec3 nn=normalize(n);${
             nome === "rio"
               ? `float ing=smoothstep(.70,.50,nn.y+(g.b-.5)*.25);vec2 pr=vec2(mix(w.x,w.z,step(abs(nn.z),abs(nn.x))),w.y);vec3 ro=texture2D(tP,vec2(pr.x/90.,pr.y/260.)).rgb,r2=texture2D(tR,pr/55.).rgb;vec3 pedra=mix(vec3(.075,.068,.060),vec3(.33,.30,.265),ro.b*.55+r2.b*.45);verde=mix(verde,pedra,ing);vec3 bump=vec3((ro.r-.5)*1.1*ing,0.,(ro.g-.5)*1.1*ing);nn=normalize(nn+bump);`
               : ""
           }
 nn=normalize(nn+vec3(a.r-.5,0.,a.g-.5)*(.25+.9*ve)*perto);
-vec3 alb=mix(cid,verde,ve);${nome === "rio" ? "alb=mix(alb,vec3(.74,.64,.47)*(.85+.3*b.b),praia*step(w.y,9.));" : "alb=mix(alb,vec3(.33,.31,.27)*(.8+.4*a.b),praia);"}
+vec3 alb=mix(cid,verde,ve);${VIVO ? nome === "imp" ? "alb=mix(alb,vec3(.40,.315,.20)*(.72+.35*b.b+.25*a.b),praia*step(w.y,9.));" : "alb=mix(alb,vec3(.74,.64,.47)*(.85+.3*b.b),praia*step(w.y,9.));" : "alb=mix(alb,vec3(.33,.31,.27)*(.8+.4*a.b),praia);"}
 float ru=smoothstep(.30,.62,m.r)*(1.-fora);alb=mix(alb,vec3(.085,.086,.092)*(.8+.4*a.b),ru*.9);
 float so=1.-m.b*1.35*(1.-fora);so=clamp(so,.0,1.);float nl=max(dot(nn,l),0.)/max(l.y,.35);
 vec3 luz=SOL*min(nl,1.35)*.62*so+AMB*(.55+.45*nn.y)*(1.-m.b*.45);
@@ -250,8 +252,35 @@ gl_FragColor=vec4(ar(tom(alb*luz),w,v,D,l),1.);}`,
     }
 
     /* ---------- água ---------- */
+    const chapa = new T.PlaneGeometry(nome === "rio" ? 26000 : 2 * M, nome === "rio" ? 26000 : 2 * M).rotateX(-Math.PI / 2);
+    if (nome === "imp") {
+      /* o Tocantins não acaba na borda do mapa: segue até sumir na bruma */
+      const p = [...chapa.attributes.position.array],
+        ix = [...chapa.index.array],
+        fita = (l) => {
+          for (let i = 0; i < l.length; i++) {
+            const b = p.length / 3;
+            p.push(l[i][0], 0.7, l[i][2], l[i][1], 0.7, l[i][2]);
+            if (i) ix.push(b - 2, b, b - 1, b - 1, b, b + 1, b - 2, b - 1, b, b - 1, b + 1, b);
+          }
+        },
+        margem = (z) => {
+          let a = null,
+            b = null;
+          for (let x = -M + 4; x < M; x += 8) if (agua1(x, z)) (a ??= x), (b = x + 8);
+          return [a ?? 0, b ?? 0];
+        },
+        n = margem(-M + 12),
+        sl = margem(M - 12);
+      fita([[n[0], n[1], -M], [n[0] - 900, n[1] - 700, -M - 1100], [n[0] - 1300, n[1] - 1000, -9000]]);
+      fita([[sl[0], sl[1], M], [sl[0] + 250, sl[1] + 300, M + 1300], [sl[0] - 300, sl[1] - 100, 9000]]);
+      chapa.setAttribute("position", new T.Float32BufferAttribute(p, 3));
+      chapa.setIndex(ix);
+      chapa.deleteAttribute("uv");
+      chapa.deleteAttribute("normal");
+    }
     const agua = new T.Mesh(
-      new T.PlaneGeometry(nome === "rio" ? 26000 : 2 * M, nome === "rio" ? 26000 : 2 * M).rotateX(-Math.PI / 2),
+      chapa,
       new T.ShaderMaterial({
         uniforms: { l: uL, c: { value: ceuRT.texture }, tR: uR, tM: uM, t: uT },
         vertexShader: "varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
@@ -574,7 +603,7 @@ float so=clamp(1.-m.b*1.35,0.,1.);vec3 k=c*(SOL*.62*so*min(l.y/.35,1.35)+AMB*(1.
     const corpos = [];
     {
       const cel = new Map(),
-        cor = { paris: [226, 214, 188, 13], sp: [196, 192, 182, 7], rio: [200, 196, 186, 7] }[nome];
+        cor = { paris: [226, 214, 188, 13], sp: [196, 192, 182, 7], rio: [200, 196, 186, 7], imp: [200, 196, 186, 7] }[nome];
       for (const o of obras) {
         const mx = (o.x + o.X) / 2,
           mz = (o.z + o.Z) / 2,
@@ -630,7 +659,8 @@ float so=clamp(1.-m.b*1.35,0.,1.);vec3 k=c*(SOL*.62*so*min(l.y/.35,1.35)+AMB*(1.
           se = Math.sin(d.giro);
         if (d.id === "mara") passagens.push({ tipo: "dentro", nome: d.nome, x: X, z: Z, r: 118 * k, y: Y + 31 * k });
         if (d.id === "eiffel") for (const a of [0, Math.PI / 2]) passagens.push({ tipo: "ponte", nome: d.nome, x: X, z: Z, nx: Math.sin(d.giro + a), nz: Math.cos(d.giro + a), larg: 30, y: Y + 50 * k });
-        if (d.id === "ponte") passagens.push({ tipo: "ponte", nome: d.nome, x: X, z: Z, nx: 1 * co, nz: -se, larg: 95 * k, y: Y + 26 * k });
+        if (d.id === "ponte" && nome === "imp") passagens.push({ tipo: "ponte", nome: d.nome, x: X, z: Z, nx: co, nz: -se, larg: 62 * k, y: Y + 26 * k });
+        else if (d.id === "ponte") passagens.push({ tipo: "ponte", nome: d.nome, x: X, z: Z, nx: 1 * co, nz: -se, larg: 95 * k, y: Y + 26 * k });
         if (d.id === "prn") {
           const a = geo(-22.8815, -43.1275),
             q = Math.hypot(a[0] - X, a[1] - Z),
@@ -711,10 +741,10 @@ float so=clamp(1.-m.b*1.35,0.,1.);vec3 k=c*(SOL*.62*so*min(l.y/.35,1.35)+AMB*(1.
           "attribute vec4 a;attribute float s;varying vec3 w,n;varying float k,h;void main(){k=s;n=normal;h=position.y;w=a.xyz+position*vec3(a.w,a.w*(.95+.5*fract(s*7.)),a.w);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}",
         fragmentShader:
           "precision highp float;varying vec3 w,n;varying float k,h;uniform vec3 l;" + HOR + AR + TOM + LZ +
-          "void main(){vec3 v=cameraPosition-w;float D=length(v);v/=D;vec3 c=mix(" + (nome === "rio" ? "vec3(.016,.055,.008),vec3(.110,.175,.026)" : "vec3(.012,.034,.010),vec3(.062,.092,.026)") + ",fract(k*13.))*(.55+.45*h);vec3 N=normalize(n+.35*sin(w.zxy*2.1));vec3 z=c*(SOL*max(dot(N,l)*.75+.25,0.)+AMB*(.6+.4*N.y));gl_FragColor=vec4(ar(tom(z),w,v,D,l),1.);}",
+          "void main(){vec3 v=cameraPosition-w;float D=length(v);v/=D;vec3 c=mix(" + (VIVO ? "vec3(.016,.055,.008),vec3(.110,.175,.026)" : "vec3(.012,.034,.010),vec3(.062,.092,.026)") + ",fract(k*13.))*(.55+.45*h);vec3 N=normalize(n+.35*sin(w.zxy*2.1));vec3 z=c*(SOL*max(dot(N,l)*.75+.25,0.)+AMB*(.6+.4*N.y));gl_FragColor=vec4(ar(tom(z),w,v,D,l),1.);}",
       });
       const grupos = new Map(),
-        alvo = nome === "rio" ? 34000 : 24000;
+        alvo = VIVO ? 34000 : 24000;
       for (let t = 0, n = 0; t < alvo * 9 && n < alvo; t++) {
         const x = (sorte() * 2 - 1) * M,
           z = (sorte() * 2 - 1) * M,
@@ -961,7 +991,7 @@ float so=clamp(1.-m.b*1.35,0.,1.);vec3 k=c*(SOL*.62*so*min(l.y/.35,1.35)+AMB*(1.
     }
 
     /* ---------- rotas, partida, itens ---------- */
-    const CEN = { paris: [-300, 200], sp: [500, -900], rio: [1500, 300] }[nome],
+    const CEN = { paris: [-300, 200], sp: [500, -900], rio: [1500, 300], imp: [-300, 300] }[nome],
       livre = [];
     for (let x = -2100; x <= 2100; x += 420)
       for (let z = -2100; z <= 2100; z += 420) {
@@ -989,7 +1019,7 @@ float so=clamp(1.-m.b*1.35,0.,1.);vec3 k=c*(SOL*.62*so*min(l.y/.35,1.35)+AMB*(1.
       }
     const alvo = pontos[0];
     const partidas = [0, 1, 2, 3, 4].map((i) => {
-      const a = (i / 5) * Math.PI * 2 + { paris: 1.2, sp: 2.6, rio: 0.5 }[nome],
+      const a = (i / 5) * Math.PI * 2 + { paris: 1.2, sp: 2.6, rio: 0.5, imp: 4.4 }[nome],
         x = alvo.x + Math.sin(a) * 1500,
         z = alvo.z + Math.cos(a) * 1500;
       let h = 0;

@@ -102,6 +102,61 @@ gl_FragColor=vec4(ar(tom(z*.92),w,v,D,l),1.);}`,
     for (const [x, y, z, hx, hy, hz, a] of d.S) caixas.push({ x: X + (x * co + z * se) * k, y: Y + y * k, z: Z + (-x * se + z * co) * k, hx: hx * k, hy: hy * k, hz: hz * k, c: Math.cos(a + d.giro), s: Math.sin(a + d.giro) });
   }
   let anima = null;
+  if (nome === "imp") {
+    for (const [a, b, q] of [[-5.5205, -47.5045, "Rio Tocantins"], [-5.5338, -47.4928, "Lagoa da Beira-Rio"], [-5.5065, -47.4775, "50º BIS"], [-5.519, -47.4727, "BR-010, a Belém-Brasília"], [-5.505, -47.489, "Bacuri"], [-5.52, -47.462, "Nova Imperatriz"], [-5.564, -47.4835, "Praia do Carinho"]]) {
+      const [x, z] = geo(a, b);
+      pontos.push({ nome: q, x, z, y: Math.max(altura(x, z), 0), r: 130 });
+    }
+    /* voadeiras subindo e descendo o rio, e a balsa da Bela Vista */
+    const M3 = (c) => new T.MeshPhongMaterial({ color: c, shininess: 40, specular: 0x555555 }),
+      cores = [0x2a7fd4, 0xf4f4f0, 0xe23b3b, 0xf2c81e, 0x3fae49].map(M3),
+      branco = M3(0xf2f2ea),
+      leito = [[-5.5665, -47.4862], [-5.5595, -47.4866], [-5.549, -47.4893], [-5.5405, -47.4948], [-5.531, -47.4955], [-5.523, -47.5015], [-5.512, -47.5135], [-5.5, -47.5225]].map(([a, b]) => new T.Vector3(geo(a, b)[0], 0.6, geo(a, b)[1])),
+      curso = new T.CatmullRomCurve3(leito),
+      frota = [];
+    for (let i = 0; i < 7; i++) {
+      const g = new T.Group(),
+        casco = new T.Mesh(new T.CylinderGeometry(1, 0.6, 8, 4, 1).rotateX(Math.PI / 2).scale(1, 0.55, 1), cores[i % 5]),
+        bico = new T.Mesh(new T.ConeGeometry(1, 3.4, 4).rotateX(-Math.PI / 2).scale(1, 0.55, 1), cores[i % 5]),
+        toldo = new T.Mesh(new T.BoxGeometry(1.7, 0.12, 4.4), branco);
+      bico.position.z = -5.6;
+      toldo.position.set(0, 1.9, 0.6);
+      g.add(casco, bico, toldo);
+      g.scale.setScalar(1.25);
+      g.traverse((m) => m.isMesh && m.layers.enable(3));
+      raiz.add(g);
+      frota.push([g, i / 7, i % 2 ? 1 : -1, 14 + (i % 3) * 9]);
+    }
+    const balsa = new T.Group(),
+      deque = new T.Mesh(new T.BoxGeometry(13, 1.4, 26), M3(0x9a9f98)),
+      torre = new T.Mesh(new T.BoxGeometry(3, 5, 4), branco);
+    torre.position.set(4.6, 3, 6);
+    balsa.add(deque, torre);
+    [[-3, -7, 0xd0d4d6], [1.5, -7, 0xb02a24], [-3, 1, 0x22262a], [1.5, 1, 0x3a62a0]].forEach(([x, z, c]) => {
+      const m = new T.Mesh(new T.BoxGeometry(2.2, 1.7, 5), M3(c));
+      m.position.set(x, 1.5, z);
+      balsa.add(m);
+    });
+    balsa.traverse((m) => m.isMesh && m.layers.enable(3));
+    raiz.add(balsa);
+    const c1 = new T.Vector3(geo(-5.5268, -47.4958)[0], 0.5, geo(-5.5268, -47.4958)[1]),
+      c2 = new T.Vector3(geo(-5.5285, -47.504)[0], 0.5, geo(-5.5285, -47.504)[1]),
+      dir = new T.Vector3();
+    anima = (t) => {
+      for (const [g, f, s, lado] of frota) {
+        const k = (((f + s * t * 0.0055) % 1) + 1) % 1;
+        curso.getPointAt(k, g.position);
+        curso.getTangentAt(k, dir).multiplyScalar(s);
+        g.position.x += -dir.z * lado;
+        g.position.z += dir.x * lado;
+        g.position.y = 0.6 + Math.sin(t * 2 + f * 40) * 0.12;
+        g.rotation.set(0.05, Math.atan2(-dir.x, -dir.z), Math.sin(t * 1.7 + f * 9) * 0.05);
+      }
+      const k = 0.5 - 0.5 * Math.cos(t * 0.05);
+      balsa.position.lerpVectors(c1, c2, k);
+      balsa.rotation.y = Math.atan2(c1.x - c2.x, c1.z - c2.z);
+    };
+  }
   if (nome === "rio") {
     for (const [a, b, q] of [[-22.988, -43.244, "Dois Irmãos"], [-22.9976, -43.2847, "Pedra da Gávea"], [-22.973, -43.2115, "Lagoa Rodrigo de Freitas"], [-22.9745, -43.1825, "Praia de Copacabana"], [-22.9885, -43.205, "Praia de Ipanema"], [-22.9885, -43.248, "Rocinha"]]) {
       const [x, z] = geo(a, b);
